@@ -6,7 +6,7 @@ dwg-rs is an Apache-2.0 Rust reader (and early writer) for Autodesk DWG, R13 to 
 
 ## Commands
 
-`main` requires one check, `CI passed` (the `main-protection` ruleset, kept in `.github/rulesets/` with the `release-tags` ruleset for `v*` tags), which passes only when every job of `ci.yml` passed or was skipped: Rustfmt, Clippy, Test on Linux, macOS and Windows on both stable and 1.85, Verify MSRV (1.85), Documentation, cargo-deny, the coverage smoke test, Corpus (public DWG), Spec coverage, PII guard, the gitleaks scan and Streaming E2E. So a corpus count change without its regenerated baseline, or a coverage page out of step with its data, blocks the merge, and a job added to `ci.yml` needs no ruleset change. It is not strict: a PR lands on its own green head, and `main`'s push CI is the backstop. Locally:
+`main` requires one check, `CI passed` (the `main-protection` ruleset, kept in `.github/rulesets/` with the `release-tags` ruleset for `v*` tags), which passes only when every job of `ci.yml` passed or was skipped: Rustfmt, Clippy, Test on Linux, macOS and Windows on both stable and 1.85, Verify MSRV (1.85), Documentation, cargo-deny, the coverage smoke test, Corpus (public DWG), Spec coverage, PII guard, the gitleaks scan and Streaming E2E. So a corpus count change without its regenerated baseline, or a coverage page out of step with its data, blocks the merge, and a job added to `ci.yml` needs no ruleset change. It is not strict: a PR lands on its own green head, and `main`'s push CI is the backstop. A PR also needs one approving review on its head. Locally:
 
 ```sh
 cargo fmt --all -- --check
