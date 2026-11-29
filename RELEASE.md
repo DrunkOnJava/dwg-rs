@@ -73,7 +73,8 @@ Before tagging, confirm:
 
 - `Cargo.toml` — bump `version = "X.Y.Z"`.
 - `CITATION.cff` — bump `version: X.Y.Z`, set `date-released: YYYY-MM-DD`.
-- `CHANGELOG.md` — move every entry in `[Unreleased]` into a new
+- `CHANGELOG.md` — first `python3 tools/release/changelog.py assemble`, which
+  moves every fragment in `changelog.d/` into `[Unreleased]`; then move every entry in `[Unreleased]` into a new
   `[X.Y.Z] - YYYY-MM-DD` section, and re-create an empty `[Unreleased]`
   heading. Keep the Keep-a-Changelog structure.
 - `README.md` — `python3 tools/maintainer/readme_status.py --write`

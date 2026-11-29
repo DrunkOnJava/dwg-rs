@@ -1,0 +1,3 @@
+### Added — R13 (AC1012) drawings open and walk, on 22 pinned real drawings (2026-11-29, #323, #119)
+
+`DwgFile` opens and walks AC1012 files. 22 real R13 drawings are pinned in the corpus (SketchUp's `Cabin.dwg` and 21 Sovol3d drawings, fetched by hash and never committed), and every handle-map entry of each lands on a record that repeats its handle. `Version::R13` joins the versions, and `Version::is_r13_r14()` replaces the crate's R14-only tests where R13 shares the branch. No AutoCAD DXF export of an R13 drawing exists, so R13 claims record boundaries only and no spec-coverage row changes state.

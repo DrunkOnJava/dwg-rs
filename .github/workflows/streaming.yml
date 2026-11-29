@@ -5,13 +5,21 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # ci.yml calls this too, so its `CI passed` job covers Streaming E2E. The
+  # standalone run stays until the ruleset requires `CI passed` alone.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: streaming-${{ github.ref }}
-  cancel-in-progress: true
+  # A pull request's runs share one group per branch, and a newer push cancels
+  # the older run. Anywhere else every run has a group of its own: GitHub keeps
+  # one pending run per group and cancels an older pending one whatever
+  # cancel-in-progress says, so a shared group on main would drop the middle
+  # one of three quick merges and leave its commit with no `CI passed`.
+  group: streaming-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # crates.io index or crate downloads that fail transiently are retried instead of failing the job
@@ -24,6 +32,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8
         with:
           toolchain: stable
