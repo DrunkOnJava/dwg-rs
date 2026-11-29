@@ -1,0 +1,43 @@
+name: CI (pull request)
+
+# A pull request runs ci.yml through here: in full once it is ready, and while
+# it is a draft every job but Streaming E2E and the Test entries other than
+# Ubuntu stable. Called jobs are named after the calling job, so a ready head
+# carries `full / CI passed`, the one check the ruleset requires, and a draft
+# head only `fast / ...` checks. GitHub counts a skipped required check as a
+# success, so the draft run must not produce a check of that name at all. On
+# main's run 46303985434 the full set took 88 runner-minutes and the jobs a
+# draft keeps 19, on the account rvt-rs shares (as rvt-rs's ci-pr.yml, #1237).
+on:
+  pull_request:
+    branches: [main]
+    # `ready_for_review` is not in the default set: without it, marking a
+    # draft ready would run nothing on its head.
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+
+# Fast and full runs are in groups of their own, and only a new push cancels
+# the run in flight (ci.yml's group is keyed the same way).
+concurrency:
+  group: ci-pr-${{ github.ref }}-${{ github.event.pull_request.draft && 'fast' || 'full' }}
+  cancel-in-progress: ${{ github.event.action == 'synchronize' }}
+
+permissions:
+  contents: read
+
+jobs:
+  full:
+    if: github.event.pull_request.draft != true
+    # A called workflow's jobs can ask for no more than this: the gitleaks job
+    # writes its findings to code scanning.
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/ci.yml
+  fast:
+    if: github.event.pull_request.draft == true
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/ci.yml
+    with:
+      fast: true
