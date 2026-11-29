@@ -103,11 +103,11 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<Image> {
     // Real IMAGE clip boundaries are a handful of vertices; 100K is a
     // conservative upper bound. Also cross-check against remaining
     // payload bits (each vertex is 128 bits — two RDs).
-    const IMAGE_MAX_CLIP_VERTS: usize = 100_000;
-    if num_clip_verts > IMAGE_MAX_CLIP_VERTS || num_clip_verts * 128 > c.remaining_bits() {
+    let max_clip_verts = crate::limits::active_parse_limits().max_image_clip_verts;
+    if num_clip_verts > max_clip_verts || num_clip_verts.saturating_mul(128) > c.remaining_bits() {
         return Err(Error::SectionMap(format!(
             "IMAGE clip verts {num_clip_verts} exceeds cap \
-             ({IMAGE_MAX_CLIP_VERTS} or remaining_bits {})",
+             ({max_clip_verts} or remaining_bits {})",
             c.remaining_bits()
         )));
     }

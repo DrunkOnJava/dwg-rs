@@ -67,7 +67,8 @@ pub struct HandleMap {
 }
 
 impl HandleMap {
-    /// Parse a decompressed `AcDb:Handles` payload.
+    /// Parse a decompressed `AcDb:Handles` payload (§23.1) under
+    /// [`crate::limits::ParseLimits::safe`].
     ///
     /// # Caps
     ///
@@ -76,6 +77,16 @@ impl HandleMap {
     /// threat-model cap in `SECURITY.md` and bounds a malformed file's
     /// ability to force unbounded allocation.
     pub fn parse(bytes: &[u8]) -> Result<Self> {
+        Self::parse_with_limits(bytes, &crate::limits::ParseLimits::safe())
+    }
+
+    /// Parse a decompressed `AcDb:Handles` payload (§23.1) under explicit
+    /// [`crate::limits::ParseLimits`].
+    ///
+    /// Returns [`Error::SectionMap`] if parsing would produce more than
+    /// [`crate::limits::ParseLimits::max_handle_entries`] entries.
+    pub fn parse_with_limits(bytes: &[u8], limits: &crate::limits::ParseLimits) -> Result<Self> {
+        let max_entries = limits.max_handle_entries;
         let mut entries = Vec::new();
         let mut pos = 0usize;
         while pos < bytes.len() {
@@ -125,10 +136,10 @@ impl HandleMap {
                 };
                 last_handle = last_handle.wrapping_add(h_delta);
                 last_offset = last_offset.wrapping_add(o_delta);
-                if entries.len() >= MAX_HANDLE_ENTRIES {
+                if entries.len() >= max_entries {
                     return Err(Error::SectionMap(format!(
-                        "AcDb:Handles parse exceeded MAX_HANDLE_ENTRIES \
-                         ({MAX_HANDLE_ENTRIES}); malformed or adversarial file"
+                        "AcDb:Handles parse exceeded max_handle_entries \
+                         ({max_entries}); malformed or adversarial file"
                     )));
                 }
                 entries.push(HandleEntry {
