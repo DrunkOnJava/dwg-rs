@@ -1,0 +1,3 @@
+### Added — 122 AutoCAD-written R13 drawings from the US Forest Service are pinned and measured (2026-11-29, #412, #345)
+
+The corpus pins 122 AC1012 drawings published by the US Forest Service, fetched by their Wayback Machine URLs and checked by hash, never committed. On them the walk decodes 345,236 records with none skipped or errored, and none fails its record boundary. Of 748,261 references, 396 are unanswered. Every one of their 38-byte, empty `AcDb:Classes` sections is written back byte for byte. Four of them, like SketchUp's `Cabin.dwg`, carry ASCII extended-data strings stamped with code page 12 under a header that names page 30 (ARCHITECTURE.md §7cb).
