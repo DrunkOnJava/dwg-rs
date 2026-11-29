@@ -8,12 +8,6 @@
   15 src/object.rs
    4 src/reader.rs
    5 src/string_stream.rs
-   7 src/tables/block_record.rs
-   3 src/tables/dimstyle.rs
-   5 src/tables/layer.rs
-   3 src/tables/ucs.rs
-   2 src/tables/view.rs
-   2 src/tables/vport.rs
    4 src/version.rs
    1 templates/entity-decoder/{{entity_module}}.rs
    8 wasm/src/dim_render.rs

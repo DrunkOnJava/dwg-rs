@@ -302,15 +302,6 @@ pub(crate) mod tests {
     use super::*;
     use crate::bitwriter::BitWriter;
 
-    /// Flatten a [`BitWriter`]'s contents into a bit vector.
-    pub(crate) fn bits_of(w: &BitWriter) -> Vec<bool> {
-        let bits = w.position_bits();
-        let bytes = w.clone().into_bytes();
-        (0..bits)
-            .map(|i| (bytes[i / 8] >> (7 - (i % 8))) & 1 != 0)
-            .collect()
-    }
-
     /// Build a synthetic R2010+ object payload: `MC` handle-stream size,
     /// `body` bits, the string stream, its trailer, then `handle_bits`
     /// of filler standing in for the handle stream.
