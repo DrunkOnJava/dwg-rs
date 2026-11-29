@@ -32,12 +32,12 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: ./.github/workflows/ci.yml
+    uses: $/.github/workflows/ci.yml
   fast:
     if: github.event.pull_request.draft == true
     permissions:
       contents: read
       security-events: write
-    uses: ./.github/workflows/ci.yml
+    uses: $/.github/workflows/ci.yml
     with:
       fast: true

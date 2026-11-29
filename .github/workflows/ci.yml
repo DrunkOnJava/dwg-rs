@@ -787,7 +787,7 @@ jobs:
 
   streaming:
     if: inputs.fast != true
-    uses: ./.github/workflows/streaming.yml
+    uses: $/.github/workflows/streaming.yml
 
   # One check for the ruleset to require (as rvt-rs's `CI passed`): it passes
   # only when every job above passed or was skipped, so adding a job here
