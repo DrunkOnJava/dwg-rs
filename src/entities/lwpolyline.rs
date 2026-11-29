@@ -149,7 +149,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<LwPolyline> {
     //    costs at least two 2-bit `DD` prefixes, each bulge at least one
     //    2-bit `BD` prefix, each id at least a 2-bit `BL` prefix and each
     //    width pair at least two 2-bit `BD` prefixes.
-    const LWPOLYLINE_MAX: usize = 1_000_000;
+    let max_count = crate::limits::active_parse_limits().max_lwpolyline_count;
     const MIN_BITS_PER_POINT: usize = 4;
     const MIN_BITS_PER_BULGE: usize = 2;
     const MIN_BITS_PER_VERTEX_ID: usize = 2;
@@ -164,10 +164,10 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<LwPolyline> {
         .saturating_add(num_bulges.saturating_mul(MIN_BITS_PER_BULGE))
         .saturating_add(num_ids.saturating_mul(MIN_BITS_PER_VERTEX_ID))
         .saturating_add(num_widths.saturating_mul(MIN_BITS_PER_WIDTH));
-    if num_points > LWPOLYLINE_MAX
-        || num_bulges > LWPOLYLINE_MAX
-        || num_ids > LWPOLYLINE_MAX
-        || num_widths > LWPOLYLINE_MAX
+    if num_points > max_count
+        || num_bulges > max_count
+        || num_ids > max_count
+        || num_widths > max_count
         || total_claimed > remaining
         || realised_bits > remaining
     {
@@ -179,7 +179,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<LwPolyline> {
     }
 
     let mut vertices = Vec::with_capacity(num_points);
-    if version == Version::R14 {
+    if version.is_r13_r14() {
         // §20.4.85: R13-R14 write every vertex as a `2RD`.
         for _ in 0..num_points {
             vertices.push(Point2D {

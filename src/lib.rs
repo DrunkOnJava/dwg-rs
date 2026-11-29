@@ -30,6 +30,7 @@
 //!
 //! | Magic    | Release                 | Status                                                                                      |
 //! |----------|-------------------------|---------------------------------------------------------------------------------------------|
+//! | `AC1012` | R13                     | Flat §3.2.6 container + object walk on 22 real drawings; boundaries only, no DXF twin exists |
 //! | `AC1014` | R14                     | Flat §3.2.6 container + object walk; 48.6% of records decode, no errors                     |
 //! | `AC1015` | 2000 / 2000i / 2002     | Flat §3.2.6 container + object walk; 84.4% of records decode, no errors                     |
 //! | `AC1018` | 2004 / 2005 / 2006      | Container + walk; 97.5% of records decode, no errors                                        |
@@ -104,20 +105,28 @@ pub mod block_expansion;
 pub mod byte_source;
 pub mod cipher;
 pub mod classes;
+pub mod code_page;
 pub mod color;
 pub mod common_entity;
 pub mod crc;
 pub mod curve;
 pub mod dxf;
+pub mod dxf_blocks;
+pub mod dxf_classes;
 pub mod dxf_convert;
+pub mod dxf_entities;
 pub mod dxf_header;
+pub mod dxf_objects;
 #[cfg(feature = "dxf-reader")]
 pub mod dxf_reader;
 pub mod dxf_sections;
+pub mod dxf_tables;
 pub mod element_encoder;
 pub mod entities;
 pub mod entity_geometry;
+pub mod entity_refs;
 pub mod error;
+pub mod extended_data;
 pub mod file_writer;
 pub mod geometry;
 pub mod gltf;
@@ -155,7 +164,7 @@ pub use dxf::{DxfVersion, DxfWriter};
 pub use error::{Error, Result};
 pub use handle_map::{HandleEntry, HandleMap};
 pub use header_vars::HeaderVars;
-pub use limits::{ParseLimits, WalkerLimits};
+pub use limits::{OpenLimits, ParseLimits, WalkerLimits};
 pub use metadata::{AppInfo, FileDepList, FileDependency, Preview, SummaryInfo};
 pub use object::{ObjectWalker, RawObject};
 pub use object_type::ObjectType;

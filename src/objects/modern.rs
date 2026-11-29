@@ -115,9 +115,6 @@ use crate::error::{Error, Result};
 use crate::string_stream::{self, StringReader};
 use crate::version::Version;
 
-/// Maximum EED sub-records honoured before the chain is called malformed.
-const MAX_EED_ITERATIONS: usize = 256;
-
 /// One non-entity object's data cursor plus the source its `TV` fields
 /// actually come from.
 pub(crate) struct ObjectStream<'a> {
@@ -271,10 +268,11 @@ fn read_common_object_prefix(
     c: &mut BitCursor<'_>,
     version: Version,
 ) -> Result<CommonObjectPrefix> {
-    for _ in 0..MAX_EED_ITERATIONS {
+    let max_iterations = crate::limits::active_parse_limits().max_xdata_iterations;
+    for _ in 0..max_iterations {
         let size = c.read_bs_u()? as usize;
         if size == 0 {
-            let obj_size_bits = if matches!(version, Version::R14) {
+            let obj_size_bits = if version.is_r13_r14() {
                 Some(c.read_rl()?)
             } else {
                 None
@@ -299,7 +297,7 @@ fn read_common_object_prefix(
         }
     }
     Err(Error::SectionMap(format!(
-        "common object EED chain exceeded {MAX_EED_ITERATIONS} sub-records"
+        "common object EED chain exceeded {max_iterations} sub-records"
     )))
 }
 

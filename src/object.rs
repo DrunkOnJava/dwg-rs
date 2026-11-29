@@ -59,6 +59,7 @@
 //! in [`ObjectWalkSummary::unknown_types`] and keeps going.
 
 use crate::bitcursor::{BitCursor, Handle};
+use crate::code_page::CodePage;
 use crate::error::{Error, Result};
 use crate::limits::WalkerLimits;
 use crate::object_type::ObjectType;
@@ -115,6 +116,11 @@ pub struct RawObject {
     /// can check itself against. `None` on R13/R14 (no such field) and
     /// on R2010+ (replaced by the leading `MC` handle-stream size).
     pub obj_size_bits: Option<u32>,
+    /// The drawing's text code page (§3.2.5), the one every pre-R2007 `TV` of
+    /// this record is in. The walker stamps it from the file header through
+    /// [`ObjectWalker::with_code_page`]; the default, for a walker not told,
+    /// is [`CodePage::default`], which reads that text as UTF-8 as before.
+    pub code_page: CodePage,
 }
 
 impl RawObject {
@@ -159,8 +165,13 @@ pub struct ObjectWalker<'a> {
     /// (decoded + skipped + errored). Compared against
     /// `limits.max_handles` on each `next_item` call.
     records_visited: usize,
+    /// Running count of object-stream bytes scanned across visited
+    /// records. Compared against `limits.max_scan_bytes`.
+    bytes_scanned: usize,
     /// Accumulator behind [`ObjectWalkSummary::handle_mismatches`].
     handle_mismatches: Vec<(u64, u64, u64)>,
+    /// Stamped on every [`RawObject`] the walker yields.
+    code_page: CodePage,
 }
 
 /// A single handle-driven walk step. In handle-driven mode the
@@ -322,7 +333,9 @@ impl<'a> ObjectWalker<'a> {
             handle_idx: 0,
             limits: WalkerLimits::default(),
             records_visited: 0,
+            bytes_scanned: 0,
             handle_mismatches: Vec::new(),
+            code_page: CodePage::default(),
         }
     }
 
@@ -343,7 +356,9 @@ impl<'a> ObjectWalker<'a> {
             handle_idx: 0,
             limits: WalkerLimits::default(),
             records_visited: 0,
+            bytes_scanned: 0,
             handle_mismatches: Vec::new(),
+            code_page: CodePage::default(),
         }
     }
 
@@ -358,6 +373,14 @@ impl<'a> ObjectWalker<'a> {
     /// [`collect_all_lossy`]: Self::collect_all_lossy
     pub fn with_limits(mut self, limits: WalkerLimits) -> Self {
         self.limits = limits;
+        self
+    }
+
+    /// Stamp every record this walker yields with the drawing's text code
+    /// page (§3.2.5), as [`crate::reader::DwgFile::code_page`] reads it from the
+    /// file header, so the decoders read its pre-R2007 text in that page.
+    pub fn with_code_page(mut self, code_page: CodePage) -> Self {
+        self.code_page = code_page;
         self
     }
 
@@ -534,7 +557,7 @@ impl<'a> ObjectWalker<'a> {
             }
             self.pos = pos;
             return match self.read_one_at_pos() {
-                Ok(Some(mut raw)) => {
+                RecordRead::Object(mut raw) => {
                     // Every record repeats its own handle; a mismatch
                     // against the map means the map's address space is
                     // wrong, not that this record is (#43/#44).
@@ -545,36 +568,44 @@ impl<'a> ObjectWalker<'a> {
                     raw.handle.value = entry.handle;
                     Ok(Some(ObjectWalkItem::Object(raw)))
                 }
-                Ok(None) => Ok(Some(ObjectWalkItem::Skipped(SkippedEntry {
+                RecordRead::Eof => Ok(Some(ObjectWalkItem::Skipped(SkippedEntry {
                     handle: entry.handle,
                     offset: entry.offset,
                     reason: "record read returned None (truncated or zero-length)".to_string(),
                 }))),
-                Err(e) => Ok(Some(ObjectWalkItem::Skipped(SkippedEntry {
+                RecordRead::Corrupt(e) => Ok(Some(ObjectWalkItem::Skipped(SkippedEntry {
                     handle: entry.handle,
                     offset: entry.offset,
                     reason: e.to_string(),
                 }))),
+                RecordRead::LimitExceeded(e) => Err(e),
             };
         }
         if self.pos >= self.bytes.len() {
             return Ok(None);
         }
         self.records_visited += 1;
-        Ok(self.read_one_at_pos()?.map(ObjectWalkItem::Object))
+        match self.read_one_at_pos() {
+            RecordRead::Object(raw) => Ok(Some(ObjectWalkItem::Object(raw))),
+            RecordRead::Eof => Ok(None),
+            RecordRead::Corrupt(e) | RecordRead::LimitExceeded(e) => Err(e),
+        }
     }
 
-    fn read_one_at_pos(&mut self) -> Result<Option<RawObject>> {
+    fn read_one_at_pos(&mut self) -> RecordRead {
         let start = self.pos;
         // Read MS (modular short) = object size in bytes (not counting CRC).
         // We need a byte-level reader first for MS (byte-aligned), then a
         // bit-level reader for the type + handle inside the payload.
-        let (size_bytes, ms_consumed) = read_ms_bytealigned(&self.bytes[start..])?;
+        let (size_bytes, ms_consumed) = match read_ms_bytealigned(&self.bytes[start..]) {
+            Ok(v) => v,
+            Err(e) => return RecordRead::Corrupt(e),
+        };
         if size_bytes == 0 {
             // Zero-length record — treat as stream end (observed trailing
             // padding in some R2018 files).
             self.pos = self.bytes.len();
-            return Ok(None);
+            return RecordRead::Eof;
         }
         // Record spans MS + [R2010+ MC] + size_bytes payload + 2-byte
         // CRC. The `MS` excludes the record's own leading `MC`
@@ -583,7 +614,7 @@ impl<'a> ObjectWalker<'a> {
         let payload_start = start + ms_consumed;
         if payload_start > self.bytes.len() {
             self.pos = self.bytes.len();
-            return Ok(None);
+            return RecordRead::Eof;
         }
         let mc_width = if self.version.is_r2010_plus() {
             match mc_field_width(&self.bytes[payload_start..]) {
@@ -592,19 +623,32 @@ impl<'a> ObjectWalker<'a> {
                     // No terminating byte in the first ten: not an MC,
                     // so this is not a record start.
                     self.pos = self.bytes.len();
-                    return Ok(None);
+                    return RecordRead::Eof;
                 }
             }
         } else {
             0
         };
-        let payload_end = payload_start + size_bytes as usize + mc_width;
-        let crc_end = payload_end + 2;
+        let payload_end = payload_start
+            .saturating_add(size_bytes as usize)
+            .saturating_add(mc_width);
+        let crc_end = payload_end.saturating_add(2);
         if crc_end > self.bytes.len() {
             // Malformed — truncate gracefully.
             self.pos = self.bytes.len();
-            return Ok(None);
+            return RecordRead::Eof;
         }
+
+        let record_bytes = crc_end - start;
+        let next_scanned = self.bytes_scanned.saturating_add(record_bytes);
+        if next_scanned > self.limits.max_scan_bytes {
+            return RecordRead::LimitExceeded(Error::SectionMap(format!(
+                "object walker scanned {next_scanned} bytes, exceeding \
+                 WalkerLimits::max_scan_bytes ({})",
+                self.limits.max_scan_bytes
+            )));
+        }
+        self.bytes_scanned = next_scanned;
 
         // Inside the payload we need bit-level reads to extract object
         // type and handle. For R2010+, the payload leads with an MC
@@ -616,10 +660,15 @@ impl<'a> ObjectWalker<'a> {
             // MC — modular char, byte-aligned (spec §2.6). The high bit
             // on each byte flags continuation; the final byte's 0x40
             // bit IS NOT interpreted as sign here (spec §20.1 note).
-            let _handle_stream_bits = read_mc_unsigned(&mut cur)?;
+            if let Err(e) = read_mc_unsigned(&mut cur) {
+                return RecordRead::Corrupt(e);
+            }
         }
 
-        let type_code = read_object_type(&mut cur, self.version)?;
+        let type_code = match read_object_type(&mut cur, self.version) {
+            Ok(v) => v,
+            Err(e) => return RecordRead::Corrupt(e),
+        };
 
         // R2000-R2007 (spec §19.1): an RL "object data size in bits"
         // sits between the object type and the object handle. R13/R14
@@ -627,19 +676,25 @@ impl<'a> ObjectWalker<'a> {
         // Reading it for R2000 alone left every AC1018/AC1021 record
         // 32 bits out of phase from the handle onwards.
         let obj_size_bits = if self.version.has_object_size_field() {
-            Some(cur.read_rl()?)
+            match cur.read_rl() {
+                Ok(v) => Some(v),
+                Err(e) => return RecordRead::Corrupt(e),
+            }
         } else {
             None
         };
 
         // Common: handle (code + counter + bytes).
-        let handle = cur.read_handle()?;
+        let handle = match cur.read_handle() {
+            Ok(v) => v,
+            Err(e) => return RecordRead::Corrupt(e),
+        };
 
         let kind = ObjectType::from_code(type_code);
         let raw = self.bytes[payload_start..payload_end].to_vec();
 
         self.pos = crc_end;
-        Ok(Some(RawObject {
+        RecordRead::Object(RawObject {
             stream_offset: start,
             size_bytes,
             type_code,
@@ -647,8 +702,19 @@ impl<'a> ObjectWalker<'a> {
             handle,
             raw,
             obj_size_bits,
-        }))
+            code_page: self.code_page,
+        })
     }
+}
+
+/// Internal outcome of reading one record at `ObjectWalker::pos`, keeping
+/// walker safety-limit refusals distinct from per-record corruption so
+/// handle-driven mode cannot silently skip past a tripped `max_scan_bytes`.
+enum RecordRead {
+    Object(RawObject),
+    Eof,
+    Corrupt(Error),
+    LimitExceeded(Error),
 }
 
 /// Read a byte-aligned modular short (MS) from a raw byte slice.

@@ -18,8 +18,8 @@
 //! - **omitted**: a variable the export writes and the converter does not. Each
 //!   needs a stated reason (`$ACADMAINTVER` and the local `$TDCREATE` and
 //!   `$TDUPDATE`, which the DWG does not hold; a handle to a MATERIAL or VISUALSTYLE object, which the converter exports as a placeholder; a name for a symbol record the
-//!   converter's output does not define, since it writes layer 0 and no other
-//!   symbol table; a true colour, which DXF writes as an approximate index; a
+//!   converter's output does not define (it writes LAYER, STYLE, LTYPE and APPID
+//!   records and no other table); a true colour, which DXF writes as an approximate index; a
 //!   null `$INTERFEREOBJVS` or `$INTERFEREVPVS`, where the export names the
 //!   default visual style). One without a reason is a failure.
 //!
@@ -90,7 +90,7 @@ fn stem_key(path: &Path) -> String {
 
 fn dxf_version(v: Version) -> Option<DxfVersion> {
     Some(match v {
-        Version::R14 => return None,
+        Version::R13 | Version::R14 => return None,
         Version::R2000 => DxfVersion::R2000,
         Version::R2004 => DxfVersion::R2004,
         Version::R2007 => DxfVersion::R2007,
@@ -205,11 +205,10 @@ fn omission_reason(name: &str, header: &HeaderVars, theirs: &DxfDocument) -> Opt
         .and_then(|g| g.value.as_str())
         .unwrap_or("");
     match name {
-        // The converter defines layer 0 and no other symbol record, so a name
-        // for anything else would point at nothing.
-        "$CLAYER" if named != "0" => Some("names a layer the output does not define"),
-        "$TEXTSTYLE" | "$CELTYPE" | "$DIMSTYLE" | "$DIMTXSTY" | "$DIMLDRBLK" | "$DIMBLK"
-        | "$DIMBLK1" | "$DIMBLK2" | "$DIMLTYPE" | "$DIMLTEX1" | "$DIMLTEX2" | "$CMLSTYLE"
+        // TABLES writes LAYER, STYLE, LTYPE and APPID records and no others
+        // (DIMSTYLE, MLINESTYLE, UCS and the block records are not written), so
+        // a name for one of those would point at nothing.
+        "$DIMSTYLE" | "$DIMLDRBLK" | "$DIMBLK" | "$DIMBLK1" | "$DIMBLK2" | "$CMLSTYLE"
         | "$UCSNAME" | "$PUCSNAME" | "$UCSBASE" | "$PUCSBASE" | "$UCSORTHOREF"
         | "$PUCSORTHOREF"
             if !named.is_empty() =>
