@@ -3,19 +3,29 @@ name: CI
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+  # A pull request runs this through ci-pr.yml: in full once it is ready, as
+  # `full / <job>`, and only the fast jobs while it is a draft, as
+  # `fast / <job>`. A draft's head therefore never carries `full / CI passed`,
+  # the one check the ruleset requires.
+  workflow_call:
+    inputs:
+      fast:
+        description: Leave out Streaming E2E and every Test entry but Ubuntu stable.
+        type: boolean
+        default: false
   workflow_dispatch:
 
 # Cancel in-progress runs on the same branch when a new commit arrives.
 concurrency:
-  # A pull request's runs share one group per branch, and a newer push cancels
-  # the older run. Anywhere else every run has a group of its own: GitHub keeps
-  # one pending run per group and cancels an older pending one whatever
-  # cancel-in-progress says, so a shared group on main would drop the middle
-  # one of three quick merges and leave its commit with no `CI passed`.
-  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A pull request's runs share one group per branch and kind (fast or full),
+  # and only a new push cancels the older run, so marking a draft ready starts
+  # the full run at once and leaves the fast one to finish. Anywhere else every
+  # run has a group of its own: GitHub keeps one pending run per group and
+  # cancels an older pending one whatever cancel-in-progress says, so a shared
+  # group on main would drop the middle one of three quick merges and leave its
+  # commit with no `CI passed`.
+  group: ci-${{ github.event_name == 'pull_request' && format('{0}-{1}', github.ref, inputs.fast && 'fast' || 'full') || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
 
 # Least-privilege at the workflow level. No job here modifies the
 # repo, opens issues, comments on PRs, or otherwise needs write
@@ -72,8 +82,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        toolchain: [stable, "1.85"]
+        # A draft runs Ubuntu stable alone: the other five entries took 55 of a
+        # full run's 88 runner-minutes on main (run 46303985434).
+        os: ${{ fromJSON(inputs.fast && '["ubuntu-latest"]' || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
+        toolchain: ${{ fromJSON(inputs.fast && '["stable"]' || '["stable", "1.85"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -796,7 +808,8 @@ jobs:
           GITLEAKS_ENABLE_SUMMARY: "true"
 
   streaming:
-    uses: ./.github/workflows/streaming.yml
+    if: inputs.fast != true
+    uses: $/.github/workflows/streaming.yml
 
   # One check for the ruleset to require (as rvt-rs's `CI passed`): it passes
   # only when every job above passed or was skipped, so adding a job here
