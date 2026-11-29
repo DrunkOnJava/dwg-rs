@@ -13,10 +13,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: streaming-${{ github.workflow }}-${{ github.ref }}
-  # Only a pull request's older run is cancelled. On main, every merge runs in
-  # full, so a merge landing right after another does not cancel the first
-  # one's run and leave its commit with a failed `CI passed`.
+  # A pull request's runs share one group per branch, and a newer push cancels
+  # the older run. Anywhere else every run has a group of its own: GitHub keeps
+  # one pending run per group and cancels an older pending one whatever
+  # cancel-in-progress says, so a shared group on main would drop the middle
+  # one of three quick merges and leave its commit with no `CI passed`.
+  group: streaming-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
