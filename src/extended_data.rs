@@ -244,11 +244,21 @@ fn extended_items(payload: &[u8]) -> Result<Vec<GroupItem>> {
 /// holds an item code §28 does not list, is an error; the chain the common data
 /// readers skip is unchanged.
 pub fn read(raw: &RawObject, version: Version) -> Result<Vec<ExtendedData>> {
+    let limits = crate::limits::active_parse_limits();
+    read_with_limits(raw, version, &limits)
+}
+
+/// Like [`read`], using explicit [`crate::limits::ParseLimits`] (spec §28).
+pub fn read_with_limits(
+    raw: &RawObject,
+    version: Version,
+    limits: &crate::limits::ParseLimits,
+) -> Result<Vec<ExtendedData>> {
     pre_r2007(version, "extended entity data")?;
-    const MAX_APPLICATIONS: usize = 256;
+    let max_applications = limits.max_xdata_iterations;
     let mut c = body_cursor(raw, version)?;
     let mut out = Vec::new();
-    for _ in 0..MAX_APPLICATIONS {
+    for _ in 0..max_applications {
         let size = c.read_bs_u()?;
         if size == 0 {
             return Ok(out);
@@ -263,6 +273,6 @@ pub fn read(raw: &RawObject, version: Version) -> Result<Vec<ExtendedData>> {
         });
     }
     Err(Error::SectionMap(format!(
-        "extended data chain exceeds {MAX_APPLICATIONS} applications"
+        "extended data chain exceeds {max_applications} applications"
     )))
 }

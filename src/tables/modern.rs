@@ -97,16 +97,24 @@ fn locate_stream(payload: &[u8], version: Version) -> Result<StringStream> {
 /// xdictionary bit equals the absence of a `{ACAD_XDICTIONARY` bracket
 /// (apart from three round-trip dictionaries only the export holds).
 pub(crate) fn skip_object_prefix(c: &mut BitCursor<'_>, version: Version) -> Result<()> {
-    const MAX_XDATA_ITERATIONS: usize = 256;
-    for _ in 0..MAX_XDATA_ITERATIONS {
+    let max_iterations = crate::limits::active_parse_limits().max_xdata_iterations;
+    let mut terminated = false;
+    for _ in 0..max_iterations {
         let size = c.read_bs_u()? as usize;
         if size == 0 {
+            terminated = true;
             break;
         }
         let _appid = c.read_handle()?;
         for _ in 0..size {
             let _ = c.read_rc()?;
         }
+    }
+    if !terminated {
+        return Err(Error::SectionMap(format!(
+            "table entry XDATA loop exceeded {max_iterations} iterations; \
+             malformed or adversarial payload"
+        )));
     }
     let _num_reactors = c.read_bl()?;
     if version.is_r2004_plus() {

@@ -209,9 +209,9 @@ pub struct CommonEntityData {
 /// bounded against adversarial streams that would otherwise spin the
 /// loop indefinitely.
 fn skip_extended_data(c: &mut BitCursor<'_>) -> Result<bool> {
-    const MAX_XDATA_ITERATIONS: usize = 256;
+    let max_iterations = crate::limits::active_parse_limits().max_xdata_iterations;
     let mut had_extended = false;
-    for _ in 0..MAX_XDATA_ITERATIONS {
+    for _ in 0..max_iterations {
         let size = c.read_bs_u()?;
         if size == 0 {
             return Ok(had_extended);
@@ -225,7 +225,7 @@ fn skip_extended_data(c: &mut BitCursor<'_>) -> Result<bool> {
         }
     }
     Err(crate::error::Error::SectionMap(format!(
-        "common object XDATA loop exceeded {MAX_XDATA_ITERATIONS} iterations; \
+        "common object XDATA loop exceeded {max_iterations} iterations; \
          malformed or adversarial payload"
     )))
 }
@@ -331,7 +331,7 @@ pub fn read_common_object_data_full(
     // counterpart of the field R2000-R2007 put in the object prologue.
     // Measured plausible (`0 < RL <= payload bits` and past the cursor) on
     // all 285 non-entity records of every R14 corpus file.
-    let data_end_bits = if matches!(version, Version::R14) {
+    let data_end_bits = if version.is_r13_r14() {
         Some(c.read_rl()?)
     } else {
         None
@@ -391,7 +391,7 @@ pub fn read_common_entity_data(
     // match what every other release records for the same objects, and
     // skipping it leaves every field from `Entmode` on 32 bits out of
     // phase. `examples/probe_r13_r14_prefix.rs` prints both readings.
-    let data_end_bits = if matches!(version, Version::R14) {
+    let data_end_bits = if version.is_r13_r14() {
         Some(c.read_rl()?)
     } else {
         None
@@ -440,7 +440,7 @@ pub(crate) fn read_entity_mode_onwards(
     // R13/R14 carry a separate by-layer linetype marker before the modern
     // ltype_flags field existed. R2004+ does not; those releases encode this
     // in ltype_flags below, after linetype_scale.
-    let (is_on_layer, non_fixed_ltype) = if matches!(version, Version::R14) {
+    let (is_on_layer, non_fixed_ltype) = if version.is_r13_r14() {
         let is_by_layer_linetype = c.read_b()?;
         (true, !is_by_layer_linetype)
     } else {
@@ -450,7 +450,7 @@ pub(crate) fn read_entity_mode_onwards(
     // R13-R2000 carry a "nolinks" bit before color. The current public struct
     // has no stable place for it, but it must still be consumed on legacy
     // streams so color starts at the right bit.
-    let nolinks = if matches!(version, Version::R14 | Version::R2000) {
+    let nolinks = if version.is_r13_r15() {
         c.read_b()?
     } else {
         true

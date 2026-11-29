@@ -21,7 +21,9 @@
 //! | POLYGON_MESH   | [`polygon_mesh`]  | §19.4.30     |
 //! | POLYLINE_3D    | [`polyline`]      | §19.4.46     |
 //! | VERTEX_*       | [`vertex`]        | §19.4.55-59  |
+//! | ACAD_TABLE     | [`acad_table`]    | §20.4.96.2   |
 //! | SEQEND         | [`seqend`]        | §19.4.6      |
+//! | SHAPE          | [`shape`]         | §20.4.37     |
 //! | IMAGE          | [`image`]         | §19.4.35     |
 //! | IMAGEDEF       | [`imagedef`]      | §19.5.26     |
 //! | PROXY ENTITY   | [`proxy_entity_passthrough`] | §19.4.91 |
@@ -47,7 +49,9 @@
 
 use crate::bitcursor::BitCursor;
 use crate::error::Result;
+use crate::version::Version;
 
+pub mod acad_table;
 pub mod arc;
 pub mod attdef;
 pub mod attrib;
@@ -93,6 +97,7 @@ pub mod ray;
 pub mod region;
 pub mod revolved_surface;
 pub mod seqend;
+pub mod shape;
 pub mod solid;
 pub mod spline;
 pub mod sun;
@@ -184,6 +189,26 @@ pub fn read_be(c: &mut BitCursor<'_>) -> Result<Vec3D> {
 /// one-bit flag is set; otherwise reads a BD.
 pub fn read_bt(c: &mut BitCursor<'_>) -> Result<f64> {
     if c.read_b()? { Ok(0.0) } else { c.read_bd() }
+}
+
+/// Read a BE (§2.8) as `version` stores it: a bare `3BD` on R13-R14, the
+/// flag-then-`3BD` form of [`read_be`] from R2000.
+pub fn read_be_for(c: &mut BitCursor<'_>, version: Version) -> Result<Vec3D> {
+    if version.is_r13_r14() {
+        read_bd3(c)
+    } else {
+        read_be(c)
+    }
+}
+
+/// Read a BT (§2.10) as `version` stores it: a bare `BD` on R13-R14, the
+/// flag-then-`BD` form of [`read_bt`] from R2000.
+pub fn read_bt_for(c: &mut BitCursor<'_>, version: Version) -> Result<f64> {
+    if version.is_r13_r14() {
+        c.read_bd()
+    } else {
+        read_bt(c)
+    }
 }
 
 #[cfg(test)]
