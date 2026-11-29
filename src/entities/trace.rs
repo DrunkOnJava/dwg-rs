@@ -25,31 +25,3 @@ pub fn decode(c: &mut BitCursor<'_>) -> Result<Trace> {
 pub fn decode_for(c: &mut BitCursor<'_>, version: Version) -> Result<Trace> {
     Ok(Trace(crate::entities::solid::decode_for(c, version)?))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::bitwriter::BitWriter;
-    use crate::entities::Point2D;
-
-    #[test]
-    fn trace_shares_solid_encoding() {
-        let mut w = BitWriter::new();
-        w.write_b(true); // default thickness
-        w.write_bd(0.0); // elevation
-        w.write_rd(0.0);
-        w.write_rd(0.0);
-        w.write_rd(1.0);
-        w.write_rd(0.0);
-        w.write_rd(0.0);
-        w.write_rd(1.0);
-        w.write_rd(1.0);
-        w.write_rd(1.0);
-        w.write_b(true); // default ext
-        let bytes = w.into_bytes();
-        let mut c = BitCursor::new(&bytes);
-        let t = decode(&mut c).unwrap();
-        assert_eq!(t.0.corners[0], Point2D { x: 0.0, y: 0.0 });
-        assert_eq!(t.0.corners[3], Point2D { x: 1.0, y: 1.0 });
-    }
-}

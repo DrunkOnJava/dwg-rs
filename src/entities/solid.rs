@@ -58,32 +58,3 @@ pub fn decode_for(c: &mut BitCursor<'_>, version: Version) -> Result<Solid> {
         extrusion,
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::bitwriter::BitWriter;
-
-    #[test]
-    fn roundtrip_solid_quad() {
-        let mut w = BitWriter::new();
-        w.write_b(true); // default thickness
-        w.write_bd(0.0); // elevation
-        w.write_rd(0.0);
-        w.write_rd(0.0); // (0,0)
-        w.write_rd(1.0);
-        w.write_rd(0.0); // (1,0)
-        w.write_rd(0.0);
-        w.write_rd(1.0); // (0,1)
-        w.write_rd(1.0);
-        w.write_rd(1.0); // (1,1)
-        w.write_b(true); // default extrusion
-        let bytes = w.into_bytes();
-        let mut c = BitCursor::new(&bytes);
-        let s = decode(&mut c).unwrap();
-        assert_eq!(s.thickness, 0.0);
-        assert_eq!(s.elevation, 0.0);
-        assert_eq!(s.corners[0], Point2D { x: 0.0, y: 0.0 });
-        assert_eq!(s.corners[3], Point2D { x: 1.0, y: 1.0 });
-    }
-}

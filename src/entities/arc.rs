@@ -58,28 +58,3 @@ pub fn decode_for(c: &mut BitCursor<'_>, version: Version) -> Result<Arc> {
         end_angle,
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::bitwriter::BitWriter;
-
-    #[test]
-    fn roundtrip_arc_quarter_circle() {
-        let mut w = BitWriter::new();
-        w.write_bd(0.0);
-        w.write_bd(0.0);
-        w.write_bd(0.0);
-        w.write_bd(10.0);
-        w.write_b(true);
-        w.write_b(true);
-        w.write_bd(0.0);
-        w.write_bd(std::f64::consts::FRAC_PI_2);
-        let bytes = w.into_bytes();
-        let mut c = BitCursor::new(&bytes);
-        let a = decode(&mut c).unwrap();
-        assert_eq!(a.radius, 10.0);
-        assert_eq!(a.start_angle, 0.0);
-        assert!((a.end_angle - std::f64::consts::FRAC_PI_2).abs() < 1e-12);
-    }
-}

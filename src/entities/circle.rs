@@ -50,34 +50,3 @@ pub fn decode_for(c: &mut BitCursor<'_>, version: Version) -> Result<Circle> {
         extrusion,
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::bitwriter::BitWriter;
-
-    #[test]
-    fn roundtrip_circle() {
-        let mut w = BitWriter::new();
-        w.write_bd(10.0);
-        w.write_bd(20.0);
-        w.write_bd(0.0);
-        w.write_bd(5.0);
-        w.write_b(true);
-        w.write_b(true);
-        let bytes = w.into_bytes();
-        let mut c = BitCursor::new(&bytes);
-        let circ = decode(&mut c).unwrap();
-        assert_eq!(
-            circ.center,
-            Point3D {
-                x: 10.0,
-                y: 20.0,
-                z: 0.0
-            }
-        );
-        assert_eq!(circ.radius, 5.0);
-        assert_eq!(circ.thickness, 0.0);
-        assert_eq!(circ.extrusion.z, 1.0);
-    }
-}

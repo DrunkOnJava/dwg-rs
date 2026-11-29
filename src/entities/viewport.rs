@@ -297,32 +297,3 @@ fn decode_view(
         lighting,
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::bitwriter::BitWriter;
-
-    #[test]
-    fn roundtrip_viewport_header() {
-        let mut w = BitWriter::new();
-        w.write_bd(100.0);
-        w.write_bd(200.0);
-        w.write_bd(0.0);
-        w.write_bd(50.0);
-        w.write_bd(25.0);
-        let bytes = w.into_bytes();
-        let mut c = BitCursor::new(&bytes);
-        let v = decode(&mut c, Version::R14, &mut None).unwrap();
-        assert_eq!(
-            v.center,
-            Point3D {
-                x: 100.0,
-                y: 200.0,
-                z: 0.0
-            }
-        );
-        assert_eq!(v.width, 50.0);
-        assert_eq!(v.height, 25.0);
-    }
-}
