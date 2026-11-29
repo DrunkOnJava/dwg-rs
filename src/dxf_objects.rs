@@ -183,7 +183,7 @@ pub fn plan(file: &DwgFile, header: &HeaderVars) -> Plan {
         return out;
     };
     let version = file.version();
-    if matches!(version, Version::R14) {
+    if version.is_r13_r14() {
         return out;
     }
     let class_map = file.class_map().and_then(Result::ok);

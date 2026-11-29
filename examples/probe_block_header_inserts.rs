@@ -81,7 +81,7 @@ fn main() -> ExitCode {
             continue;
         };
         let version = file.version();
-        if matches!(version, Version::R14) {
+        if version.is_r13_r14() {
             continue;
         }
         let Some(Ok(objects)) = file.all_objects() else {

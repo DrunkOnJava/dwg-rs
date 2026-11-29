@@ -65,6 +65,9 @@ enum Outcome {
     Match,
     /// They differ; the description says where and how.
     Differ(String),
+    /// R13 drawing with no AutoCAD-written byte reference in the corpus;
+    /// parsed, written back and re-parsed identically.
+    Unmeasured,
 }
 
 /// Every `.dwg` under `path`, sorted.
@@ -94,7 +97,7 @@ fn region(stored: &[u8], at: usize, version: Version) -> String {
         .rposition(|w| w == END_SENTINEL)
         .map(|end| end.saturating_sub(2));
     let stream_at = match version {
-        Version::R14 | Version::R2000 | Version::R2004 => 20,
+        Version::R13 | Version::R14 | Version::R2000 | Version::R2004 => 20,
         Version::R2007 => 24,
         _ => 28,
     };
@@ -145,6 +148,23 @@ fn compare(file: &DwgFile) -> Outcome {
     if written == stored {
         return Outcome::Match;
     }
+    // None of the pinned R13 drawings is AutoCAD-written (ARCHITECTURE.md
+    // §7ay, §7bx): their class names omit the terminating NUL and Cabin.dwg
+    // pads with zero, so byte-exact equality against AutoCAD's R14+ writer is
+    // unmeasured on R13. Still verify the written section parses back to the
+    // exact same class table.
+    if version == Version::R13 {
+        return match with_code_page(page, || ClassMap::parse(&written, version)) {
+            Ok(reparsed)
+                if reparsed.classes == map.classes
+                    && reparsed.max_class_number == map.max_class_number =>
+            {
+                Outcome::Unmeasured
+            }
+            Ok(_) => Outcome::Failed("rewritten R13 classes do not round-trip identically".into()),
+            Err(e) => Outcome::Failed(format!("rewritten R13 classes do not parse: {e}")),
+        };
+    }
     let common = stored.len().min(written.len());
     let at = (0..common)
         .find(|&i| stored[i] != written[i])
@@ -180,8 +200,8 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
 
-    // release -> (match, differ, failed, no section)
-    let mut by_release: BTreeMap<String, [usize; 4]> = BTreeMap::new();
+    // release -> (match, differ, failed, no section, unmeasured)
+    let mut by_release: BTreeMap<String, [usize; 5]> = BTreeMap::new();
     let mut cannot_open = 0usize;
     for path in &paths {
         let name = path.display().to_string();
@@ -212,27 +232,32 @@ fn main() -> ExitCode {
                 counts[3] += 1;
                 println!("{name:<60} {release:<6} no AcDb:Classes section");
             }
+            Outcome::Unmeasured => {
+                counts[4] += 1;
+                println!("{name:<60} {release:<6} UNMEASURED (R13 semantic round-trip ok)");
+            }
         }
     }
 
     println!();
-    println!("release  match  differ    failed  no section");
-    let mut total = [0usize; 4];
+    println!("release  match  differ    failed  no section  unmeasured");
+    let mut total = [0usize; 5];
     for (release, c) in &by_release {
         println!(
-            "{release:<8} {:>5}  {:>6}  {:>8}  {:>10}",
-            c[0], c[1], c[2], c[3]
+            "{release:<8} {:>5}  {:>6}  {:>8}  {:>10}  {:>10}",
+            c[0], c[1], c[2], c[3], c[4]
         );
         for (t, v) in total.iter_mut().zip(c) {
             *t += v;
         }
     }
     println!(
-        "TOTAL    {:>5}  {:>6}  {:>8}  {:>10}   of {} drawings, {} could not be opened",
+        "TOTAL    {:>5}  {:>6}  {:>8}  {:>10}  {:>10}   of {} drawings, {} could not be opened",
         total[0],
         total[1],
         total[2],
         total[3],
+        total[4],
         paths.len(),
         cannot_open
     );

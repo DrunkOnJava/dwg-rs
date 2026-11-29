@@ -32,8 +32,8 @@ generated from its data file.
 
 | Area | State on `main` | Evidence |
 |---|---|---|
-| Containers | R14 to R2018 read, R2007 included (#110); the R13 reader is in review (#323) | STATUS.md |
-| Object walk | Every pinned drawing's walk, reference closure and class census are measured per drawing in CI and pinned in the baseline; closure is NOT MEASURED on R14 (#84) | the Corpus CI job, `tools/corpus/baseline.tsv` |
+| Containers | R13 to R2018 read, R2007 included (#110); R13 on 22 public drawings, none written by AutoCAD (#119) | STATUS.md |
+| Object walk | Every pinned drawing's walk, reference closure and class census are measured per drawing in CI and pinned in the baseline; closure is NOT MEASURED on R13 and R14 (#84) | the Corpus CI job, `tools/corpus/baseline.tsv` |
 | Decode | Every entity and object record boundary-checked (#63); decoded, skipped and errored counts per release and per source | README.md's coverage tables |
 | Values | AutoCAD's DXF export is the value oracle (#99): every decoded field of a scored type is compared by handle, and CI fails when agreement falls | README.md's oracle summary, `tools/oracle/baseline.tsv` |
 | Spec coverage | Every §20.4 prescription and data section has a state, with its evidence | [`docs/spec-coverage.md`](docs/spec-coverage.md) |

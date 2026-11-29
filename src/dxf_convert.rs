@@ -470,7 +470,7 @@ fn decoded_entity_to_record(e: &DecodedEntity, layer: &str) -> Option<EntityReco
     // Layer + color aren't yet surfaced uniformly across DecodedEntity: every
     // entity goes on `layer`, chosen so that it is visible (see
     // `crate::dxf_tables::visible_layer`), in ACI 7. The path runs for a drawing
-    // without readable tables, for a target before R2000 and for an R14 source.
+    // without readable tables, for a target before R2000 and for an R13 or R14 source.
     let layer = layer.to_string();
     let aci = 7u8;
 
