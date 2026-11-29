@@ -546,7 +546,7 @@ fn decode_with_class_map_in_page(
         // HELIX and the SURFACE family (EXTRUDED, REVOLVED, SWEPT, LOFTED)
         // are not dispatched: ODA spec v5.4.1 has no prescription for them,
         // no derivation from AutoCAD's own output is recorded, and no
-        // drawing of the public corpus holds one (CLEANROOM.md, 2026-11-29).
+        // drawing of the public corpus holds one (CLEANROOM.md, 2026-11-29; #475).
         // Their records stay `Unhandled`, as every underived class does.
         "ACAD_TABLE" | "ACDBTABLE" => {
             checked_inline(raw, body_start, version, "ACAD_TABLE", |c, v, ce, s| {

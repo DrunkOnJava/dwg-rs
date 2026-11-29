@@ -1,0 +1,3 @@
+### Removed — HELIX, the SURFACE family, CAMERA and the DWF and DGN underlays are no longer decoded (2026-11-29, #475)
+
+The decoders for HELIX, EXTRUDEDSURFACE, REVOLVEDSURFACE, SWEPTSURFACE, LOFTEDSURFACE, CAMERA, DWFUNDERLAY and DGNUNDERLAY are no longer dispatched, and their records come back `Unhandled`. Their field lists have no recorded source: ODA spec v5.4.1 prints none, none was derived from AutoCAD's own output, and the public corpus holds no record of any of them (CLEANROOM.md, 2026-11-29). PDFUNDERLAY, whose field list is checked against AutoCAD's output, still decodes. ACAD_PROPERTYSET_DATA's decoder was never dispatched.
