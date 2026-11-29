@@ -5,12 +5,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # ci.yml calls this too, so its `CI passed` job covers Streaming E2E. The
+  # standalone run stays until the ruleset requires `CI passed` alone.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: streaming-${{ github.ref }}
+  group: streaming-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
