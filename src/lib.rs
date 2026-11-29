@@ -116,6 +116,7 @@ pub mod dxf_classes;
 pub mod dxf_convert;
 pub mod dxf_entities;
 pub mod dxf_header;
+pub mod dxf_objects;
 #[cfg(feature = "dxf-reader")]
 pub mod dxf_reader;
 pub mod dxf_sections;
@@ -163,7 +164,7 @@ pub use dxf::{DxfVersion, DxfWriter};
 pub use error::{Error, Result};
 pub use handle_map::{HandleEntry, HandleMap};
 pub use header_vars::HeaderVars;
-pub use limits::{ParseLimits, WalkerLimits};
+pub use limits::{OpenLimits, ParseLimits, WalkerLimits};
 pub use metadata::{AppInfo, FileDepList, FileDependency, Preview, SummaryInfo};
 pub use object::{ObjectWalker, RawObject};
 pub use object_type::ObjectType;

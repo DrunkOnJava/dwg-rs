@@ -117,7 +117,7 @@ fn probe_file(
     };
     let file = DwgFile::open(path).map_err(|e| format!("open: {e}"))?;
     let version = file.version();
-    if matches!(version, Version::R14) {
+    if version.is_r13_r14() {
         return Ok(None);
     }
     let theirs = DxfDocument::parse(&std::fs::read(twin).map_err(|e| format!("read twin: {e}"))?)
