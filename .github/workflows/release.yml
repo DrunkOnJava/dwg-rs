@@ -21,6 +21,8 @@ on:
 permissions:
   contents: read
 
+# No job here restores or saves a build cache: a release builds from scratch,
+# so nothing another run left in the cache can reach a published artifact.
 env:
   # crates.io index or crate downloads that fail transiently are retried instead of failing the job
   CARGO_NET_RETRY: "10"
@@ -40,9 +42,6 @@ jobs:
           persist-credentials: false
       - name: Install stable toolchain
         run: rustup update stable
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
-        with:
-          lookup-only: true
       - name: cargo publish --dry-run
         run: cargo +stable publish --dry-run --all-features
 
@@ -56,9 +55,6 @@ jobs:
           persist-credentials: false
       - name: Install stable toolchain
         run: rustup update stable
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
-        with:
-          lookup-only: true
       - name: Install cargo-cyclonedx
         run: cargo install cargo-cyclonedx --locked
       - name: Generate CycloneDX SBOM
@@ -114,10 +110,6 @@ jobs:
         run: |
           rustup update stable
           rustup target add ${{ matrix.target }}
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
-        with:
-          key: ${{ matrix.target }}
-          lookup-only: true
       - name: cargo build --release
         # `--all-features` pulls `cli` which is gated `required-features`
         # on every `[[bin]]` in Cargo.toml. Without it, the binaries
@@ -199,9 +191,6 @@ jobs:
           persist-credentials: false
       - name: Install stable toolchain
         run: rustup update stable
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
-        with:
-          lookup-only: true
       - name: cargo publish --dry-run (pre-flight)
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
