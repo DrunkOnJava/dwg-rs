@@ -41,6 +41,7 @@ pub mod linetype;
 pub mod measure;
 pub mod no_upload;
 pub mod render;
+pub mod text_render;
 pub mod url_state;
 pub mod viewer;
 pub mod viewer_stubs;

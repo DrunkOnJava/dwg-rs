@@ -7,6 +7,7 @@
    1 wasm/src/dim_render.rs
    2 wasm/src/linetype.rs
    3 wasm/src/measure.rs
+   2 wasm/src/text_render.rs
    4 wasm/src/url_state.rs
    1 wasm/src/viewer.rs
    1 wasm/src/viewer_stubs.rs
