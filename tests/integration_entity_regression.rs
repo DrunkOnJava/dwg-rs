@@ -406,11 +406,12 @@ fn text_decodes_with_version_gated_tv() {
 //
 // Instead, the hatch decoder is exercised via:
 //
-//   - unit tests at `src/entities/hatch.rs::tests::*` (pinned to one
-//     version; catch in-version regression), and
 //   - the real-file dispatch tests at `tests/dispatch_roundtrip.rs`
 //     + `tests/samples.rs` (catch cross-version drift against the
-//     corpus).
+//     corpus), and
+//   - the DXF value oracle, which scores HATCH path by path against
+//     AutoCAD's export (the unit tests once in `src/entities/hatch.rs`
+//     were deleted with the other inline suites).
 //
 // This harness therefore DOES NOT include a hatch entry, and that
 // exclusion is intentional and documented rather than silently
