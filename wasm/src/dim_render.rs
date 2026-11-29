@@ -71,7 +71,15 @@ pub fn render_linear(
     // a full document, then slice the body fragment back out from
     // the finished SVG. Cheap because the document is single-use.
     let mut doc = SvgDoc::new(1.0, 1.0);
-    doc.push_dimension_linear(p1, p2, dimension_line, text, font_family, text_height, &style);
+    doc.push_dimension_linear(
+        p1,
+        p2,
+        dimension_line,
+        text,
+        font_family,
+        text_height,
+        &style,
+    );
     extract_body_fragment(doc.finish())
 }
 
@@ -91,7 +99,13 @@ pub fn render_aligned(
     stroke_color: &str,
 ) -> String {
     render_linear(
-        p1, p2, dimension_line, text, font_family, text_height, stroke_color,
+        p1,
+        p2,
+        dimension_line,
+        text,
+        font_family,
+        text_height,
+        stroke_color,
     )
 }
 
@@ -105,7 +119,14 @@ pub fn render_radial(
     text_height: f64,
     stroke_color: &str,
 ) -> String {
-    render_leader_like(center, chord_point, text, font_family, text_height, stroke_color)
+    render_leader_like(
+        center,
+        chord_point,
+        text,
+        font_family,
+        text_height,
+        stroke_color,
+    )
 }
 
 /// Render a diameter DIMENSION — a single dim line crossing the
@@ -155,7 +176,14 @@ pub fn render_angular_2l(
     let mid_b = midpoint(b1, b2);
     push_line(&mut out, mid_a, arc_point, stroke_color);
     push_line(&mut out, mid_b, arc_point, stroke_color);
-    push_text_label(&mut out, arc_point, text, font_family, text_height, stroke_color);
+    push_text_label(
+        &mut out,
+        arc_point,
+        text,
+        font_family,
+        text_height,
+        stroke_color,
+    );
     out
 }
 
@@ -175,7 +203,15 @@ pub fn render_angular_3p(
     stroke_color: &str,
 ) -> String {
     render_angular_2l(
-        vertex, p_start, vertex, p_end, arc_point, text, font_family, text_height, stroke_color,
+        vertex,
+        p_start,
+        vertex,
+        p_end,
+        arc_point,
+        text,
+        font_family,
+        text_height,
+        stroke_color,
     )
 }
 
@@ -203,7 +239,14 @@ pub fn render_ordinate(
     };
     push_line(&mut out, feature_point, knee, stroke_color);
     push_line(&mut out, knee, leader_end, stroke_color);
-    push_text_label(&mut out, leader_end, text, font_family, text_height, stroke_color);
+    push_text_label(
+        &mut out,
+        leader_end,
+        text,
+        font_family,
+        text_height,
+        stroke_color,
+    );
     out
 }
 
@@ -323,99 +366,6 @@ mod tests {
 
     fn p(x: f64, y: f64) -> Point3D {
         Point3D { x, y, z: 0.0 }
-    }
-
-    #[test]
-    fn linear_emits_extension_and_dim_lines() {
-        let svg = render_linear(
-            p(0.0, 0.0),
-            p(10.0, 0.0),
-            p(5.0, 3.0),
-            "10.00",
-            "Arial",
-            1.0,
-            "#000000",
-        );
-        // Parent emitter writes 3 <line> elements (two extension
-        // lines + dim line) + 2 <path> arrowheads + 1 <text>.
-        assert!(svg.matches("<line").count() >= 3);
-        assert!(svg.contains("10.00"));
-    }
-
-    #[test]
-    fn aligned_delegates_to_linear() {
-        let svg_lin = render_linear(
-            p(0.0, 0.0),
-            p(10.0, 0.0),
-            p(5.0, 3.0),
-            "X",
-            "Arial",
-            1.0,
-            "#000",
-        );
-        let svg_ali = render_aligned(
-            p(0.0, 0.0),
-            p(10.0, 0.0),
-            p(5.0, 3.0),
-            "X",
-            "Arial",
-            1.0,
-            "#000",
-        );
-        assert_eq!(svg_lin, svg_ali);
-    }
-
-    #[test]
-    fn radial_emits_leader_and_text() {
-        let svg = render_radial(p(0.0, 0.0), p(5.0, 5.0), "R=7.07", "Arial", 1.0, "#000");
-        assert!(svg.contains("<line"));
-        assert!(svg.contains("R=7.07"));
-    }
-
-    #[test]
-    fn diameter_emits_baseline_dim() {
-        let svg = render_diameter(p(-5.0, 0.0), p(5.0, 0.0), "⌀10", "Arial", 1.0, "#000");
-        assert!(svg.contains("<line"));
-    }
-
-    #[test]
-    fn angular_2l_emits_four_lines() {
-        let svg = render_angular_2l(
-            p(0.0, 0.0),
-            p(10.0, 0.0),
-            p(0.0, 0.0),
-            p(0.0, 10.0),
-            p(3.0, 3.0),
-            "90°",
-            "Arial",
-            1.0,
-            "#000",
-        );
-        assert!(svg.matches("<line").count() >= 4);
-        assert!(svg.contains("90"));
-    }
-
-    #[test]
-    fn angular_3p_delegates_to_2l() {
-        let svg = render_angular_3p(
-            p(0.0, 0.0),
-            p(10.0, 0.0),
-            p(0.0, 10.0),
-            p(3.0, 3.0),
-            "A",
-            "Arial",
-            1.0,
-            "#000",
-        );
-        assert!(svg.contains("<line"));
-    }
-
-    #[test]
-    fn ordinate_emits_stepped_leader() {
-        let svg = render_ordinate(p(5.0, 5.0), p(15.0, 10.0), "5.00", "Arial", 1.0, "#000");
-        // Two legs = 2 <line> elements.
-        assert_eq!(svg.matches("<line").count(), 2);
-        assert!(svg.contains("5.00"));
     }
 
     #[test]

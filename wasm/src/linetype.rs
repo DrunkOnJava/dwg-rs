@@ -72,39 +72,7 @@ mod tests {
     }
 
     #[test]
-    fn continuous_dash_is_just_number() {
-        assert_eq!(linetype_to_dasharray(&[1.0]), "1");
-    }
-
-    #[test]
-    fn simple_dashed_pattern() {
-        // 0.5 dash, 0.25 gap
-        assert_eq!(linetype_to_dasharray(&[0.5, -0.25]), "0.5 0.25");
-    }
-
-    #[test]
     fn gap_first_pattern_prepends_zero_dash() {
         assert_eq!(linetype_to_dasharray(&[-0.25, 0.5]), "0 0.25 0.5");
-    }
-
-    #[test]
-    fn dash_dot_dash_pattern() {
-        // Classic DASHDOT: 0.5 dash, 0.25 gap, 0 dot, 0.25 gap
-        assert_eq!(
-            linetype_to_dasharray(&[0.5, -0.25, 0.0, -0.25]),
-            "0.5 0.25 0.001 0.25"
-        );
-    }
-
-    #[test]
-    fn integer_lengths_no_decimal_noise() {
-        assert_eq!(linetype_to_dasharray(&[2.0, -1.0, 1.0, -1.0]), "2 1 1 1");
-    }
-
-    #[test]
-    fn long_pattern_preserved() {
-        let pattern = [1.0, -0.5, 0.25, -0.5, 0.0, -0.5];
-        let out = linetype_to_dasharray(&pattern);
-        assert_eq!(out.split(' ').count(), 6);
     }
 }

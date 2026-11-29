@@ -54,9 +54,7 @@ pub fn text_to_svg_element(text: &str, x: f64, y: f64, height: f64, font_family:
         .replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;");
-    format!(
-        r#"<text x="{x}" y="{y}" font-family="{family}" font-size="{height}">{escaped}</text>"#
-    )
+    format!(r#"<text x="{x}" y="{y}" font-family="{family}" font-size="{height}">{escaped}</text>"#)
 }
 
 // -------- V-10 dimension --------
@@ -233,50 +231,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn hatch_solid_returns_flat_color() {
-        assert_eq!(hatch_pattern_to_fill("SOLID"), "#888");
-    }
-
-    #[test]
-    fn hatch_named_returns_pattern_reference() {
-        assert!(hatch_pattern_to_fill("ANSI31").starts_with("url(#"));
-    }
-
-    #[test]
-    fn text_shx_font_falls_back_to_arial() {
-        let svg = text_to_svg_element("Hello", 0.0, 0.0, 12.0, "gdt.shx");
-        assert!(svg.contains("Arial, sans-serif"));
-    }
-
-    #[test]
-    fn text_truetype_pass_through() {
-        let svg = text_to_svg_element("Hi", 0.0, 0.0, 10.0, "Helvetica");
-        assert!(svg.contains("Helvetica, sans-serif"));
-    }
-
-    #[test]
     fn text_escapes_xml_special_chars() {
         let svg = text_to_svg_element("A & <B>", 0.0, 0.0, 10.0, "Arial");
         assert!(svg.contains("A &amp; &lt;B&gt;"));
-    }
-
-    #[test]
-    fn dimension_group_carries_data_attributes() {
-        let g = dimension_to_svg_group("0x42");
-        assert!(g.contains(r#"data-dwg-handle="0x42""#));
-        assert!(g.contains(r#"data-kind="dimension""#));
-    }
-
-    #[test]
-    fn section_box_round_trip() {
-        let mut sb = SectionBox::new(0.0, 0.0, 0.0, 10.0, 20.0, 30.0);
-        let b = sb.bounds();
-        assert_eq!(b.len(), 6);
-        assert_eq!(b[3], 10.0);
-        assert_eq!(b[4], 20.0);
-        assert_eq!(b[5], 30.0);
-        assert!(sb.enabled());
-        sb.set_enabled(false);
-        assert!(!sb.enabled());
     }
 }

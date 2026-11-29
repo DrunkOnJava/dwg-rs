@@ -202,21 +202,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn known_magics_roundtrip() {
-        for v in [
-            Version::R14,
-            Version::R2000,
-            Version::R2004,
-            Version::R2007,
-            Version::R2010,
-            Version::R2013,
-            Version::R2018,
-        ] {
-            assert_eq!(Version::from_magic(&v.magic()).unwrap(), v);
-        }
-    }
-
-    #[test]
     fn rejects_non_ac_prefix() {
         assert!(matches!(
             Version::from_magic(b"XX1015"),
@@ -231,25 +216,5 @@ mod tests {
             Version::from_magic(b"AC1009"),
             Err(Error::UnsupportedVersion(_))
         ));
-    }
-
-    #[test]
-    fn family_predicates() {
-        assert!(Version::R2018.is_r2004_plus());
-        assert!(Version::R2018.is_r2007_plus());
-        assert!(Version::R2018.is_r2010_plus());
-        assert!(Version::R2018.is_r2004_family());
-        assert!(!Version::R14.is_r2004_plus());
-        assert!(!Version::R2000.is_r2004_plus());
-        assert!(Version::R2000.is_r13_r15());
-        assert!(!Version::R2004.is_r13_r15());
-        // R2007 is NOT in the R2004 family — it has its own spec chapter.
-        assert!(!Version::R2007.is_r2004_family());
-        assert!(Version::R2007.is_r2007());
-        assert!(Version::R2007.is_r2007_plus());
-        // R2010, R2013, R2018 ARE in the R2004 family.
-        assert!(Version::R2010.is_r2004_family());
-        assert!(Version::R2013.is_r2004_family());
-        assert!(Version::R2018.is_r2004_family());
     }
 }

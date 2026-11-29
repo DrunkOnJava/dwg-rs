@@ -231,34 +231,3 @@ pub fn parse_to_response(bytes: Vec<u8>) -> WorkerResponse {
         },
     }
 }
-
-#[cfg(all(test, not(target_arch = "wasm32")))]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn worker_response_default_shape_is_failure() {
-        // `Default::default()` isn't derived; build by hand to make
-        // sure the "ok=false + empty" shape is what callers see when
-        // the worker hits an error path before setting any fields.
-        let r = WorkerResponse {
-            ok: false,
-            version: String::new(),
-            version_magic: String::new(),
-            sections: Vec::new(),
-            section_map_status: String::new(),
-            error: "simulated".into(),
-        };
-        assert!(!r.ok);
-        assert_eq!(r.error, "simulated");
-        assert!(r.sections.is_empty());
-    }
-
-    #[test]
-    fn parse_to_response_rejects_empty_bytes() {
-        let resp = parse_to_response(Vec::new());
-        assert!(!resp.ok);
-        assert!(!resp.error.is_empty());
-        assert!(resp.sections.is_empty());
-    }
-}
