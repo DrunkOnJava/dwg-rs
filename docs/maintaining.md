@@ -81,10 +81,11 @@ issues from the forms arrive with `needs-triage`.
 
 `main` is governed by one ruleset, `main-protection`, kept as code in
 `.github/rulesets/`: squash-merge only, linear history, signed commits,
-resolved review threads, and up to date with `main` before merging. The
-required checks are Rustfmt, Clippy, Test on Linux, macOS and Windows (stable),
-Verify MSRV (1.85), Documentation, cargo-deny, the PII guard, Streaming E2E,
-Corpus (public DWG) and Spec coverage.
+and resolved review threads. The one required check is `CI passed`, which
+passes only when every job of `ci.yml` passed or was skipped, so a job added
+there needs no ruleset change. A pull request lands on its own green head
+without being brought up to date with `main`; `main`'s own CI run is the
+backstop. Release tags (`v*`) are kept by a second ruleset, `release-tags`.
 Nobody can bypass it, the maintainer included; an emergency change goes through
 a pull request like any other. One issue or finding per pull request, with the
 spec section cited and the source-provenance declaration from

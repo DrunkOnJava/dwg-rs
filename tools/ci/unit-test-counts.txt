@@ -1,40 +1,8 @@
 # Unit tests per source file, frozen on 2026-11-29: read tools/ci/unit-test-counts.py.
 # Lower a number in the change that deletes tests. Raise one only in a change that adds a pure
 # helper's failure-mode test, say why, and land it only after a second maintainer review.
-   1 src/entities/arc.rs
-   1 src/entities/circle.rs
-   4 src/entities/dimension.rs
-  10 src/entities/dispatch.rs
-   4 src/entities/insert.rs
-   1 src/entities/leader.rs
-   2 src/entities/line.rs
-   6 src/entities/lwpolyline.rs
-   4 src/entities/mod.rs
-   5 src/entities/mtext.rs
-   1 src/entities/point.rs
-   4 src/entities/polyline.rs
-   1 src/entities/solid.rs
-   3 src/entities/text.rs
-   2 src/entities/three_d_face.rs
-   1 src/entities/tolerance.rs
-   1 src/entities/trace.rs
-   1 src/entities/viewport.rs
   14 src/file_writer.rs
   15 src/object.rs
-   3 src/objects/acad_detail_view_style.rs
-   4 src/objects/acad_mleader_style.rs
-  12 src/objects/acad_visual_style.rs
-   5 src/objects/class_map_extension.rs
-   6 src/objects/control.rs
-   5 src/objects/dictionary.rs
-   2 src/objects/modern.rs
-   5 src/objects/xrecord.rs
-   7 src/tables/block_record.rs
-   3 src/tables/dimstyle.rs
-   5 src/tables/layer.rs
-   3 src/tables/ucs.rs
-   2 src/tables/view.rs
-   2 src/tables/vport.rs
    4 src/version.rs
    1 templates/entity-decoder/{{entity_module}}.rs
    8 wasm/src/dim_render.rs

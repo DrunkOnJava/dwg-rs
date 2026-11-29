@@ -6,7 +6,7 @@ dwg-rs is an Apache-2.0 Rust reader (and early writer) for Autodesk DWG, R13 to 
 
 ## Commands
 
-`main` requires twelve checks (the `main-protection` ruleset, kept in `.github/rulesets/`): Rustfmt, Clippy, Test on Linux, macOS and Windows (stable), Verify MSRV (1.85), Documentation, cargo-deny, PII guard, Streaming E2E, Corpus (public DWG) and Spec coverage, so a corpus count change without its regenerated baseline, or a coverage page out of step with its data, blocks the merge. It is strict: a PR must be up to date with `main`, so every merge restarts the full matrix on the PRs behind it. Locally:
+`main` requires one check, `CI passed` (the `main-protection` ruleset, kept in `.github/rulesets/` with the `release-tags` ruleset for `v*` tags), which passes only when every job of `ci.yml` passed or was skipped: Rustfmt, Clippy, Test on Linux, macOS and Windows on both stable and 1.85, Verify MSRV (1.85), Documentation, cargo-deny, the coverage smoke test, Corpus (public DWG), Spec coverage, PII guard, the gitleaks scan and Streaming E2E. So a corpus count change without its regenerated baseline, or a coverage page out of step with its data, blocks the merge, and a job added to `ci.yml` needs no ruleset change. It is not strict: a PR lands on its own green head, and `main`'s push CI is the backstop. Locally:
 
 ```sh
 cargo fmt --all -- --check
@@ -105,4 +105,5 @@ Invariants across the crate: `#![forbid(unsafe_code)]`; malformed input returns 
 - **New decoders** follow `docs/EXTENDING_DECODERS.md`. For a fixed-code entity: a type-code constant, a `DecodedEntity` variant, a `fixed_entity_label` entry and a `decode_fixed_entity_body` arm in `entities/dispatch.rs`. The label list and the body arms must match (`python3 tools/ci/dispatch_arms.py --check` reads both from the source, in CI's Spec coverage job), and `checked_inline` applies the boundary check for you. Custom classes dispatch on their DXF class name instead. `templates/entity-decoder` is a cargo-generate skeleton.
 - Every `pub fn` in `src/` gets a `///` line naming its bit code, flag mask or spec section; the docs-rs workflow fails below 80% and the tree is at 100%.
 - No absolute home paths (`/Users/<name>/`, `/home/<name>/`, `C:\Users\<name>\`) anywhere but `.github/workflows/ci.yml`, which defines the patterns (other workflows are scanned too): the PII guard fails on them, whatever the case of the user name. No PII in fixtures; use synthetic values.
+- A user-visible change writes its changelog entry as a fragment, `changelog.d/<name>.md` (one `### <Kind> — ... (<date>, #<n>)` entry, `changelog.d/README.md`), never in `CHANGELOG.md` itself; the PII guard job runs `python3 tools/release/changelog.py check`, and a release runs `assemble`.
 - Conventional Commits with the scopes listed in CONTRIBUTING.md. `main` is squash-merge only, so one PR is one commit and one finding.

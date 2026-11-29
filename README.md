@@ -360,8 +360,9 @@ $ python3 tools/ci/spec_coverage.py --check                       # spec matrix 
 $ python3 tools/maintainer/readme_status.py --check               # this README agrees with the baseline
 ```
 
-`main` requires twelve CI checks, including `Corpus (public DWG)`, which
-fetches the 52 pinned drawings, measures them, runs the probes and the value
+`main` requires one check, `CI passed`, which passes only when every CI job
+passed. One of them is `Corpus (public DWG)`, which fetches the pinned
+drawings, measures them, runs the probes and the value
 oracle, and fails on any change from the committed baselines. The older
 real-file suites (`samples`, `block_names`, `corpus_roundtrip`,
 `r2013_entity_values`) read a 19-file subset and skip silently when it is

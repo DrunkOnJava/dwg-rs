@@ -9,8 +9,13 @@ on:
 
 # Cancel in-progress runs on the same branch when a new commit arrives.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A pull request's runs share one group per branch, and a newer push cancels
+  # the older run. Anywhere else every run has a group of its own: GitHub keeps
+  # one pending run per group and cancels an older pending one whatever
+  # cancel-in-progress says, so a shared group on main would drop the middle
+  # one of three quick merges and leave its commit with no `CI passed`.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Least-privilege at the workflow level. No job here modifies the
 # repo, opens issues, comments on PRs, or otherwise needs write
@@ -32,7 +37,9 @@ jobs:
     name: Rustfmt
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install stable toolchain with rustfmt
         run: |
           rustup update stable
@@ -44,7 +51,9 @@ jobs:
     name: Clippy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install stable toolchain with clippy
         run: |
           rustup update stable
@@ -67,7 +76,9 @@ jobs:
         toolchain: [stable, "1.85"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install ${{ matrix.toolchain }} toolchain
         run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
@@ -99,7 +110,9 @@ jobs:
     env:
       RUSTDOCFLAGS: "-D warnings"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install stable toolchain
         run: rustup update stable
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
@@ -110,7 +123,9 @@ jobs:
     name: cargo-deny
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install cargo-deny
         # Pinned for reproducibility. Bump deliberately in a separate PR.
         run: cargo install cargo-deny --version 0.19.4 --locked
@@ -121,7 +136,9 @@ jobs:
     name: Verify MSRV (1.85)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install 1.85 toolchain
         run: rustup toolchain install 1.85 --profile minimal
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
@@ -134,7 +151,9 @@ jobs:
     name: Coverage smoke test (canonical corpus)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install stable toolchain
         run: rustup update stable
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
@@ -255,7 +274,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install stable toolchain
         run: rustup update stable
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
@@ -634,7 +655,9 @@ jobs:
     name: Spec coverage
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # docs/spec-coverage.md must have a row for every section of ODA spec
       # v5.4.1 and agree with docs/data/spec-coverage.tsv (#105).
       - name: Every spec section has a row, and the page matches its data
@@ -654,7 +677,9 @@ jobs:
     name: PII guard
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # A conflict marker left by a hand-resolved merge or rebase (two reached
       # main on 2026-10-26). `=======` alone is not matched: it is also a
       # Markdown heading underline.
@@ -664,6 +689,10 @@ jobs:
             echo "::error::a merge-conflict marker is committed"
             exit 1
           fi
+      # Each pull request's changelog entry is a fragment in changelog.d/,
+      # which a release moves into CHANGELOG.md (changelog.d/README.md).
+      - name: Changelog fragments are well formed
+        run: python3 tools/release/changelog.py check
       # Unit tests are banned and their count is frozen per file
       # (tools/ci/unit-test-counts.txt): a test added anywhere fails here.
       - name: Unit tests stay at their listed count
@@ -727,11 +756,12 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history — gitleaks should scan every commit, not
           # just the tip.
           fetch-depth: 0
+          persist-credentials: false
       - name: Run gitleaks
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
