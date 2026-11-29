@@ -5311,7 +5311,7 @@ cargo run --release --example probe_class_census -- ../dwg-corpus/acadsharp/samp
 cargo run --release --example probe_class_census -- ../dwg-corpus/acadsharp/geoloc.dwg --twin ../dwg-corpus/acadsharp/geoloc.dxf
 ```
 
-## 7bw. R13 (AC1012): the container, the walk, and where the bytes depart from the text (2026-10-26, #119)
+## 7bx. R13 (AC1012): the container, the walk, and where the bytes depart from the text (2026-10-26, #119)
 
 Until this section the crate refused every AC1012 file at the version gate,
 and the corpus held none. Twenty-two real R13 drawings are now pinned

@@ -149,7 +149,7 @@ fn compare(file: &DwgFile) -> Outcome {
         return Outcome::Match;
     }
     // None of the pinned R13 drawings is AutoCAD-written (ARCHITECTURE.md
-    // §7ay, §7bw): their class names omit the terminating NUL and Cabin.dwg
+    // §7ay, §7bx): their class names omit the terminating NUL and Cabin.dwg
     // pads with zero, so byte-exact equality against AutoCAD's R14+ writer is
     // unmeasured on R13. Still verify the written section parses back to the
     // exact same class table.
