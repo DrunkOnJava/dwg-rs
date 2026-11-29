@@ -72,8 +72,8 @@ impl DwgFile {
     #[wasm_bindgen(js_name = "open")]
     pub fn open(bytes: &[u8]) -> Result<DwgFile, JsValue> {
         let owned = bytes.to_vec();
-        let inner = dwg::DwgFile::from_bytes(owned)
-            .map_err(|e| JsValue::from_str(&format!("{e}")))?;
+        let inner =
+            dwg::DwgFile::from_bytes(owned).map_err(|e| JsValue::from_str(&format!("{e}")))?;
         Ok(DwgFile { inner })
     }
 

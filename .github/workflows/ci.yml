@@ -69,7 +69,7 @@ jobs:
           rustup update stable
           rustup component add clippy --toolchain stable
           rustup target add wasm32-unknown-unknown --toolchain stable
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: cargo clippy --all-targets --all-features -- -D warnings
         run: cargo +stable clippy --all-targets --all-features -- -D warnings
       # The wasm crate depends on this one by path, where a lint error in the
@@ -93,7 +93,7 @@ jobs:
           persist-credentials: false
       - name: Install ${{ matrix.toolchain }} toolchain
         run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ${{ matrix.os }}-${{ matrix.toolchain }}
       - name: Every tests/*.rs target is classified
@@ -116,6 +116,28 @@ jobs:
       - name: The specification's worked examples (#107)
         run: cargo +${{ matrix.toolchain }} run --release --all-features --example spec_examples
 
+  # The few unit tests the repository keeps are pure helpers' failure-mode
+  # tests (tools/ci/unit-test-counts.txt): this is where they run. The Test
+  # job runs only the real-file targets, so without this job they would never run.
+  pure-helpers:
+    name: Pure helpers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install stable toolchain
+        run: rustup update stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            .
+            wasm
+      - name: The crate's pure helpers
+        run: cargo +stable test --lib --all-features
+      - name: The viewer's pure helpers (native)
+        run: cargo +stable test --manifest-path wasm/Cargo.toml --lib
+
   doc:
     name: Documentation
     runs-on: ubuntu-latest
@@ -127,7 +149,7 @@ jobs:
           persist-credentials: false
       - name: Install stable toolchain
         run: rustup update stable
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: cargo doc --no-deps --all-features
         run: cargo +stable doc --no-deps --all-features
 
@@ -153,7 +175,7 @@ jobs:
           persist-credentials: false
       - name: Install 1.85 toolchain
         run: rustup toolchain install 1.85 --profile minimal
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: msrv
       - name: cargo check --all-features
@@ -168,7 +190,7 @@ jobs:
           persist-credentials: false
       - name: Install stable toolchain
         run: rustup update stable
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # The canonical corpus lives at tests/fixtures/canonical/ and is
       # committed to the repo — four self-generated, Apache-2.0
       # R2004-family files (one per version assemble_dwg_bytes supports)
@@ -291,7 +313,7 @@ jobs:
           persist-credentials: false
       - name: Install stable toolchain
         run: rustup update stable
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: corpus
       - name: Restore the fetched corpus
@@ -809,6 +831,7 @@ jobs:
       - pii-guard
       - secret-scan
       - streaming
+      - pure-helpers
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
