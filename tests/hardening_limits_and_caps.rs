@@ -455,3 +455,50 @@ fn dispatch_summary_honors_custom_retained_error_limit() {
     assert_eq!(summary.errors.len(), 2);
     assert_eq!(summary.errors_suppressed, 3);
 }
+
+/// An `AcDb:Classes` section too short to hold its sentinel and size, the
+/// empty one included, reads as no classes rather than an error or a panic.
+/// (These cases were inline unit tests in `src/classes.rs`, deleted with the
+/// other inline suites; malformed input is this target's to cover.)
+#[test]
+fn class_map_reads_empty_and_short_sections_as_no_classes() {
+    for bytes in [&[][..], &[0u8; 10][..]] {
+        let map = ClassMap::parse(bytes, Version::R2018).expect("a short section is not an error");
+        assert!(map.classes.is_empty(), "{} bytes gave classes", bytes.len());
+    }
+}
+
+/// A class list whose numbers do not run consecutively from 500 cannot have
+/// come from the offsets the parser reads, so it is read as no classes rather
+/// than as a desynchronised list.
+#[test]
+fn class_map_rejects_a_non_consecutive_class_list() {
+    let mut map = make_class_map(4);
+    map.classes[0].class_number = 400;
+    let mut w = BitWriter::new();
+    let bytes = write_class_map(&map, &mut w, Version::R2004).expect("write");
+    let read = ClassMap::parse(&bytes, Version::R2004).expect("parse");
+    assert!(
+        read.classes.is_empty(),
+        "a non-consecutive list was read as {} classes",
+        read.classes.len()
+    );
+}
+
+/// A header-variables section too short for its sentinel: the lenient parse
+/// returns an empty body without a valid sentinel, and the strict parse
+/// returns `Truncated` naming the length it was given.
+#[test]
+fn header_vars_short_section_is_empty_when_lenient_and_truncated_when_strict() {
+    let empty = HeaderVars::parse(&[], Version::R2018).expect("lenient parse of no bytes");
+    assert_eq!(empty.body_len(), 0);
+    assert!(!empty.has_valid_sentinel());
+    let short = HeaderVars::parse(&[0u8; 10], Version::R2018).expect("lenient parse of 10 bytes");
+    assert_eq!(short.body_len(), 0);
+    let err =
+        HeaderVars::parse_strict(&[0u8; 10], Version::R2018).expect_err("strict parse of 10 bytes");
+    assert!(
+        matches!(err, Error::Truncated { len: 10, .. }),
+        "err={err:?}"
+    );
+}

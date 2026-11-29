@@ -33,6 +33,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod dim_render;
 pub mod drag_drop;
 pub mod export_buttons;
 pub mod layer_panel;
@@ -43,6 +44,7 @@ pub mod render;
 pub mod url_state;
 pub mod viewer;
 pub mod viewer_stubs;
+pub mod web_worker;
 
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
