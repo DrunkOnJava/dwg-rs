@@ -1,4 +1,6 @@
 version: 2
+# A release waits three days before Dependabot proposes it (seven for a major
+# version), so a yanked or compromised release is usually caught first.
 updates:
   - package-ecosystem: cargo
     directory: "/"
@@ -14,6 +16,9 @@ updates:
     commit-message:
       prefix: "deps"
       include: scope
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
     groups:
       patch-updates:
         update-types:
@@ -32,6 +37,9 @@ updates:
     commit-message:
       prefix: "deps"
       include: scope
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
     groups:
       fuzz:
         patterns: ["*"]
@@ -50,6 +58,9 @@ updates:
     commit-message:
       prefix: "deps"
       include: scope
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
     groups:
       patch-updates:
         update-types:
@@ -65,6 +76,9 @@ updates:
       - github-actions
     commit-message:
       prefix: "ci"
+    # Only default-days is accepted for this ecosystem.
+    cooldown:
+      default-days: 3
     groups:
       codeql-action:
         patterns:
