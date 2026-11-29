@@ -61,7 +61,7 @@ jobs:
           - header_vars
           - rs_fec_decode
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -69,7 +69,7 @@ jobs:
         # cargo-fuzz requires nightly Rust for the libfuzzer-sys
         # codegen flags. Pin to a recent nightly channel — update
         # deliberately alongside the MSRV in rust-toolchain.toml.
-        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable (dtolnay resolves `nightly` at runtime)
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master; `toolchain:` picks nightly (dtolnay resolves `nightly` at runtime)
         with:
           toolchain: nightly
           components: rust-src
