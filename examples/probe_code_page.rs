@@ -459,6 +459,7 @@ struct ExtTally {
     eed_strings: usize,
     eed_page_differs: usize,
     eed_unexpected_page_differs: usize,
+    eed_page_mismatches: BTreeMap<(String, String, u16, bool), usize>,
     eed_compared: usize,
     eed_agree: usize,
     eed_partial: usize,
@@ -591,10 +592,23 @@ fn ext_census(
                 // EED strings stamped with page byte 12; count them in the table above but
                 // do not fail the corpus gate on that known non-AutoCAD R13 quirk.
                 let cabin_page_12 = version == dwg::Version::R13 && name == "Cabin.dwg";
-                tally.eed_unexpected_page_differs += ours
-                    .iter()
-                    .filter(|(p, _)| *p != page && !(cabin_page_12 && *p == CodePage::Unknown(12)))
-                    .count();
+                for app in &apps {
+                    let app_name = appids.get(&app.app.value).map_or("?", String::as_str);
+                    for (p, text) in texts(&app.items) {
+                        if p != page && !(cabin_page_12 && p == CodePage::Unknown(12)) {
+                            tally.eed_unexpected_page_differs += 1;
+                            *tally
+                                .eed_page_mismatches
+                                .entry((
+                                    name.to_string(),
+                                    app_name.to_string(),
+                                    p.header_value(),
+                                    text.is_ascii(),
+                                ))
+                                .or_insert(0) += 1;
+                        }
+                    }
+                }
                 if let Some(rec) = rec {
                     let theirs = export_apps(rec);
                     if !theirs.is_empty() || !apps.is_empty() {
@@ -1585,6 +1599,11 @@ fn main() -> ExitCode {
         ext_agree += t.xr_agree + t.xr_savetime + t.eed_agree;
         ext_strings += t.xr_strings + t.eed_strings;
         if t.xr_page_differs + t.eed_unexpected_page_differs > 0 || t.errors > 0 {
+            for ((file_name, app_name, page_byte, is_ascii), count) in &t.eed_page_mismatches {
+                println!(
+                    "  {release} {file_name}: {count} EED strings under {app_name} carry page byte {page_byte} (ascii={is_ascii})"
+                );
+            }
             failed = true;
         }
     }
