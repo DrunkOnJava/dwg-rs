@@ -15,8 +15,8 @@ the current capability matrix.
   examples (`tools/ci/run_test_targets.sh`), and the Corpus job runs the
   corpus-reading targets on the 19 pinned drawings; clippy and fmt clean.
 - **Current real-file decode coverage, measured in CI** (the
-  `Corpus (public DWG)` job, <!-- corpus-run:begin -->[run 40739158933](https://github.com/DrunkOnJava/dwg-rs/actions/runs/40739158933) on 2026-10-28<!-- corpus-run:end -->, on the public drawings
-  pinned in `tools/corpus/pins.tsv`): <!-- corpus-summary:begin -->122,343 decoded / 19 skipped / **0 errored** / > 99.9 % of all records on 61 drawings; the median drawing decodes 100.0 %. Per source (drawings): nextgis 100.0 % (42), acadsharp 100.0 % (10), bookviewerapp3 98.7 % (4), oshw-jetson 100.0 % (4), planar-algorithm 100.0 % (1). Per version: R14 99.6 %, R2000 100.0 %, R2004 100.0 %, R2007 100.0 %, R2010 100.0 %, R2013 100.0 %, R2018 100.0 %.<!-- corpus-summary:end -->
+  `Corpus (public DWG)` job, <!-- corpus-run:begin -->[run 46272724862](https://github.com/DrunkOnJava/dwg-rs/actions/runs/46272724862) on 2026-11-29<!-- corpus-run:end -->, on the public drawings
+  pinned in `tools/corpus/pins.tsv`): <!-- corpus-summary:begin -->495,272 decoded / 40 skipped / **0 errored** / > 99.9 % of all records on 205 drawings; the median drawing decodes 100.0 %. Per source (drawings): nextgis 100.0 % (42), acadsharp 100.0 % (10), bookviewerapp3 98.7 % (4), oshw-jetson 100.0 % (4), planar-algorithm 100.0 % (1), sketchup 100.0 % (1), sovol 99.9 % (21), usfs 100.0 % (122). Per version: R13 > 99.9 %, R14 99.6 %, R2000 100.0 %, R2004 100.0 %, R2007 100.0 %, R2010 100.0 %, R2013 100.0 %, R2018 100.0 %.<!-- corpus-summary:end -->
   The 308 errors of the 2026-10-26 measurement were closed by #226,
   #227, #228 and #71; `sample_AC1032.dwg` comes from ACadSharp's MIT
   `samples/`, saved by AutoCAD 2025 (#96, CLEANROOM.md).
