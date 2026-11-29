@@ -846,6 +846,12 @@ radians — the cutting-plane angle set — and carries `I, O, Q, S, X, Z`,
 the identifier letters AutoCAD excludes, and `ANSI31` as the cut-surface
 pattern.
 
+*Superseded for ACDBSECTIONVIEWSTYLE:* AutoCAD's DXF exports show that
+the head flags (`41`/`44` + three bits) and the tail (`RC`, `BD`, `BS`,
+`BD`, `BS`, `BS`, `5 x BD`) mis-split the bits around the hatch block
+and dropped the first angle (`0.0`); §7bw (#409) replaces both splits
+and matches all 1,911 DXF values across the 48 paired corpus records.
+
 **TABLESTYLE is declined.** Its R2013 record on `arc_2013.dwg` budgets
 6,844 bits and its structure is measurable —
 `examples/probe_token_scan.rs` shows a 52-bit header followed by four
@@ -5309,6 +5315,94 @@ R2004 to R2010 exports (#40).
 ```sh
 cargo run --release --example probe_class_census -- ../dwg-corpus/acadsharp/sample_AC1018.dwg --twin ../dwg-corpus/acadsharp/sample_AC1018_ascii.dxf
 cargo run --release --example probe_class_census -- ../dwg-corpus/acadsharp/geoloc.dwg --twin ../dwg-corpus/acadsharp/geoloc.dxf
+```
+
+## 7bw. ACDBSECTIONVIEWSTYLE: head flags and hatch tail against AutoCAD's DXF (2026-11-29, #409)
+
+The joint-boundary search in §7d.4 closed every `ACDBSECTIONVIEWSTYLE`
+record on its data-stream boundary, which proves the slot widths add up
+but not that the bit split matches AutoCAD's fields. Comparing the
+decoded values with AutoCAD's own DXF exports (#409) revealed two
+boundary-preserving mis-splits — one in the head and one in the hatch
+tail — both caused by compact `BD`/`BL`/`BS` zero and one codes
+masquerading as adjacent tokens.
+
+### Head split
+
+After `BS unknown_head` (DXF `AcDbModelDocViewStyle` 70 = `0`) and
+`TV name` (group 3), pre-R2018 records carry 13 bits and R2018 records
+carry 15 bits before `identifier_color`:
+
+- `Imperial24` pre-R2018: `0` + `10` + `01 01001110` (`B 0`, `BS 0`, `BL 78`)
+- `Metric50` pre-R2018: `0` + `10` + `01 01100110` (`B 0`, `BS 0`, `BL 102`)
+- `Imperial24` R2018: `0` + `10` + `10` + `01 01001110` (`B 0`, R2018 `BL 0`, `BS 0`, `BL 78`)
+- `Metric50` R2018: `0` + `10` + `10` + `01 01100110` (`B 0`, R2018 `BL 0`, `BS 0`, `BL 102`)
+
+Because both `78` (`0x4E`) and `102` (`0x66`) end in `110`, reading the
+13 bits as `BS` + `B` + `B` + `B` consumed the same width and produced
+shifted `flags = 41` / `44` plus `(true, true, false)`, while on R2018
+the `0` and the leading `1` of `BL(0)` (`10`) were read as two R2018
+flags `(false, true)`. The real split matches every group of
+`AcDbModelDocViewStyle` (`70`, `3`, `290`, and R2018 `300`, `90`) and
+`AcDbSectionViewStyle` (`70 = 0`, `90 = 78` / `102`).
+
+### Hatch tail and the four fields stored after it
+
+After `TV hatch_pattern_name` (`ANSI31`), `Imperial24` holds 436 bits
+and `Metric50` holds 484 bits (+48 bits). The old decoder read an `RC`
+byte (`97` on `Imperial24`, `98` on `Metric50`), which accidentally
+consumed the first four hatch fields plus the tag of the fifth:
+
+| Field | Wire type | DXF group | `Imperial24` (436 bits) | `Metric50` (484 bits) | Width delta |
+|---|---|---|---|---|---:|
+| `hatch_scale` | `BD` | `71=4`, `40` | `01` (`1.0`, 2 bits) | `01` (`1.0`, 2 bits) | 0 |
+| `hatch_transparency` | `BL` | `71=4`, `90` | `10` (`0`, 2 bits) | `10` (`0`, 2 bits) | 0 |
+| `hatch_flag_a` | `B` | `71=4`, `290` | `0` (`false`, 1 bit) | `0` (`false`, 1 bit) | 0 |
+| `hatch_flag_b` | `B` | `71=4`, `290` | `0` (`false`, 1 bit) | `0` (`false`, 1 bit) | 0 |
+| `identifier_tail_int_a` | `BL` | `71=1`, `90` | `01 00000011` (`3`, 10 bits) | `10` (`0`, 2 bits) | −8 |
+| `identifier_tail_size` | `BD` | `71=1`, `40` | `00` + f64 (`0.18`, 66 bits) | `00` + f64 (`2.5`, 66 bits) | 0 |
+| `identifier_tail_int_b` | `BL` | `71=1`, `90` | `01 00000001` (`1`, 10 bits) | `10` (`0`, 2 bits) | −8 |
+| `end_line_middle_size` | `BD` | `71=2`, `40` | `10` (`0.0`, 2 bits) | `00` + f64 (`2.5`, 66 bits) | +64 |
+| `hatch_angle_count` | `BL` | `71=4`, `90` | `01 00000110` (`6`, 10 bits) | `01 00000110` (`6`, 10 bits) | 0 |
+| `hatch_angles[0]` | `BD` | `71=4`, `40` | `10` (`0.0`, 2 bits) | `10` (`0.0`, 2 bits) | 0 |
+| `hatch_angles[1..6]` | `5 x BD` | `71=4`, `40` | 5 × 66 bits (330 bits) | 5 × 66 bits (330 bits) | 0 |
+
+On `Metric50`, the first five slots (`01` + `10` + `0` + `0` + `10` =
+`0x62` = `98`) occupied exactly 8 bits, so reading `RC 98` landed the
+next `BD` on `2.5` (`identifier_tail_size`), the next `BS` on `0`
+(`identifier_tail_int_b`), and the next `BD` on `2.5`
+(`end_line_middle_size`), which the old decoder mislabelled as
+`hatch_scale`, `hatch_transparency`, and `hatch_spacing`. On
+`Imperial24`, `identifier_tail_int_a` is `3` (`01 00000011`), so `RC`
+ate only the `01` tag (`0x61` = `97`) and shifted `00000011` into the
+following `BD`, producing `-1.703073369599412e+34` and `509`. In both
+styles, `BD(0.0)` (`10`) was misread as `BS unknown_tail = 0`, dropping
+the first of the six hatch angles behind a hardcoded five-element array.
+
+Reading `hatch_angles` dynamically for `hatch_angle_count` entries
+(bounded only by `remaining_bits / 2`, the two-bit minimum per `BD`,
+with no hardcoded count cap) closes all 68 `ACDBSECTIONVIEWSTYLE`
+records of the pinned public corpus across all seven releases and
+matches AutoCAD's DXF exports on every non-handle, non-block-marker
+group:
+
+| Release | DWG records | Close (`delta == 0`) | Paired with DXF | Values compared | Differ |
+|---|---:|---:|---:|---:|---:|
+| R14 | 13 | 13 | 0 | 0 | 0 |
+| R2000 | 10 | 10 | 9 | 306 | 0 |
+| R2004 | 13 | 13 | 9 | 369 | 0 |
+| R2007 | 9 | 9 | 9 | 369 | 0 |
+| R2010 | 9 | 9 | 9 | 369 | 0 |
+| R2013 | 9 | 9 | 9 | 369 | 0 |
+| R2018 | 5 | 5 | 3 | 129 | 0 |
+| **Total** | **68** | **68** | **48** | **1,911** | **0** |
+
+The 63 omitted DXF groups on R2000 are the seven group 62 colours
+AutoCAD omits from R2000 DXF exports.
+
+```sh
+python3 -I tools/corpus/fetch.py --dest ../dwg-corpus
+cargo run --release --example probe_section_view_style -- ../dwg-corpus
 ```
 ## 8. Write pipeline (current scope)
 
