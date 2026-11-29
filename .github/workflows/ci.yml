@@ -267,6 +267,9 @@ jobs:
         with:
           path: ~/dwg-corpus
           key: dwg-corpus-${{ hashFiles('tools/corpus/pins.tsv') }}
+          restore-keys: |
+            dwg-corpus-${{ hashFiles('tools/corpus/pins.tsv') }}-partial-
+            dwg-corpus-
       # Exit 1 (a file differs from its pin, or its commit no longer serves
       # it) fails the job. Exit 69 (host unreachable after every retry on
       # both routes) is reported as NOT MEASURED instead of a red X, and
@@ -304,6 +307,13 @@ jobs:
         with:
           path: ~/dwg-corpus
           key: dwg-corpus-${{ hashFiles('tools/corpus/pins.tsv') }}
+      - name: Save partial corpus progress after deadline or outage
+        if: steps.fetch.outputs.measured == 'false'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/dwg-corpus
+          key: dwg-corpus-${{ hashFiles('tools/corpus/pins.tsv') }}-partial-${{ github.run_id }}-${{ github.run_attempt }}
       # Every tests/ target of tools/ci/test-targets.txt that reads ../../samples
       # (class real): samples, class_census, block_names, corpus_roundtrip,
       # r2013_entity_values, integration_dxf_roundtrip, integration_gltf and
