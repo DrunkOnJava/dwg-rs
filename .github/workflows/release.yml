@@ -17,8 +17,9 @@ on:
       - "v[0-9]+.[0-9]+.[0-9]+-*"
   workflow_dispatch:
 
+# Read-only by default; only the job that creates the GitHub Release can write.
 permissions:
-  contents: write  # needed to create the GitHub Release
+  contents: read
 
 env:
   # crates.io index or crate downloads that fail transiently are retried instead of failing the job
@@ -35,9 +36,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
       - name: Install stable toolchain
         run: rustup update stable
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+        with:
+          lookup-only: true
       - name: cargo publish --dry-run
         run: cargo +stable publish --dry-run --all-features
 
@@ -47,9 +52,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
       - name: Install stable toolchain
         run: rustup update stable
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+        with:
+          lookup-only: true
       - name: Install cargo-cyclonedx
         run: cargo install cargo-cyclonedx --locked
       - name: Generate CycloneDX SBOM
@@ -92,6 +101,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
       - name: Install cross-compilation tools
         if: matrix.target == 'aarch64-unknown-linux-gnu'
         run: |
@@ -106,6 +117,7 @@ jobs:
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
         with:
           key: ${{ matrix.target }}
+          lookup-only: true
       - name: cargo build --release
         # `--all-features` pulls `cli` which is gated `required-features`
         # on every `[[bin]]` in Cargo.toml. Without it, the binaries
@@ -123,12 +135,12 @@ jobs:
             for b in $BINS; do
               cp "target/${{ matrix.target }}/release/${b}.exe" dist/
             done
-            cd dist && 7z a "../dwg-rs-${{ github.ref_name }}-${{ matrix.target }}.zip" ./*
+            cd dist && 7z a "../dwg-rs-${GITHUB_REF_NAME}-${{ matrix.target }}.zip" ./*
           else
             for b in $BINS; do
               cp "target/${{ matrix.target }}/release/${b}" dist/
             done
-            cd dist && tar -czf "../dwg-rs-${{ github.ref_name }}-${{ matrix.target }}.tar.gz" ./*
+            cd dist && tar -czf "../dwg-rs-${GITHUB_REF_NAME}-${{ matrix.target }}.tar.gz" ./*
           fi
       - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -137,11 +149,15 @@ jobs:
           path: dwg-rs-*.*
 
   github-release:
+    permissions:
+      contents: write  # creates the GitHub Release
     name: Attach to GitHub Release
     needs: [verify, sbom, binaries]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
       - name: Download all artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -179,9 +195,13 @@ jobs:
     environment: crates-io
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
       - name: Install stable toolchain
         run: rustup update stable
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+        with:
+          lookup-only: true
       - name: cargo publish --dry-run (pre-flight)
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
@@ -214,6 +234,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
       # Real build would look something like:
       #   - uses: PyO3/maturin-action@<SHA>
       #     with:
