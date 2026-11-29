@@ -60,6 +60,9 @@ contract  code_table_agreement
 # Every seed under fuzz/corpus/ through the entry point it exercises: none may
 # panic or hang.
 hardening integration_fuzz_corpus_regression
+# OpenLimits/ParseLimits/WalkerLimits enforcement and silent-truncation guards
+# through the public API against canonical fixtures and hostile payloads.
+hardening hardening_limits_and_caps
 
 # Synthetic RawObjects with zeroed payloads and proptest, through decode_from_raw.
 unit      dispatch_roundtrip

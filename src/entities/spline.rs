@@ -234,17 +234,14 @@ pub(crate) fn decode_modern_split_stream(
     Ok(spline)
 }
 
-/// Ceiling on any per-spline collection size. 100K is already far
-/// beyond any real-world NURBS; the remaining-bits derivation in
-/// `bounds_check` catches inputs that are smaller than this ceiling
-/// but still larger than the object payload could physically encode.
-const SPLINE_MAX_COUNT: usize = 100_000;
-
+/// Check one SPLINE collection count against
+/// [`crate::limits::ParseLimits::max_spline_count`] and `remaining_bits`.
 fn bounds_check(n: usize, field: &'static str, remaining_bits: usize) -> Result<()> {
-    if n > SPLINE_MAX_COUNT || n > remaining_bits {
+    let max_count = crate::limits::active_parse_limits().max_spline_count;
+    if n > max_count || n > remaining_bits {
         Err(Error::SectionMap(format!(
             "SPLINE {field} count {n} exceeds cap \
-             ({SPLINE_MAX_COUNT} or remaining_bits {remaining_bits})"
+             ({max_count} or remaining_bits {remaining_bits})"
         )))
     } else {
         Ok(())

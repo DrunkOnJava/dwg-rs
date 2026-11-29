@@ -1663,13 +1663,20 @@ pub struct DispatchSummary {
 impl DispatchSummary {
     /// Tallies one dispatch outcome, retaining up to `MAX_RETAINED_ERRORS` error messages.
     pub fn record(&mut self, decoded: &DecodedEntity) {
+        self.record_with_limit(decoded, MAX_RETAINED_ERRORS);
+    }
+
+    /// Tallies one dispatch outcome, retaining up to `max_retained_errors`
+    /// error messages (from [`crate::limits::ParseLimits::max_retained_dispatch_errors`])
+    /// and counting overflow in [`Self::errors_suppressed`].
+    pub fn record_with_limit(&mut self, decoded: &DecodedEntity, max_retained_errors: usize) {
         match decoded {
             DecodedEntity::Unhandled { .. } => self.unhandled += 1,
             DecodedEntity::Error {
                 type_code, message, ..
             } => {
                 self.errored += 1;
-                if self.errors.len() < MAX_RETAINED_ERRORS {
+                if self.errors.len() < max_retained_errors {
                     self.errors.push((*type_code, message.clone()));
                 } else {
                     self.errors_suppressed += 1;

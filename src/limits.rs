@@ -18,13 +18,15 @@
 //!
 //! # Integration
 //!
-//! As of 0.1.0-alpha.1, [`ParseLimits`] is structurally complete but
-//! not yet threaded through every parser. The existing
-//! [`crate::lz77::DecompressLimits`] is the load-bearing cap that
-//! has been wired through the decompression pipeline. Remaining
-//! caps are tracked as work items in `ROADMAP.md`; the planned
-//! migration replaces each scattered `const MAX_*` with a field on
-//! `ParseLimits` and threads it through the call chain.
+//! [`OpenLimits`] is stored on [`crate::DwgFile`] by
+//! [`crate::DwgFile::open_with_limits`] and
+//! [`crate::DwgFile::from_bytes_with_limits`] (defaulting to
+//! [`OpenLimits::safe`] on [`crate::DwgFile::open`] /
+//! [`crate::DwgFile::from_bytes`]) and threaded through section
+//! decompression, `AcDb:Handles`, `AcDb:Classes`, `AcDb:Header`,
+//! object walking, entity/object/table decoding (via
+//! [`with_parse_limits`]), and block expansion
+//! ([`crate::block_expansion::ExpansionContext::with_limits`]).
 //!
 //! # Cap registry
 //!
@@ -42,6 +44,32 @@
 //!
 //! The `paranoid` profile lowers every count by 10×; the `permissive`
 //! profile raises every count by 10×. See the per-field docstrings.
+
+use std::cell::Cell;
+
+thread_local! {
+    static ACTIVE_PARSE_LIMITS: Cell<ParseLimits> = const { Cell::new(ParseLimits::safe()) };
+}
+
+/// Runs `f` with `limits` as the active [`ParseLimits`] for entity, object,
+/// table, and extended-data decoders on this thread, restoring the previous
+/// profile on return or panic.
+pub fn with_parse_limits<R>(limits: ParseLimits, f: impl FnOnce() -> R) -> R {
+    struct Restore(ParseLimits);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            ACTIVE_PARSE_LIMITS.with(|c| c.set(self.0));
+        }
+    }
+    let _restore = Restore(ACTIVE_PARSE_LIMITS.with(|c| c.replace(limits)));
+    f()
+}
+
+/// Returns the [`ParseLimits`] currently in force on this thread (set by
+/// [`with_parse_limits`]), or [`ParseLimits::safe`] outside any scope.
+pub fn active_parse_limits() -> ParseLimits {
+    ACTIVE_PARSE_LIMITS.with(Cell::get)
+}
 
 /// Caller-configurable safety limits for the parser.
 ///

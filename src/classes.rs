@@ -129,18 +129,14 @@
 
 use crate::bitcursor::BitCursor;
 use crate::bitwriter::BitWriter;
-use crate::error::Result;
+use crate::error::{Error, Result};
+use crate::limits::ParseLimits;
 use crate::tables::read_tv;
 use crate::version::Version;
 
 /// Lowest object type code the class table can describe (§20.3): every
 /// code below this is a fixed built-in type.
 pub const FIRST_CUSTOM_CLASS_NUMBER: u16 = 500;
-
-/// Defensive upper bound on the class count — no realistic drawing has
-/// this many custom classes, and the cap stops a runaway read on an
-/// adversarial section.
-const MAX_CLASSES: usize = 4096;
 
 /// One custom class definition.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -179,12 +175,25 @@ impl ClassMap {
         0x8A,
     ];
 
-    /// Parse a decompressed `AcDb:Classes` payload.
+    /// Parse a decompressed `AcDb:Classes` payload (§10.1 / §10.2) under
+    /// [`ParseLimits::safe`].
     ///
-    /// On any malformed structure we return an empty map rather than
-    /// fail the whole read — the class table is advisory information,
-    /// not required for reading built-in entity types.
+    /// Returns [`Error::SectionMap`] if the section declares or contains
+    /// more classes than [`ParseLimits::max_class_entries`] rather than
+    /// silently truncating the table. On other malformed framing (short
+    /// slice or non-consecutive class numbers) it returns an empty map so
+    /// built-in entity types remain readable.
     pub fn parse(bytes: &[u8], version: Version) -> Result<Self> {
+        Self::parse_with_limits(bytes, version, &ParseLimits::safe())
+    }
+
+    /// Parse a decompressed `AcDb:Classes` payload (§10.1 / §10.2) under
+    /// explicit [`ParseLimits`].
+    ///
+    /// Returns [`Error::SectionMap`] if the section declares (R2007+) or
+    /// contains (pre-R2007) more classes than
+    /// [`ParseLimits::max_class_entries`] instead of silently truncating.
+    pub fn parse_with_limits(bytes: &[u8], version: Version, limits: &ParseLimits) -> Result<Self> {
         // Byte offset at which the bit-packed class list begins — see
         // the measured table in the module docs.
         let bit_start = Self::bit_stream_start(version);
@@ -220,14 +229,28 @@ impl ClassMap {
             .saturating_mul(8)
             .min(bytes.len().saturating_sub(bit_start).saturating_mul(8));
 
+        let max_classes = limits.max_class_entries;
         let classes = if version.is_r2007_plus() {
-            let expected = (declared_max.unwrap_or(0) as usize)
-                .saturating_sub(FIRST_CUSTOM_CLASS_NUMBER as usize)
-                .saturating_add(1)
-                .min(MAX_CLASSES);
-            read_split_stream_classes(&mut c, expected)
+            let expected_u64 = match declared_max {
+                Some(m) if m >= u32::from(FIRST_CUSTOM_CLASS_NUMBER) => {
+                    u64::from(m) - u64::from(FIRST_CUSTOM_CLASS_NUMBER) + 1
+                }
+                _ => 0,
+            };
+            if expected_u64 > max_classes as u64 {
+                return Err(Error::SectionMap(format!(
+                    "AcDb:Classes declares {expected_u64} custom classes, exceeding \
+                     ParseLimits::max_class_entries ({max_classes})"
+                )));
+            }
+            let expected = expected_u64 as usize;
+            if expected == 0 {
+                Vec::new()
+            } else {
+                read_split_stream_classes(&mut c, expected)
+            }
         } else {
-            read_inline_classes(&mut c, version, max_bits)
+            read_inline_classes(&mut c, version, max_bits, max_classes)?
         };
 
         // A correctly-located table numbers its classes consecutively
@@ -291,9 +314,14 @@ impl ClassMap {
 }
 
 /// Read the pre-R2007 class list, whose `TV`s sit inline in each record.
-fn read_inline_classes(c: &mut BitCursor<'_>, version: Version, max_bits: usize) -> Vec<ClassDef> {
+fn read_inline_classes(
+    c: &mut BitCursor<'_>,
+    version: Version,
+    max_bits: usize,
+    max_classes: usize,
+) -> Result<Vec<ClassDef>> {
     let mut classes = Vec::new();
-    while c.position_bits() < max_bits && c.remaining_bits() >= 64 && classes.len() < MAX_CLASSES {
+    while c.position_bits() < max_bits && c.remaining_bits() >= 64 {
         let Some(def) = read_inline_class_record(c, version) else {
             break;
         };
@@ -306,9 +334,15 @@ fn read_inline_classes(c: &mut BitCursor<'_>, version: Version, max_bits: usize)
         if c.position_bits() > max_bits {
             break;
         }
+        if classes.len() >= max_classes {
+            return Err(Error::SectionMap(format!(
+                "AcDb:Classes contains more than {max_classes} custom classes \
+                 (ParseLimits::max_class_entries)"
+            )));
+        }
         classes.push(def);
     }
-    classes
+    Ok(classes)
 }
 
 /// Read one pre-R2007 class record. `None` as soon as a field fails to
