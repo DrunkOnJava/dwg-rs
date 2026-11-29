@@ -47,8 +47,9 @@ retry (the caller reports NOT MEASURED).
 
 An outage must end in 69 inside the calling job's time limit, not run into
 it: every request's timeout and back-off is cut to an overall --deadline
-(900 s by default), and once OUTAGE_AFTER files in a row are unreachable the
-rest are reported unreachable without being requested.
+(1800 s by default, accommodating a cold fetch of the 122 Wayback captures
+inside a 40-minute job), and once OUTAGE_AFTER files in a row are unreachable
+the rest are reported unreachable without being requested.
 
 Usage:
 
@@ -197,7 +198,7 @@ def main():
     parser.add_argument('--dest', required=True, type=Path)
     parser.add_argument('--legacy-samples', type=Path)
     parser.add_argument('--cross-check', type=Path, nargs='*', default=[])
-    parser.add_argument('--deadline', type=float, default=900)
+    parser.add_argument('--deadline', type=float, default=1800)
     args = parser.parse_args()
     deadline = time.monotonic() + args.deadline
 
