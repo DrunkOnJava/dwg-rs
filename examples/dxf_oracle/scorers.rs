@@ -786,9 +786,11 @@ pub fn section_of(label: &str) -> &'static str {
         "MLINESTYLE" => "§20.4.73",
         "MLINE" => "§20.4.50",
         "MLEADERSTYLE" => "§20.4.87",
+        "GEODATA" => "§20.4.78",
         "DICTIONARYVAR" => "§20.4.74",
         "LAYOUT" => "§20.4.84",
         "LWPOLYLINE" => "§20.4.85",
+        "SPATIAL_FILTER" => "§20.4.94",
         "SCALE" => "§20.4.92",
         "TABLESTYLE" => "§20.4.101",
         "IMAGEDEF_REACTOR" => "§20.4.82",
@@ -1043,6 +1045,7 @@ pub fn score(
         D::Leader(l) => score_leader(&mut c, l),
         D::VPort(v) => score_vport(&mut c, v),
         D::View(v) => score_view(&mut c, v),
+        D::GeoData(g) => score_geodata(&mut c, g),
         D::BlockRecord(b) => score_block_record(&mut c, b, rec.handle, dwg),
         // §20.4.51 and the other controls: BL num_entries; the TABLE's 70 is
         // the DXF Reference's "maximum number of entries".
@@ -1081,6 +1084,7 @@ pub fn score(
             c.dwg_only("data (raw bytes)", x.data.len());
         }
         // The reactor count is the number of 330s in {ACAD_REACTORS.
+        D::SpatialFilter(f) => score_spatial_filter(&mut c, f),
         D::Placeholder(p) => {
             let n = reactor_count(dxf);
             c.derived(
@@ -1125,6 +1129,8 @@ pub fn score(
             c.int("flag", 290, i64::from(m.flag), None);
         }
         D::VisualStyle(v) => score_visualstyle(&mut c, v),
+        D::DetailViewStyle(d) => score_detail_view_style(&mut c, d),
+        D::SectionViewStyle(d) => score_section_view_style(&mut c, d),
         D::Image(i) => score_image(&mut c, i, "AcDbRasterImage"),
         D::Wipeout(i) => score_image(&mut c, i, "AcDbWipeout"),
         D::ImageDef(d) => score_imagedef(&mut c, d),
@@ -1512,6 +1518,346 @@ fn flags_64_xdep(c: &mut Ctx<'_>, h: &dwg::tables::TableEntryHeader) {
     c.dwg_only("flag_64 (the export never writes bit 64)", h.flag_64);
     c.bit("is_xref_dependent (Xdep)", 70, 16, h.is_xref_dependent);
     c.dwg_only("xref_index_plus_1", h.xref_index_plus_1);
+}
+
+/// The DXF colour number of a model-documentation style colour: 257 for the
+/// "no colour" method the hatch background uses, else as [`aci_of`].
+fn view_aci(c: &ObjectColor) -> i64 {
+    if c.rgb >> 24 == 0xC8 { 257 } else { aci_of(c) }
+}
+
+// ACDBDETAILVIEWSTYLE, which v5.4.1 does not prescribe, against the groups
+// AutoCAD's export writes under AcDbModelDocViewStyle (the name in 3 and,
+// from R2018, its alias in 300) and AcDbDetailViewStyle: after 70, 71 and
+// 90, four blocks introduced by 71 = 1 to 4 (the identifier and arrow, the
+// boundary, the view label, the connection line and model edges), each
+// with the handle of its style, then its colour (62), sizes (40), weights
+// and positions (90), texts (300) and the placement (280). The names are
+// the decoder's, given by wire order and the values they decode. The
+// unknown and flag slots have no group the export names, and the export
+// omits every colour (62) on R2000.
+fn score_detail_view_style(
+    c: &mut Ctx<'_>,
+    d: &dwg::objects::acad_detail_view_style::AcadDetailViewStyle,
+) {
+    if !c.subclass("AcDbModelDocViewStyle") {
+        c.dwg_only("(the export has no AcDbModelDocViewStyle subclass)", ());
+        return;
+    }
+    c.text("name", 3, &d.name, None);
+    if c.peek(300).is_some() {
+        c.text("name_alias", 300, &d.name_alias, None);
+    }
+    if !c.subclass("AcDbDetailViewStyle") {
+        c.dwg_only("(the export has no AcDbDetailViewStyle subclass)", ());
+        return;
+    }
+    let mut seq = Seq::new(c);
+    seq.skip(5);
+    seq.step(c, 1, |c| {
+        c.int("identifier_color", 62, aci_of(&d.identifier_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("identifier_height", 40, d.identifier_height, None);
+    });
+    seq.skip(1);
+    seq.step(c, 1, |c| {
+        c.int(
+            "arrow_symbol_color",
+            62,
+            aci_of(&d.arrow_symbol_color),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.real("arrow_symbol_size", 40, d.arrow_symbol_size, None);
+    });
+    seq.step(c, 1, |c| {
+        c.text("identifier_symbol", 300, &d.identifier_symbol, None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("identifier_offset", 40, d.identifier_offset, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "identifier_placement",
+            280,
+            i64::from(d.identifier_placement),
+            None,
+        );
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int(
+            "boundary_line_weight",
+            90,
+            i64::from(d.boundary_line_weight),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "boundary_line_color",
+            62,
+            aci_of(&d.boundary_line_color),
+            None,
+        );
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int("view_label_color", 62, aci_of(&d.view_label_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("view_label_text_height", 40, d.view_label_text_height, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "view_label_position",
+            90,
+            i64::from(d.view_label_position),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.real("view_label_offset", 40, d.view_label_offset, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "view_label_attachment",
+            90,
+            i64::from(d.view_label_attachment),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.text("view_label_pattern", 300, &d.view_label_pattern, None);
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int(
+            "connection_line_weight",
+            90,
+            i64::from(d.connection_line_weight),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "connection_line_color",
+            62,
+            aci_of(&d.connection_line_color),
+            None,
+        );
+    });
+    seq.skip(1);
+    seq.step(c, 1, |c| {
+        c.int(
+            "model_edge_line_weight",
+            90,
+            i64::from(d.model_edge_line_weight),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.int("model_edge_color", 62, aci_of(&d.model_edge_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.int("trailing_flags", 280, i64::from(d.trailing_flags), None);
+    });
+    c.dwg_only("unknown_head", d.unknown_head);
+    c.dwg_only("flags", d.flags);
+}
+
+// ACDBSECTIONVIEWSTYLE against AcDbModelDocViewStyle (70, 3, 290, and on
+// R2018 300 and 90) and AcDbSectionViewStyle (70, 90, then the blocks
+// 71 = 1 to 4: identifier and arrow, cutting plane and end lines, view
+// label, hatch). With #451 (ARCHITECTURE.md §7bw) every non-handle,
+// non-block-marker group is decoded, including the three groups after
+// identifier_offset (90, 40, 90), the middle end-line size (40), the
+// hatch scale (40), transparency (90), two flag bits (290), angle count
+// (90), and all hatch angles (40, in radians in both). The export omits
+// every colour (62) on R2000.
+fn score_section_view_style(
+    c: &mut Ctx<'_>,
+    d: &dwg::objects::acad_section_view_style::AcadSectionViewStyle,
+) {
+    if !c.subclass("AcDbModelDocViewStyle") {
+        c.dwg_only("(the export has no AcDbModelDocViewStyle subclass)", ());
+        return;
+    }
+    c.int("unknown_head", 70, i64::from(d.unknown_head), None);
+    c.text("name", 3, &d.name, None);
+    c.int("model_doc_flag", 290, i64::from(d.model_doc_flag), None);
+    if c.peek(300).is_some() {
+        c.text("name_alias", 300, &d.name_alias, None);
+        c.int("r2018_unknown", 90, i64::from(d.r2018_unknown), None);
+    }
+    if !c.subclass("AcDbSectionViewStyle") {
+        c.dwg_only("(the export has no AcDbSectionViewStyle subclass)", ());
+        return;
+    }
+    let mut seq = Seq::new(c);
+    seq.step(c, 1, |c| {
+        c.int("section_version", 70, i64::from(d.section_version), None);
+    });
+    seq.skip(1);
+    seq.step(c, 1, |c| {
+        c.int("flags", 90, i64::from(d.flags), None);
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int("identifier_color", 62, aci_of(&d.identifier_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("identifier_height", 40, d.identifier_height, None);
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int(
+            "arrow_symbol_color",
+            62,
+            aci_of(&d.arrow_symbol_color),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.real("arrow_symbol_size", 40, d.arrow_symbol_size, None);
+    });
+    seq.step(c, 1, |c| {
+        c.text(
+            "identifier_exclude_characters",
+            300,
+            &d.identifier_exclude_characters,
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.real("identifier_offset", 40, d.identifier_offset, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "identifier_tail_int_a",
+            90,
+            i64::from(d.identifier_tail_int_a),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.real("identifier_tail_size", 40, d.identifier_tail_size, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "identifier_tail_int_b",
+            90,
+            i64::from(d.identifier_tail_int_b),
+            None,
+        );
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int(
+            "cutting_plane_line_weight",
+            90,
+            i64::from(d.cutting_plane_line_weight),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "cutting_plane_line_color",
+            62,
+            aci_of(&d.cutting_plane_line_color),
+            None,
+        );
+    });
+    seq.skip(1);
+    seq.step(c, 1, |c| {
+        c.int("end_line_weight", 90, i64::from(d.end_line_weight), None);
+    });
+    seq.step(c, 1, |c| {
+        c.int("end_line_color", 62, aci_of(&d.end_line_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("end_line_length", 40, d.end_line_length, None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("end_line_middle_size", 40, d.end_line_middle_size, None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("end_line_overshoot", 40, d.end_line_overshoot, None);
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int("view_label_color", 62, aci_of(&d.view_label_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("view_label_text_height", 40, d.view_label_text_height, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "view_label_position",
+            90,
+            i64::from(d.view_label_position),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.real("view_label_offset", 40, d.view_label_offset, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "view_label_attachment",
+            90,
+            i64::from(d.view_label_attachment),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.text("view_label_pattern", 300, &d.view_label_pattern, None);
+    });
+    seq.skip(1);
+    seq.step(c, 1, |c| {
+        c.int("hatch_color", 62, aci_of(&d.hatch_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "hatch_background_color",
+            62,
+            view_aci(&d.hatch_background_color),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.text("hatch_pattern_name", 300, &d.hatch_pattern_name, None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("hatch_scale", 40, d.hatch_scale, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "hatch_transparency",
+            90,
+            i64::from(d.hatch_transparency),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.int("hatch_flag_a", 290, i64::from(d.hatch_flag_a), None);
+    });
+    seq.step(c, 1, |c| {
+        c.int("hatch_flag_b", 290, i64::from(d.hatch_flag_b), None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "hatch_angle_count",
+            90,
+            i64::from(d.hatch_angle_count),
+            None,
+        );
+    });
+    for a in &d.hatch_angles {
+        seq.step(c, 1, |c| c.real("hatch_angles", 40, *a, None));
+    }
 }
 
 // §20.4.54: 70 (frozen 1, frozen-in-new 2, locked 4), 62 (negative when off),
@@ -2088,6 +2434,117 @@ fn score_tablestyle(c: &mut Ctx<'_>, t: &dwg::objects::acad_table_style::AcadTab
     }
 }
 
+// §20.4.78 against the DXF Reference's AcDbGeoData groups, as the decoder's
+// probe maps them: the object version 90, the design coordinate type 70,
+// the design point 10, the reference point 11, the unit scales and units
+// 40, 91, 41 and 92, the up direction 210, the north direction 12 and 22,
+// the scale estimation 95 and 141, the sea level 294 and 142, the
+// projection radius 143, the coordinate system definition (303 chunks,
+// then 301), the GeoRSS tag 302, the observation tags 305 to 307, the mesh
+// points (93, then 13/14 source and destination) and the mesh faces (96,
+// then 97, 98 and 99). The definition is written in chunks of 303 and a
+// last 301, which are joined before comparing. Version 1 records (the
+// R2009 layout) do not occur in the corpus and are not scored.
+fn score_geodata(c: &mut Ctx<'_>, g: &dwg::entities::geodata::GeoData) {
+    if g.object_version < 2 {
+        c.dwg_only("(object version 1 is not scored)", g.object_version);
+        return;
+    }
+    if !c.subclass("AcDbGeoData") {
+        c.dwg_only("(the export has no AcDbGeoData subclass)", ());
+        return;
+    }
+    c.int("object_version", 90, i64::from(g.object_version), None);
+    c.int(
+        "design_coordinate_type",
+        70,
+        i64::from(g.design_coordinate_type),
+        None,
+    );
+    c.point3("design_point", 10, g.design_point, None);
+    c.point3("reference_point", 11, g.reference_point, None);
+    c.real("horizontal_unit_scale", 40, g.horizontal_unit_scale, None);
+    c.int("horizontal_units", 91, i64::from(g.horizontal_units), None);
+    c.real("vertical_unit_scale", 41, g.vertical_unit_scale, None);
+    c.int("vertical_units", 92, i64::from(g.vertical_units), None);
+    c.point3("up_direction", 210, g.up_direction, None);
+    c.point2("north_direction", 12, g.north_direction);
+    c.int(
+        "scale_estimation_method",
+        95,
+        i64::from(g.scale_estimation_method),
+        None,
+    );
+    c.real("user_scale_factor", 141, g.user_scale_factor, None);
+    c.int(
+        "sea_level_correction",
+        294,
+        i64::from(g.sea_level_correction),
+        None,
+    );
+    c.real("sea_level_elevation", 142, g.sea_level_elevation, None);
+    c.real(
+        "coordinate_projection_radius",
+        143,
+        g.coordinate_projection_radius,
+        None,
+    );
+    let mut chunks = String::new();
+    let mut code_page = false;
+    loop {
+        match c.take_text(303) {
+            Ok(Some(t)) => chunks.push_str(t),
+            Ok(None) => break,
+            Err(CodePage) => {
+                code_page = true;
+                break;
+            }
+        }
+    }
+    let last = if code_page {
+        Err(CodePage)
+    } else {
+        c.take_text(301)
+    };
+    match last {
+        Ok(Some(last)) => {
+            chunks.push_str(last);
+            let chunks = caret_decode(&chunks);
+            c.derived(
+                "coordinate_system_definition (303 chunks + 301)",
+                "303+301",
+                g.coordinate_system_definition == chunks,
+                format!("{} chars", g.coordinate_system_definition.chars().count()),
+                format!("{} chars", chunks.chars().count()),
+            );
+        }
+        Ok(None) | Err(CodePage) => c.dwg_only(
+            "coordinate_system_definition",
+            g.coordinate_system_definition.chars().count(),
+        ),
+    }
+    c.text("geo_rss_tag", 302, &g.geo_rss_tag, None);
+    c.text("observation_from_tag", 305, &g.observation_from_tag, None);
+    c.text("observation_to_tag", 306, &g.observation_to_tag, None);
+    c.text(
+        "observation_coverage_tag",
+        307,
+        &g.observation_coverage_tag,
+        None,
+    );
+    c.int("mesh point count", 93, g.mesh_points.len() as i64, None);
+    for (s, d) in &g.mesh_points {
+        c.point2("mesh_points.source", 13, *s);
+        c.point2("mesh_points.destination", 14, *d);
+    }
+    c.int("mesh face count", 96, g.mesh_faces.len() as i64, None);
+    for f in &g.mesh_faces {
+        c.int("mesh_faces.0", 97, i64::from(f[0]), None);
+        c.int("mesh_faces.1", 98, i64::from(f[1]), None);
+        c.int("mesh_faces.2", 99, i64::from(f[2]), None);
+    }
+}
+
 // §20.4.73 with the DXF Reference's MLINESTYLE groups: 2, 70, 3, 62, 51, 52,
 // 71, then 49 / 62 / 6 per line. The flag bits are remapped per the spec's
 // table (DWG 1 -> DXF 2, 2 -> 1, 32 -> 64, 64 -> 32, 512 -> 1024, 1024 -> 512).
@@ -2111,6 +2568,42 @@ fn score_mlinestyle(c: &mut Ctx<'_>, m: &dwg::objects::acad_mlinestyle::AcadMlin
         c.real(&format!("lines[{i}].offset"), 49, l.offset, None);
         c.int(&format!("lines[{i}].color"), 62, aci_of(&l.color), None);
         c.dwg_only(&format!("lines[{i}].linetype_index"), l.linetype_index);
+    }
+}
+
+// §20.4.94 under AcDbSpatialFilter: 70 (the point count), 10/20 per
+// boundary point, 210/220/230, 11/21/31, 71, 72 and 73, then as groups 40 in
+// stream order the front clip distance (when on) and the two twelve-value
+// matrices. The export writes the back clip distance as 41, where the spec
+// gives 40 (as the decoder's probe, examples/probe_spatial_filter.rs,
+// measures). The boundary points count under one field.
+fn score_spatial_filter(c: &mut Ctx<'_>, f: &dwg::objects::clip_spatial_filter::SpatialFilter) {
+    c.subclass("AcDbSpatialFilter");
+    c.int("point count", 70, f.boundary.len() as i64, None);
+    for (x, y) in &f.boundary {
+        c.real("boundary.x", 10, *x, None);
+        c.real("boundary.y", 20, *y, None);
+    }
+    for (k, code) in [210u16, 220, 230].into_iter().enumerate() {
+        c.real(&format!("extrusion[{k}]"), code, f.extrusion[k], None);
+    }
+    for (k, code) in [11u16, 21, 31].into_iter().enumerate() {
+        c.real(&format!("origin[{k}]"), code, f.origin[k], None);
+    }
+    c.int("display_boundary", 71, i64::from(f.display_boundary), None);
+    c.int("front clip on", 72, i64::from(f.front_clip.is_some()), None);
+    c.int("back clip on", 73, i64::from(f.back_clip.is_some()), None);
+    if let Some(d) = f.front_clip {
+        c.real("front clip distance", 40, d, None);
+    }
+    for (k, v) in f.inverse_block_transform.iter().enumerate() {
+        c.real(&format!("inverse_block_transform[{k}]"), 40, *v, None);
+    }
+    for (k, v) in f.clip_boundary_transform.iter().enumerate() {
+        c.real(&format!("clip_boundary_transform[{k}]"), 40, *v, None);
+    }
+    if let Some(d) = f.back_clip {
+        c.real("back clip distance", 41, d, None);
     }
 }
 
