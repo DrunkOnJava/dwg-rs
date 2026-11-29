@@ -273,10 +273,10 @@ fn r13_r15_locators_carry_the_canonical_section_names() {
 
 #[test]
 fn r2007_locates_its_string_stream_from_the_object_prologue() {
-    // §19.1 puts the string stream between an object's data fields and
+    // §20.1 puts the string stream between an object's data fields and
     // its handle stream, and the trailer that sizes it sits at the end
     // of the data area. R2010+ find that end from the leading `MC`;
-    // R2007 has none, and §19.1's `RL` object-data-size names the same
+    // R2007 has none, and §20.1's `RL` object-data-size names the same
     // bit. Build a record that says so.
     let name = "Continuous";
     let mut strings = BitWriter::new();

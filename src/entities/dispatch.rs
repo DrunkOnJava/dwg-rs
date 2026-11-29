@@ -4,7 +4,7 @@
 //! 1. Positioning a [`BitCursor`] past the object header (the preamble
 //!    consumed by [`crate::object::ObjectWalker`] — type code, object-
 //!    size-in-bits for R2000, handle).
-//! 2. Consuming the common entity preamble (spec §19.4.1).
+//! 2. Consuming the common entity preamble (spec §20.4.1).
 //! 3. Invoking the type-specific decoder.
 //!
 //! # What this dispatcher does NOT do
@@ -87,9 +87,9 @@ pub enum DecodedEntity {
     /// SEQEND — closes an INSERT's or POLYLINE's sub-entity list.
     SeqEnd(seqend::SeqEnd),
     Polyline(polyline::Polyline),
-    /// POLYLINE_3D — the 3D polyline header (§19.4.46).
+    /// POLYLINE_3D — the 3D polyline header (§20.4.17).
     Polyline3d(polyline::Polyline3d),
-    /// MLINE — the multi-line entity (§19.4.71).
+    /// MLINE — the multi-line entity (§20.4.50).
     MLine(Box<mline::MLine>),
     LwPolyline(lwpolyline::LwPolyline),
     Mesh(mesh::Mesh),
@@ -545,7 +545,7 @@ fn decode_with_class_map_in_page(
         }
         // SURFACE family + HELIX — type codes vary per-file, dispatched
         // on the DXF class name recorded in AcDb:Classes. See spec
-        // §19.4.76 (HELIX) and §19.4.78-81 (SURFACE variants).
+        // HELIX and the SURFACE variants (no v5.4.1 prescription).
         "EXTRUDEDSURFACE" | "ACDBEXTRUDEDSURFACE" => {
             checked_inline(raw, body_start, version, "EXTRUDEDSURFACE", |c, _, _, _| {
                 extruded_surface::decode(c).map(DecodedEntity::ExtrudedSurface)
@@ -580,7 +580,7 @@ fn decode_with_class_map_in_page(
                 }
             })
         }
-        // WIPEOUT shares the IMAGE payload (§19.4.86).
+        // WIPEOUT shares the IMAGE payload (§20.4.80).
         "WIPEOUT" | "ACDBWIPEOUT" => {
             checked_inline(raw, body_start, version, "WIPEOUT", |c, v, _, _| {
                 wipeout::decode(c, v).map(DecodedEntity::Wipeout)
@@ -622,7 +622,7 @@ fn decode_with_class_map_in_page(
         "LIGHT" => checked_inline(raw, body_start, version, "LIGHT", |c, v, _, s| {
             light::read_body(c, s, v).map(DecodedEntity::Light)
         }),
-        // MESH (subdivision surface) — R2010+ custom class §19.4.66.
+        // MESH (subdivision surface) — R2010+ custom class (no v5.4.1 prescription).
         // Class name varies slightly across AutoCAD versions; all three
         // observed names dispatch to the same decoder.
         "MESH" | "ACDBSUBDMESH" | "ACDBMESH" => {
@@ -725,7 +725,7 @@ fn control_type_code(kind: ObjectType) -> u16 {
 /// Dispatch a non-entity object — DICTIONARY, XRECORD, the
 /// `*_CONTROL` owners, ACDB_PLACEHOLDER, ACAD_GROUP.
 ///
-/// These carry the common *object* data of §19.4.2 rather than the
+/// These carry the common *object* data of §20.1 rather than the
 /// common entity preamble, and from R2007 their `TV` fields live in the
 /// object's string stream, so they route through
 /// [`crate::objects::modern`] instead of the entity cursor path. Every
@@ -1078,7 +1078,7 @@ fn dispatch_object_class(
 
 /// Dispatch a **custom-class** entity whose `TV` fields live in the
 /// object's string stream and whose `H` fields live in the handle
-/// stream (spec §19.1 / §20.4.48).
+/// stream (spec §20.1 / §20.4.48).
 ///
 /// These decoders take the record payload plus the bit offset of the
 /// common entity preamble rather than a positioned cursor, because they
@@ -1121,8 +1121,8 @@ fn dispatch_split_stream_class(
 ///
 /// | Release band | Boundary |
 /// |---|---|
-/// | R2010+ | first bit of the string stream, or the handle-stream start minus the one `B` "strings present" trailer bit (§19.1) |
-/// | R2000 / R2004 | the `RL` object-data-size-in-bits from the object prologue (§19.1) |
+/// | R2010+ | first bit of the string stream, or the handle-stream start minus the one `B` "strings present" trailer bit (§20.1) |
+/// | R2000 / R2004 | the `RL` object-data-size-in-bits from the object prologue (§20.1) |
 /// | R2007 | not knowable here — see below |
 /// | R13 / R14 | no such field |
 ///
@@ -1135,7 +1135,7 @@ fn dispatch_split_stream_class(
 /// reaches a decoder in this crate today.
 fn entity_data_end(raw: &RawObject, version: Version) -> Option<usize> {
     if version.is_r2007_plus() {
-        // R2007 included: §19.1's `RL` object-data-size locates the
+        // R2007 included: §20.1's `RL` object-data-size locates the
         // trailer for AC1021 exactly as the leading `MC` does for
         // R2010+, so `data_field_end` answers for both.
         return crate::string_stream::data_field_end(&raw.raw, version);
@@ -1163,7 +1163,7 @@ fn entity_strings<'a>(payload: &'a [u8], version: Version) -> Result<Option<Stri
 /// Run an inline entity decoder against a record's payload and require
 /// it to end **exactly** on the record's data-stream boundary — the
 /// first bit of its string stream, the start of its handle stream when
-/// it holds no strings (§19.1), or the `RL` object-data-size on the
+/// it holds no strings (§20.1), or the `RL` object-data-size on the
 /// R2000/R2004 band.
 ///
 /// Entities with no `TV` field do not need the split streams to read
@@ -1218,7 +1218,7 @@ fn misaligned_entity(what: &str, at: usize, data_end: usize) -> crate::error::Er
 }
 
 /// Dispatch the R2007+ entities whose `TV` fields live in the object's
-/// string stream (spec §19.1). Returns `None` when the type or version
+/// string stream (spec §20.1). Returns `None` when the type or version
 /// is not handled by a split-stream decoder, so the caller falls back
 /// to the inline path.
 fn dispatch_split_stream_entity(
@@ -1287,7 +1287,7 @@ fn dispatch_split_stream_entity(
 /// as for drawing entities.
 ///
 /// The pre-R2007 decoders read inline from `c`, so the common object
-/// data (§19.4.2 — EED chain, reactor count, xdictionary flag) is
+/// data (§20.1 — EED chain, reactor count, xdictionary flag) is
 /// consumed here first. The R2007+ split-stream decoders take the
 /// bit offset instead and skip that prefix themselves
 /// ([`crate::tables::modern::open_table_entry`]), so `c` must stay

@@ -1,4 +1,4 @@
-//! DIMENSION (diameter) — L4-19 variant, ODA §19.4.22.
+//! DIMENSION (diameter) — L4-19 variant, ODA §20.4.29.
 //!
 //! Diameter dimensions share the bit layout of radius dimensions
 //! (see [`crate::entities::dimension_radial`]) — only the object-type

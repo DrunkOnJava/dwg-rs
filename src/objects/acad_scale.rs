@@ -1,4 +1,4 @@
-//! ACAD_SCALE object (spec §19.6.8 — L6-15) — single entry in the
+//! ACAD_SCALE object (spec §20.4.92 — L6-15) — single entry in the
 //! per-drawing scale list.
 //!
 //! The drawing's named-object dictionary carries an `ACAD_SCALELIST`

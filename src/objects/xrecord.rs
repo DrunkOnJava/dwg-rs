@@ -29,7 +29,7 @@
 //!
 //! This initial decoder treats the body as opaque bytes. Full typed
 //! (code, value) tuple decomposition mirrors the XData type map
-//! (spec §3.5) and will land in a follow-up — the shape of each
+//! (spec §28) and will land in a follow-up — the shape of each
 //! pair depends on the specific dictionary entry that owns the
 //! XRECORD, so many consumers will prefer the raw bytes anyway.
 //!
@@ -267,7 +267,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<XRecord> {
 /// shape: 87 bits from the end of the common object data to the handle
 /// stream, spent as `BL num_databytes` (10 bits, value 8), eight bytes
 /// of body (64 bits), `BS cloning_flags` (10 bits) and the one-bit
-/// §19.1 trailer. `arc_2004.dwg` handle 19 spends the same fields
+/// §20.1 trailer. `arc_2004.dwg` handle 19 spends the same fields
 /// against its inline `RL` object-data-size, with no trailer bit.
 pub(crate) fn decode_object(
     payload: &[u8],

@@ -31,7 +31,7 @@
 //! # The streams
 //!
 //! Up to R2004 the variables are one bit stream: text is inline and so
-//! are handles. R2007 and later split it as an object is (§19.1): the
+//! are handles. R2007 and later split it as an object is (§20.1): the
 //! data stream, then the string stream and its trailer, then the handle
 //! stream, with `HANDSEED` the one handle that stays in the data stream.
 //!
@@ -889,7 +889,7 @@ impl HeaderVars {
             .collect();
     }
 
-    /// Where the string stream and the handle stream sit (§9, §19.1): the
+    /// Where the string stream and the handle stream sit (§9, §20.1): the
     /// size in bits counts from 32 bits before the data, it ends at the
     /// first handle bit, and the string stream is found backwards from
     /// there.

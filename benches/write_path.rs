@@ -32,7 +32,7 @@
 //! `section_writer::compute_checksum`, a strictly serial 2-cycles-per-
 //! byte rotate-and-add chain run twice per section (once over the
 //! compressed bytes, once over the decompressed ones). Read a
-//! regression here as "the §4.6.1 checksum or the page framing got
+//! regression here as "the §4.6 checksum or the page framing got
 //! slower", not as "LZ77 matching got worse".
 //!
 //! # Why `iter_batched`

@@ -1,5 +1,5 @@
 //! EXTRUDEDSURFACE entity — ODA Open Design Specification v5.4.1
-//! §19.4.78 (L4-37 in the entity inventory).
+//! (no v5.4.1 prescription; L4-37 in the entity inventory).
 //!
 //! An extruded surface is a 2D or 3D profile swept along a direction
 //! vector by a fixed sweep extent. Autodesk caches the resulting
@@ -12,7 +12,7 @@
 //! ```text
 //! <SAT blob>            -- see crate::entities::modeler::decode_sat_blob
 //! BD3 sweep_vector      -- world-space extrusion direction * magnitude
-//! BD  draft_angle        -- spec §19.4.78, radians
+//! BD  draft_angle        -- radians
 //! ```
 //!
 //! Real drawings also include a large number of parametric flags

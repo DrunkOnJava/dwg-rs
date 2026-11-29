@@ -1,4 +1,4 @@
-//! Proxy entity pass-through (spec §19.4.91).
+//! Proxy entity pass-through (spec §20.4.90).
 //!
 //! A proxy entity is a graphical object produced by an AutoCAD ARX
 //! application that the reader does not have installed. AutoCAD

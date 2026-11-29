@@ -108,7 +108,7 @@ pub struct RawObject {
     /// the module docs and [`size_bytes`](Self::size_bytes)).
     pub raw: Vec<u8>,
     /// R2000-R2007 only: the `RL` "object data size in bits" from the
-    /// object prologue (spec §19.1), measured from bit 0 of [`raw`](Self::raw).
+    /// object prologue (spec §20.1), measured from bit 0 of [`raw`](Self::raw).
     ///
     /// It is the bit at which the object's data stream ends and its
     /// handle stream begins — the pre-R2010 analogue of the R2007+
@@ -694,7 +694,7 @@ impl<'a> ObjectWalker<'a> {
             Err(e) => return RecordRead::Corrupt(e),
         };
 
-        // R2000-R2007 (spec §19.1): an RL "object data size in bits"
+        // R2000-R2007 (spec §20.1): an RL "object data size in bits"
         // sits between the object type and the object handle. R13/R14
         // predate it; R2010+ replaces it with the leading MC above.
         // Reading it for R2000 alone left every AC1018/AC1021 record
@@ -835,8 +835,8 @@ pub(crate) fn read_object_type(c: &mut BitCursor<'_>, version: Version) -> Resul
 /// R2000-R2007 `RL` object-data-size field, and the object handle).
 ///
 /// Every per-type decoder starts from this position: entities go on to
-/// read the common entity preamble (§19.4.1), non-entity objects the
-/// shorter common object data (§19.4.2).
+/// read the common entity preamble (§20.4.1), non-entity objects the
+/// shorter common object data (§20.1).
 pub fn body_cursor<'a>(raw: &'a RawObject, version: Version) -> Result<BitCursor<'a>> {
     let mut cursor = BitCursor::new(&raw.raw);
     if version.is_r2010_plus() {
@@ -845,7 +845,7 @@ pub fn body_cursor<'a>(raw: &'a RawObject, version: Version) -> Result<BitCursor
     }
     read_object_type(&mut cursor, version)?;
     if version.has_object_size_field() {
-        // R2000-R2007 — 32-bit object-data-size-in-bits field (§19.1).
+        // R2000-R2007 — 32-bit object-data-size-in-bits field (§20.1).
         cursor.read_rl()?;
     }
     let _ = cursor.read_handle()?;
@@ -859,7 +859,7 @@ pub fn body_cursor<'a>(raw: &'a RawObject, version: Version) -> Result<BitCursor
 ///
 /// - R2007+ — the start of the object's string stream when it carries
 ///   one, otherwise the start of its handle stream minus the one `B`
-///   "strings present" trailer bit (§19.1). On R2007 that boundary is
+///   "strings present" trailer bit (§20.1). On R2007 that boundary is
 ///   located from the `RL` below rather than from an `MC`; see
 ///   [`crate::string_stream::data_section_end`].
 /// - R2000 / R2004 — the `RL` object-data-size-in-bits from the object
@@ -879,7 +879,7 @@ pub fn data_end_bit(raw: &RawObject, version: Version) -> Option<usize> {
 /// 0xA and 0xC add the encoded offset to it or subtract it.
 ///
 /// The handle stream starts where the record's data (and, on R2007+,
-/// string) area ends: the §19.1 string-stream trailer on R2007+, the `RL`
+/// string) area ends: the §20.1 string-stream trailer on R2007+, the `RL`
 /// object-data size on R2000 and R2004, and on R13/R14 the `RL` §20.1 and
 /// §20.4.1 place after the EED chain or the graphics block
 /// ([`r13_r14_data_end`]). An R13/R14 record of a custom class is only

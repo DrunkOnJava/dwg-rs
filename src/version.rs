@@ -175,7 +175,7 @@ impl Version {
 
     /// True when an object record carries the `RL` "object data size in
     /// bits" field between the object type and the object handle
-    /// (spec §19.1 object prologue).
+    /// (spec §20.1 object prologue).
     ///
     /// The field spans the whole R2000..R2007 band. R13/R14 predate it;
     /// R2010+ replaces it with the leading `MC` handle-stream size (see

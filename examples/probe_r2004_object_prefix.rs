@@ -1,10 +1,10 @@
 //! Which common-object prefix does a pre-R2007 non-entity record carry
-//! between its handle and its first field? (ODA §19.4.2.)
+//! between its handle and its first field? (ODA §20.1.)
 //!
 //! # What this proves
 //!
 //! Symbol-table entries, dictionaries and the other non-drawable
-//! objects do not use the entity preamble of §19.4.1 — they carry a
+//! objects do not use the entity preamble of §20.4.1 — they carry a
 //! shorter one. The candidates differ only in whether the reactor
 //! count and the xdictionary-missing flag are present, so the cheapest
 //! discriminator is the record's own name: read each candidate prefix,
@@ -31,7 +31,7 @@ use dwg::bitcursor::BitCursor;
 use dwg::error::Result;
 use dwg::{DwgFile, Version};
 
-/// Position a cursor just past the object header (§19.1 prologue).
+/// Position a cursor just past the object header (§20.1 prologue).
 fn seek_past_object_header<'a>(raw: &'a [u8], version: Version) -> Result<BitCursor<'a>> {
     let mut c = BitCursor::new(raw);
     if version.is_r2010_plus() {
@@ -55,7 +55,7 @@ fn seek_past_object_header<'a>(raw: &'a [u8], version: Version) -> Result<BitCur
     Ok(c)
 }
 
-/// Consume the EED chain (§19.4.1) — `<BS size, H appid, RC*size>`
+/// Consume the EED chain (§20.4.1) — `<BS size, H appid, RC*size>`
 /// groups terminated by `size == 0`.
 fn skip_eed(c: &mut BitCursor<'_>) -> Result<()> {
     for _ in 0..64 {

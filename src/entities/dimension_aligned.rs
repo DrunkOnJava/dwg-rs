@@ -1,9 +1,9 @@
-//! DIMENSION (aligned) — L4-18, ODA §19.4.19.
+//! DIMENSION (aligned) — L4-18, ODA §20.4.25.
 //!
 //! Aligned dimension subtype. The dimension line runs parallel to
 //! the segment between the two extension-line origins, so no
 //! `rotation` is stored (contrast with linear dimensions per
-//! §19.4.18). Only the obliquing angle is kept.
+//! §20.4.24). Only the obliquing angle is kept.
 //!
 //! # Stream shape (suffix only)
 //!
@@ -20,7 +20,7 @@ use crate::entities::{Point3D, read_bd3};
 use crate::error::Result;
 use crate::version::Version;
 
-/// Aligned DIMENSION suffix (§19.4.19).
+/// Aligned DIMENSION suffix (§20.4.25).
 #[derive(Debug, Clone, PartialEq)]
 pub struct DimensionAlignedSuffix {
     pub extension_line_1_origin: Point3D,

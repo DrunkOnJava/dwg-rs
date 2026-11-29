@@ -2,7 +2,7 @@
 //!
 //! # What fact this proves
 //!
-//! ODA Open Design Specification v5.4.1 §19.1 says that in R2007 and
+//! ODA Open Design Specification v5.4.1 §20.1 says that in R2007 and
 //! later every `TV` (variable text) field of an object is moved out of
 //! the object's data stream into a separate *string stream* that sits
 //! between the data stream and the handle stream. The spec describes

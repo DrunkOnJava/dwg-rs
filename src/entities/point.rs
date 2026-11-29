@@ -1,4 +1,4 @@
-//! POINT entity (§19.4.27).
+//! POINT entity (§20.4.31).
 //!
 //! # Stream shape
 //!

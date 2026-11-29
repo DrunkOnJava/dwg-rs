@@ -29,7 +29,7 @@
 //! This matches the handle assignment convention AutoCAD uses when saving a
 //! new drawing: fixed-table handles are reserved up front, then each new
 //! object gets the next unused id in ascending order. See ODA Open Design
-//! Specification v5.4.1 §19.3 and §20.4.
+//! Specification v5.4.1 §2.13 (handle encoding) and §23 (the object map); the order is AutoCAD's, not prescribed there.
 
 use std::collections::HashSet;
 

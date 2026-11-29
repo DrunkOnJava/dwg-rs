@@ -1,4 +1,4 @@
-//! ACAD_GROUP object (spec §19.6.7 — L6-11) — named, ordered set of
+//! ACAD_GROUP object (spec §20.4.72 — L6-11) — named, ordered set of
 //! entity handles.
 //!
 //! Groups are user-visible selection sets exposed via the GROUP

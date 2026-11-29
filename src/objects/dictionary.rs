@@ -1,4 +1,4 @@
-//! DICTIONARY object (§19.5.19) — string-keyed handle map.
+//! DICTIONARY object (§20.4.44) — string-keyed handle map.
 //!
 //! DICTIONARY is the backbone of the DWG extension mechanism: every
 //! custom object type (groups, layouts, materials, table styles,
@@ -33,7 +33,7 @@
 //! instead desynchronises on the second entry.
 //!
 //! On R2007+ the same names live in the object's string stream
-//! (§19.1). `sample_AC1032.dwg` has 65 DICTIONARY records; in every one
+//! (§20.1). `sample_AC1032.dwg` has 65 DICTIONARY records; in every one
 //! of them `BL numitems` decoded through
 //! `objects::modern` equals the number of strings the record's
 //! string stream actually holds — 23 for the named-object dictionary,

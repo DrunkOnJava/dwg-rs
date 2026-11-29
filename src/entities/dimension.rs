@@ -1,4 +1,4 @@
-//! DIMENSION entity family (§19.4.10 through §19.4.15).
+//! DIMENSION entity family (§20.4.22 through §20.4.30).
 //!
 //! DIMENSION has six subtypes, each with its own DWG object-type
 //! code:
@@ -49,7 +49,7 @@ use crate::string_stream::{self, StringReader};
 use crate::tables::modern;
 use crate::version::Version;
 
-/// Shared dimension preamble (§19.4.10.1).
+/// Shared dimension preamble (§20.4.22).
 #[derive(Debug, Clone, PartialEq)]
 pub struct DimensionCommon {
     pub version_flag: u8,
@@ -244,7 +244,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version, kind: DimensionKind) -> R
 }
 
 /// Decode an R2007+ DIMENSION whose `user_text` lives in the object's
-/// string stream (§19.1 split layout, §19.4.10).
+/// string stream (§20.1 split layout, §20.4.22).
 ///
 /// The subtype suffixes end before the handle stream, and the R2018
 /// records in `sample_AC1032.dwg` do not land the data fields exactly

@@ -466,14 +466,14 @@ pub fn write_blocks_section(w: &mut DxfWriter) {
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum DecodedObject {
-    /// §19.5.19 — string-keyed handle map.
+    /// §20.4.44 — string-keyed handle map.
     Dictionary {
         handle: u64,
         owner_handle: u64,
         hard_owner: bool,
         entries: Vec<(String, u64)>,
     },
-    /// §19.6.5 — opaque key/value storage. We preserve only the
+    /// §20.4.104 — opaque key/value storage. We preserve only the
     /// declared body length here; the raw bytes are not round-tripped
     /// because the group-code-to-value decomposition requires per-
     /// consumer schema knowledge.
@@ -483,21 +483,21 @@ pub enum DecodedObject {
         cloning_flags: i16,
         raw_bytes_len: usize,
     },
-    /// §19.4.91 (object variant) — serialized body from an unknown
+    /// §20.4.90 (object variant) — serialized body from an unknown
     /// ARX class. Emitted with a suppression comment.
     ProxyObject {
         handle: u64,
         owner_handle: u64,
         class_id: u32,
     },
-    /// §19.4.91 (entity variant) — same shape, exposed separately so
+    /// §20.4.90 (entity variant) — same shape, exposed separately so
     /// consumers can route to ACAD_PROXY_ENTITY vs ACAD_PROXY_OBJECT.
     ProxyEntity {
         handle: u64,
         owner_handle: u64,
         class_id: u32,
     },
-    /// §19.6.7 — named, ordered set of entity handles.
+    /// §20.4.72 — named, ordered set of entity handles.
     AcadGroup {
         handle: u64,
         owner_handle: u64,
@@ -505,20 +505,20 @@ pub enum DecodedObject {
         selectable: bool,
         member_handles: Vec<u64>,
     },
-    /// §19.6.4 — multiline style. Emitted as the name + subclass
+    /// §20.4.73 — multiline style. Emitted as the name + subclass
     /// marker + a 999 note; full line-element round-trip is deferred.
     AcadMlinestyle {
         handle: u64,
         owner_handle: u64,
         name: String,
     },
-    /// §19.6.6 — per-layout plot/page configuration.
+    /// Per-layout plot/page configuration (the plot settings §20.4.84 lists with LAYOUT).
     AcadPlotSettings {
         handle: u64,
         owner_handle: u64,
         page_setup_name: String,
     },
-    /// §19.6.8 — single scale-list entry (1:1, 1/4" = 1'-0", …).
+    /// §20.4.92 — single scale-list entry (1:1, 1/4" = 1'-0", …).
     AcadScale {
         handle: u64,
         owner_handle: u64,
@@ -527,14 +527,14 @@ pub enum DecodedObject {
         drawing_units: f64,
         is_unit_scale: bool,
     },
-    /// §19.6.9 — rendering material. Emitted with name + subclass
+    /// Rendering material (no v5.4.1 prescription). Emitted with name + subclass
     /// marker only; full texture-sub-record round-trip is deferred.
     AcadMaterial {
         handle: u64,
         owner_handle: u64,
         name: String,
     },
-    /// §19.6.10 — named display style.
+    /// Named display style (no v5.4.1 prescription).
     AcadVisualStyle {
         handle: u64,
         owner_handle: u64,

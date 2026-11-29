@@ -105,7 +105,7 @@ pub struct LayerInfo {
 pub struct LtypeInfo {
     /// Linetype name (e.g. `"CONTINUOUS"`, `"DASHED"`).
     pub name: String,
-    /// Alternating dash / gap lengths (sign-bearing per spec §19.5.3).
+    /// Alternating dash / gap lengths (sign-bearing per spec §20.4.58).
     pub pattern: Vec<f64>,
 }
 

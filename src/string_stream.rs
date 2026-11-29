@@ -1,5 +1,5 @@
 //! R2007+ per-object string stream (ODA Open Design Specification
-//! v5.4.1 §19.1 "Object data" / R2007 split-stream layout).
+//! v5.4.1 §20.1 "Object data" / R2007 split-stream layout).
 //!
 //! # Why this module exists
 //!
@@ -23,7 +23,7 @@
 //! random bits — the symptom is "table entry name is not valid UTF-16"
 //! or a bit cursor that runs off the end of the object.
 //!
-//! # Locating the string stream (§19.1)
+//! # Locating the string stream (§20.1)
 //!
 //! The spec describes a trailer at the very end of the data area:
 //!
@@ -89,7 +89,7 @@ impl StringStream {
     }
 }
 
-/// Locate the R2007+ string stream inside an object payload, per §19.1.
+/// Locate the R2007+ string stream inside an object payload, per §20.1.
 ///
 /// Returns `None` when the version predates the split layout, when the
 /// object carries no strings, or when the trailer does not describe a
@@ -142,10 +142,10 @@ pub fn data_field_end(payload: &[u8], version: Version) -> Option<usize> {
 ///
 /// # R2007 locates the same boundary from the front of the record
 ///
-/// R2007 has no leading `MC`; instead §19.1's object prologue writes an
+/// R2007 has no leading `MC`; instead §20.1's object prologue writes an
 /// `RL` "size of object data in bits" between the object type and the
 /// object handle, and that value *is* this boundary. Taking it as the
-/// trailer end and running the §19.1 trailer logic backwards from there
+/// trailer end and running the §20.1 trailer logic backwards from there
 /// produces a string stream whose first `TU` is the record's name on
 /// every named record of the corpus's three R2007 files — `0`,
 /// `Standard`, `ACAD`, `*Active`, `ISO-25`, `Annotative`, `ByBlock`,
@@ -170,7 +170,7 @@ pub fn data_section_end(payload: &[u8], version: Version) -> Option<usize> {
     if end > total { None } else { Some(end) }
 }
 
-/// Read the §19.1 `RL` object-data-size-in-bits out of an R2007 object
+/// Read the §20.1 `RL` object-data-size-in-bits out of an R2007 object
 /// payload: a `BS` object type, then the `RL`.
 fn read_r2007_object_data_size(payload: &[u8]) -> Option<u32> {
     let mut c = BitCursor::new(payload);
@@ -215,7 +215,7 @@ pub(crate) fn seek(c: &mut BitCursor<'_>, bit: usize) -> Result<()> {
     Ok(())
 }
 
-/// Sequential reader over one object's string stream (§19.1).
+/// Sequential reader over one object's string stream (§20.1).
 ///
 /// Each `read_tv` consumes the next `TU` (length-prefixed UTF-16LE)
 /// string. Once the stream is exhausted the reader yields empty

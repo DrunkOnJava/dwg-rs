@@ -1,5 +1,5 @@
 //! LOFTEDSURFACE entity — ODA Open Design Specification v5.4.1
-//! §19.4.81 (L4-40 in the entity inventory).
+//! (no v5.4.1 prescription; L4-40 in the entity inventory).
 //!
 //! A lofted surface is built from a sequence of cross-section
 //! profiles (each a separate entity — circle, polyline, spline, …),

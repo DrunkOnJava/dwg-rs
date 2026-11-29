@@ -1,5 +1,5 @@
 //! REVOLVEDSURFACE entity — ODA Open Design Specification v5.4.1
-//! §19.4.79 (L4-38 in the entity inventory).
+//! (no v5.4.1 prescription; L4-38 in the entity inventory).
 //!
 //! A revolved surface is a 2D profile rotated around an axis by a
 //! signed sweep angle. Like the other SURFACE variants it caches the

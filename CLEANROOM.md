@@ -184,7 +184,7 @@ derived from the corpus's own data-stream boundary and documented in
 the modules; neither came from a third-party implementation.
 
 The "§19.6.12 (L6-12)" and "§19.6.6 (L6-14)" citations the two modules
-previously carried are withdrawn — the spec has no §19.6 chapter, and
+previously carried are withdrawn — the spec has no `§19.6` chapter, and
 §20.4 carries no standalone PLOTSETTINGS entry.
 
 ## 2026-08-30 — MLEADERSTYLE / view-style property names (Autodesk public documentation, recalled)
@@ -215,7 +215,7 @@ the freely-redistributable ODA specification prescribes the whole
 record, and every field name and type in
 `src/objects/acad_mlinestyle.rs` comes from that table. The
 "§19.6.4 (L6-13)" citation that module previously carried is withdrawn
-— the spec has no §19.6 chapter — along with the `BS`-where-the-spec-
+— the spec has no `§19.6` chapter — along with the `BS`-where-the-spec-
 prints-`CMC` reading that came with it.
 
 ## 2026-08-30 — ACIS entity record (ODA spec §20.4.41 + §24)
@@ -278,7 +278,7 @@ part of it.
   table `src/r21_lz.rs` transcribes as `COPY_BLOCKS`.
 - **§5.13** prescribes the two Reed-Solomon configurations and the
   interleaving rule.
-- **§19.1** prescribes the string-stream trailer that R2007 is located
+- **§20.1** prescribes the string-stream trailer that R2007 is located
   from; **§20.1** and **§20.4.1** prescribe the R13/R14 object and
   entity prefixes; **§20.4.21 / .44 / .45 / .52 / .54 / .58 / .64 /
   .68** prescribe the LINE, DICTIONARY, DICTIONARYWDFLT, BLOCK_HEADER,
@@ -338,7 +338,7 @@ both allowed above:
   stores `*Paper_Space` in both records. No structure, layout or code
   was taken from it — the field list, the string-stream arithmetic and
   the handle-stream anchor are all derived from the DWG bytes and from
-  §19.1 / §20.4.52 of the freely-redistributable ODA specification.
+  §20.1 / §20.4.52 of the freely-redistributable ODA specification.
   The file is not vendored into this repository.
 - **AutoCAD's anonymous-block naming convention** — `*D<n>`, `*T<n>`,
   `*U<n>` and `*Paper_Space<n>`, i.e. a family letter plus a decimal

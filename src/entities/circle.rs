@@ -1,4 +1,4 @@
-//! CIRCLE entity (§19.4.8).
+//! CIRCLE entity (§20.4.20).
 //!
 //! # Stream shape
 //!

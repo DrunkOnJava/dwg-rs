@@ -4,7 +4,7 @@
 //! in line_2013.dwg one field at a time, printing (field name,
 //! bit start, bit end, raw bits read, decoded value). The output is
 //! meant to be compared against a clean-room reading of ODA OpenDS
-//! §19.4.1 to localize field-order drift.
+//! §20.4.1 to localize field-order drift.
 //!
 //! This exists because the R2013/R2018 boundary is easy to regress:
 //! two stale compatibility bits before CMC color and a 2-bit shadow
@@ -58,7 +58,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     println!();
-    println!("=== common_entity preamble (spec §19.4.1) ===");
+    println!("=== common_entity preamble (spec §20.4.1) ===");
 
     // Extended-data loop. Terminates on BS_u == 0.
     let size0 = c.read_bs_u()?;
@@ -177,7 +177,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         data_stream_end.saturating_sub(pos),
     );
     println!();
-    println!("Expected next: LINE body (§19.4.20)");
+    println!("Expected next: LINE body (§20.4.21)");
     println!("  B zflag → RD start.x → DD end.x → RD start.y → DD end.y");
     println!("  → (if !zflag: RD start.z → DD end.z) → BT thickness → BE extrusion");
     println!();

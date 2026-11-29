@@ -1,4 +1,4 @@
-//! ENDBLK entity (§19.4.18) — marks the end of a block's entity
+//! ENDBLK entity (§20.4.7) — marks the end of a block's entity
 //! sublist. Has no type-specific payload beyond the common entity
 //! preamble.
 //!

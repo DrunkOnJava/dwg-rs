@@ -1,6 +1,6 @@
 //! Shared plumbing for the non-entity object decoders — one field list
 //! serving both the pre-R2007 inline layout and the R2007+ split-stream
-//! layout (ODA Open Design Specification v5.4.1 §19.1 + §19.4.2).
+//! layout (ODA Open Design Specification v5.4.1 §20.1).
 //!
 //! # Why this module exists
 //!
@@ -35,7 +35,7 @@
 //! | R2000-R2007 | the `RL` object-data-size-in-bits from the object prologue ([`crate::object::RawObject::obj_size_bits`]) |
 //! | R13/R14 | unknown — no check |
 //!
-//! The "minus one bit" row is measured, not assumed: §19.1 puts a `B`
+//! The "minus one bit" row is measured, not assumed: §20.1 puts a `B`
 //! *strings present* flag at the very end of the data area, and when it
 //! is clear that single bit is the whole trailer. Evidence — the
 //! ACDB_PLACEHOLDER record of `arc_2013.dwg` (handle 15) has a provably
@@ -46,7 +46,7 @@
 //!
 //! # The common object prefix carries the `BL` reactor count
 //!
-//! §19.4.2 gives the shape below, and every field of it is present on
+//! §20.1 gives the shape below, and every field of it is present on
 //! R2007+ too:
 //!
 //! ```text
@@ -124,7 +124,7 @@ pub(crate) struct ObjectStream<'a> {
     pub strings: Option<StringReader<'a>>,
     /// Bit at which the data fields must end, when it is knowable.
     data_end: Option<usize>,
-    /// `BL num_reactors` from the common object data (§19.4.2).
+    /// `BL num_reactors` from the common object data (§20.1).
     pub num_reactors: u32,
 }
 
@@ -231,7 +231,7 @@ pub(crate) fn open<'a>(
     })
 }
 
-/// What [`read_common_object_prefix`] recovers from §19.4.2 / §20.1.
+/// What [`read_common_object_prefix`] recovers from §20.1.
 struct CommonObjectPrefix {
     /// `BL num_reactors`.
     num_reactors: u32,
@@ -241,7 +241,7 @@ struct CommonObjectPrefix {
     obj_size_bits: Option<u32>,
 }
 
-/// Consume the common object data of §19.4.2 / §20.1 and return the
+/// Consume the common object data of §20.1 and return the
 /// reactor count, the R2013+ `has AcDs binary data` bit, and — on R13/R14
 /// — the record's data-stream boundary.
 ///

@@ -1,4 +1,4 @@
-//! ATTDEF entity (§19.4.1ter) — attribute *definition* attached to a
+//! ATTDEF entity (§20.4.5) — attribute *definition* attached to a
 //! BLOCK. An ATTDEF supplies the default/prompt text that every
 //! INSERT of the block will see; each INSERT then carries one ATTRIB
 //! with the actual value.

@@ -246,7 +246,7 @@ fn vertices_to_path(vertices: &[PolylineVertex], closed: bool) -> Path {
     Path { segments, closed }
 }
 
-/// POLYLINE (2D variant, §19.4.45) → [`Path`]. (L8-13)
+/// POLYLINE (2D variant, §20.4.16) → [`Path`]. (L8-13)
 ///
 /// # Entity shape vs. what the decoder exposes
 ///
@@ -342,7 +342,7 @@ pub fn polyline_3d_vertices_to_path(
 /// # Ellipse caveat
 ///
 /// `HatchEdge::Ellipse.endpoint` is spec'd as the major-axis endpoint
-/// expressed relative to the ellipse center (spec §19.4.33.3) — this
+/// expressed relative to the ellipse center (spec §20.4.39) — this
 /// function treats it as an offset vector for `Curve::Ellipse::major_axis`,
 /// which matches the convention used by [`ellipse_to_curve`] above. The
 /// `counter_clockwise` flag is not yet threaded through `Curve::Ellipse`
@@ -710,7 +710,7 @@ fn arrow_triangle(tip: Point3D, other: Point3D, size: f64) -> Option<Path> {
 ///
 /// # Branch handling
 ///
-/// SPLINE has two on-wire forms (§19.4.44):
+/// SPLINE has two on-wire forms (§20.4.40):
 ///
 /// - **Control form** (`scenario == 1`): degree, knots, control points,
 ///   and optional weights. Maps directly to [`Curve::Spline`] wrapping a

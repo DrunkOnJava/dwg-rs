@@ -128,7 +128,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<MText> {
 }
 
 /// Decode an R2007+ MTEXT whose text lives in the object's string
-/// stream (ODA v5.4.1 §19.1 split layout, §19.4.44 MTEXT field table).
+/// stream (ODA v5.4.1 §20.1 split layout, §20.4.46 MTEXT field table).
 ///
 /// # The bug this replaces
 ///

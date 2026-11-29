@@ -29,7 +29,7 @@
 //! # The stored name is a stem for auto-generated blocks (#70)
 //!
 //! On R2007+ the entry name lives in the record's string stream
-//! (§19.1) as the first of three `TV` slots — name, xref path,
+//! (§20.1) as the first of three `TV` slots — name, xref path,
 //! description. That slot is **not** always the block's full name.
 //! For blocks AutoCAD names itself — the anonymous `*D<n>` / `*T<n>` /
 //! `*U<n>` families and the second and later `*Paper_Space<n>` layout
@@ -43,7 +43,7 @@
 //! positionally. On `arc_2013.dwg` the two BLOCK_HEADERs at handles
 //! 0x6C and 0x74 are byte-identical apart from their own handle and
 //! their handle streams; both store the 12-unit string `*Paper_Space`
-//! in a string stream whose §19.1 trailer declares exactly 206 bits
+//! in a string stream whose §20.1 trailer declares exactly 206 bits
 //! (10-bit `BS` length + 192 bits of UTF-16 + two empty `TV` slots at
 //! 2 bits each). There is no room for, and no other copy of, a
 //! suffix: a 13-unit `*Paper_Space0` would need 222. Their `BLOCK`
@@ -74,7 +74,7 @@
 //! [`block_sentinel_handle_of`] surfaces the handle the record's own
 //! handle stream gives the `BLOCK` entity and
 //! [`crate::graph::resolve_block_names`] performs the join. R13/R14
-//! records carry neither the §19.1 trailer nor the `RL` object-data
+//! records carry neither the §20.1 trailer nor the `RL` object-data
 //! size, so the join declines to resolve them and their stored name
 //! stands.
 
@@ -222,7 +222,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<BlockRecord> {
 }
 
 /// Decode an R2007+ BLOCK_HEADER whose `TV` fields live in the
-/// object's trailing string stream (§19.1 + §20.4.52).
+/// object's trailing string stream (§20.1 + §20.4.52).
 ///
 /// The data-stream fields are held to the string-stream boundary by
 /// [`modern::SplitStream::finish`], so a mis-read field surfaces as an
@@ -377,7 +377,7 @@ pub fn block_sentinel_handle_at(payload: &[u8], handle_stream_start: usize) -> O
 /// Bit at which a walked BLOCK_HEADER's handle stream begins, across
 /// every band this crate walks.
 ///
-/// R2010+ records carry the §19.1 string-stream trailer, R2000-R2007
+/// R2010+ records carry the §20.1 string-stream trailer, R2000-R2007
 /// carry the `RL` object-data size, and R13/R14 carry neither — so
 /// [`block_sentinel_handle_of`] declines to guess there.
 pub fn handle_stream_start(raw: &crate::object::RawObject, version: Version) -> Option<usize> {

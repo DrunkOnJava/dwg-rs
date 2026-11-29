@@ -1,4 +1,4 @@
-//! PROXY ENTITY (graphical) pass-through decoder (§19.4.91).
+//! PROXY ENTITY (graphical) pass-through decoder (§20.4.90).
 //!
 //! Third-party AutoCAD ARX applications can register custom graphical
 //! entity classes. When AutoCAD saves a drawing whose author had a
@@ -7,7 +7,7 @@
 //! survives round-tripping without loss.
 //!
 //! A sibling decoder already exists at [`crate::objects::proxy_entity`]
-//! for the non-graphical proxy object form (§19.4.91 object variant);
+//! for the non-graphical proxy object form (§20.4.90, object variant);
 //! this module covers the *entity* stream shape as it appears inline
 //! in the object stream.
 //!

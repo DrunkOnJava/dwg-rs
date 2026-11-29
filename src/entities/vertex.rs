@@ -1,4 +1,4 @@
-//! VERTEX entity (§19.4.55..§19.4.57) — single vertex of the legacy
+//! VERTEX entity (§20.4.11..§20.4.15) — single vertex of the legacy
 //! POLYLINE entity. Newer drawings use LWPOLYLINE (one entity holds
 //! all vertices). POLYLINE vertices come in three flavors:
 //!

@@ -29,7 +29,7 @@ field values; it does NOT carry the cursor or decoder state.
 // src/entities/point.rs
 use crate::entities::{Point3D, Vec3D};
 
-/// A POINT entity — a marker point per spec §19.4.10.
+/// A POINT entity — a marker point per spec §20.4.31.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Point {
     /// Position in WCS.
@@ -59,7 +59,7 @@ use crate::error::Result;
 /// Decode a POINT entity's payload. Cursor is positioned past the
 /// common entity preamble.
 pub fn decode(c: &mut BitCursor<'_>) -> Result<Point> {
-    // §19.4.10: position is a 3×BD (2–66 bits each, depending on
+    // §20.4.31: position is a 3×BD (2–66 bits each, depending on
     // the bit-double tag).
     let position = Point3D {
         x: c.read_bd()?,
@@ -227,9 +227,9 @@ both.
 ## Where to find the field layout
 
 The authoritative reference is **ODA Open Design Specification
-for .dwg files** v5.4.1, §19.4 (entity-specific sub-sections).
-Each entity has a numbered sub-section (LINE = §19.4.20, CIRCLE =
-§19.4.8, …) listing the fields, their bit-types, and version-
+for .dwg files** v5.4.1, §20.4 (entity-specific sub-sections).
+Each entity has a numbered sub-section (LINE = §20.4.21, CIRCLE =
+§20.4.20, …) listing the fields, their bit-types, and version-
 specific conditionals.
 
 When the spec is ambiguous (it occasionally is), cross-check

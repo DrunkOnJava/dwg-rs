@@ -1,4 +1,4 @@
-//! POLYLINE entity (§19.4.45) — legacy 2D/3D/mesh polyline.
+//! POLYLINE entity (§20.4.16, §20.4.17, §20.4.33 and §20.4.34) — legacy 2D/3D/mesh polyline.
 //!
 //! A POLYLINE holds flags and global width/thickness fields; the
 //! actual vertex data lives in a chain of [`crate::entities::vertex::Vertex`]
@@ -28,7 +28,7 @@ use crate::entities::{Vec3D, read_be_for, read_bt_for};
 use crate::error::Result;
 use crate::version::Version;
 
-/// POLYLINE_3D (§19.4.46) — the 3D polyline header.
+/// POLYLINE_3D (§20.4.17) — the 3D polyline header.
 ///
 /// Unlike [`Polyline`] (the 2D form) it carries no widths, thickness,
 /// elevation or extrusion; the geometry lives entirely in the

@@ -1,4 +1,4 @@
-//! BLOCK entity (§19.4.3) — marks the start of a block's entity
+//! BLOCK entity (§20.4.6) — marks the start of a block's entity
 //! sublist inside a BLOCK_HEADER (the BLOCK_HEADER holds the list of
 //! entities; BLOCK/ENDBLK are sentinels that delimit it).
 //!

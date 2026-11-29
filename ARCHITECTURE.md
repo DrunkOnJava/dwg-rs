@@ -77,7 +77,7 @@ src/
 ├── object.rs           — Object-stream walker + RawObject type
 ├── object_type.rs      — Built-in type codes + Custom(N) fallback
 ├── common_entity.rs    — Shared common entity data preamble for every entity
-├── string_stream.rs    — R2007+ split string and handle streams (§19.1)
+├── string_stream.rs    — R2007+ split string and handle streams (§20.1)
 │
 ├── entities/           — Per-entity decoders + dispatch.rs (the boundary-checked dispatcher)
 ├── tables/             — Symbol-table entry decoders
@@ -426,7 +426,7 @@ field list's width, not which field holds which bits.
 
 ## 7b. The R2000-R2007 object prologue (finding, 2026-08-30)
 
-Per §19.1 an object record's prologue is version-dependent:
+Per §20.1 an object record's prologue is version-dependent:
 
 ```
  MS   size in bytes                       (all versions; stripped by the walker)
@@ -455,7 +455,7 @@ Evidence (`examples/dump_line_payload.rs` on `line_2004.dwg`):
 | with `RL` = 347 | `0x83` | bit 84 | `(50,50,0) -> (100,100,0)` | bit 347, delta **0** |
 
 Non-entity objects (symbol-table entries, dictionaries) then carry the
-§19.4.2 common object data rather than the §19.4.1 entity preamble:
+§20.1 common object data rather than the §20.4.1 entity preamble:
 the EED chain, a `BL` reactor count, the R2004+ xdictionary-missing
 flag and the R2013+ DS-binary-data flag. Reading it is what turns
 `line_2004.dwg`'s table entries from empty/garbage names into `0`,
@@ -508,7 +508,7 @@ DICTIONARYVAR, IMAGEDEF — is *not* an entity and does not carry the
 common entity preamble. Its record is
 
 ```text
-object header | common object data (§19.4.2) | type-specific fields
+object header | common object data (§20.1) | type-specific fields
 ```
 
 and `src/objects/modern.rs` is the shared plumbing for it, mirroring
@@ -734,7 +734,7 @@ LAYOUT is the opposite case: **§20.4.84** prescribes the whole record,
 opening with the plot-settings block (every row glossed
 `plotsettings …`) and continuing into LAYOUT's own fields. What the
 crate previously carried was neither — `objects::acad_layout` cited a
-"§19.6.12 (L6-12)" that does not exist (the spec has no §19.6 chapter)
+"§19.6.12 (L6-12)" that does not exist (the spec has no `§19.6` chapter)
 and listed a field order missing the six margin/paper `BD`s, the
 paper-size `TV` and the shade-plot triple. It could not close on any
 real record, which is why LAYOUT stayed `Unhandled` on all 31 of them.
@@ -925,7 +925,7 @@ undispatchable.
 Three independent measurements confirm the corrected field list. With
 it, exactly `max_class_number - 500 + 1` records decode with
 consecutive class numbers, and the `3 × N` strings that follow end
-precisely where the section's §19.4.1 string-stream trailer says they
+precisely where the section's §20.1 string-stream trailer says they
 should:
 
 | File | records | records end | strings end | trailer at `size_in_bits − 32` | trailer length word |
@@ -960,7 +960,7 @@ the record widths, the resolved names, and the trailer arithmetic.
 
 ## 7f. The entity graphics-preview block (finding, 2026-08-30)
 
-The common entity preamble (§19.4.1) opens with the EED chain, then a
+The common entity preamble (§20.4.1) opens with the EED chain, then a
 single `B` "graphics present" flag. When that flag is set, a size field
 and that many bytes of proxy graphics follow — and **the size field
 changes width across the release bands**:
@@ -1332,7 +1332,7 @@ stop. VIEWPORT's six records are six copies of one shape, so there is
 no variation to separate candidate token sequences with. MESH's two
 bits are `10`, which is the zero/default code of `BS`, `BL` and `BD`
 alike — a zero corroborates nothing. LEADER's twelve bits admit several
-continuations of §19.4.19's list and there is one record.
+continuations of §20.4.47's list and there is one record.
 
 ### The POLYLINE family reads itself back
 
@@ -1504,10 +1504,10 @@ AutoCAD writes and ODA does not.
 ### R2007's split-stream boundary (#65)
 
 R2010+ locate the string-stream trailer from the leading `MC`
-handle-stream size (§7a). R2007 has no `MC` — and §19.1's `RL`
+handle-stream size (§7a). R2007 has no `MC` — and §20.1's `RL`
 object-data-size, which R2000 and R2004 use as their data-field end,
 is on R2007 the end of the data **and** string area, i.e. exactly the
-`endbit` the §19.1 trailer prose is written around.
+`endbit` the §20.1 trailer prose is written around.
 
 Running the trailer backwards from it produces a string stream whose
 first `TU` is the record's own name on every named record of every
@@ -1937,7 +1937,7 @@ is present on R2010, R2013 and R2018 as well.
 
 The size in bits counts from 32 bits before the data. It ends at the first
 handle bit, and the string stream is found backwards from there exactly as in an
-object (§19.1): the bit before is *strings present*, the 16 (or 32) before that
+object (§20.1): the bit before is *strings present*, the 16 (or 32) before that
 the size. Three boundaries close on all 36 R2007 to R2018 sections: the data
 stream ends where the string stream starts, the strings end where the stream
 does, and the handles end inside the last byte. `HANDSEED` is the one handle in

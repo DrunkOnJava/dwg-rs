@@ -1,4 +1,4 @@
-//! DIMENSION (linear) — L4-17, ODA §19.4.18.
+//! DIMENSION (linear) — L4-17, ODA §20.4.24.
 //!
 //! Linear dimension subtype. Caller parses the common DIMENSION
 //! preamble (see [`crate::entities::dimension::DimensionCommon`]) and
@@ -14,7 +14,7 @@
 //! BD   oblique_angle_radians     -- obliquing angle on the extension lines
 //! ```
 //!
-//! Field names follow ODA spec v5.4.1 §19.4.18 semantic terminology
+//! Field names follow ODA spec v5.4.1 §20.4.24 semantic terminology
 //! ("extension line 1/2 origin", "dim line definition point") rather
 //! than the bare numeric group codes used by DXF. The
 //! [`DimensionLinearSuffix`] form stays addressable by meaning.
@@ -28,7 +28,7 @@ use crate::version::Version;
 /// The linear DIMENSION subtype suffix — the data that follows the
 /// shared preamble.
 ///
-/// See [§19.4.18][oda]. Combine with a `DimensionCommon` to form the
+/// See [§20.4.24][oda]. Combine with a `DimensionCommon` to form the
 /// full entity.
 ///
 /// [oda]: https://www.opendesign.com/files/guestdownloads/OpenDesign_Specification_for_.dwg_files.pdf
