@@ -5611,6 +5611,108 @@ python3 -I tools/corpus/measure.py check --results r.json
 target/release/examples/probe_r13_container ../dwg-corpus/sketchup/Cabin.dwg ../dwg-corpus/sovol/*.dwg
 python3 tools/streaming/verify_walk.py target/release/examples/stream_walk
 ```
+
+## 7by. R13 through the decoders main added after the branch began (2026-10-26, #119)
+
+§7bx opened AC1012 and found, in a scratch tree, that the decoders main
+gained while that branch was open stop at R14: TEXT, ATTRIB and ATTDEF
+(#258), the R13/R14 DIMSTYLE block (#297) and LEADER (#249) each test the
+R13-R14 branch as `version == Version::R14` or
+`matches!(version, Version::R14)`, so on R13 they take the R2000+ field
+list and miss the record's boundary. Merging main into those branches
+could not have caught it: there is no textual conflict, and R13 is simply
+not covered. With all three on main, the tests read `is_r13_r14()`.
+
+| Decoder | Test before | R13 records in the 22 drawings | Errored before | Errored after |
+|---|---|---:|---:|---:|
+| ATTRIB (§20.4.4) | `== Version::R14` | 187 | 179 | 0 |
+| ATTDEF (§20.4.5) | `== Version::R14` | 57 | 57 | 0 |
+| DIMSTYLE (§20.4.68, "R13 & R14 Only" block) | `matches!(.., R14)` | 161 | 161 | 0 |
+| LEADER (§20.4.47) | `== Version::R14` | 42 | 42 | 0 |
+
+ATTRIB and ATTDEF both call `text::decode` for their TEXT part, so the
+one change in `text.rs` is what moves them; all 244 of those records are
+`Cabin.dwg`'s. `coverage_report` over the 74 pinned drawings:
+
+| Release | Decoded before | Decoded after | Skipped | Errored before | Errored after |
+|---|---:|---:|---:|---:|---:|
+| R13 | 27,254 | 27,693 | 21 | 439 | 0 |
+| R14 to R2018 | unchanged | unchanged | unchanged | 0 | 0 |
+
+`tools/corpus/baseline.tsv` changes in the `decoded` and `errored`
+columns of the 22 R13 rows and nowhere else. The 21 skipped are the
+Sovol drawings' `SUN` class records, which no decoder claims.
+
+**LEADER's end point projection is "R14+", not "R13-R14".** §20.4.47
+files `Endptproj` under "R14+" and `DIMGAP` under "R13-R14 Only", so R13
+has the `DIMGAP` and no projection; `Leader::end_point_projection` is the
+zero vector there, the field's default. This is measured, not only read:
+`probe_leader` closes all 42 Sovol LEADER records (21 drawings; `Cabin.dwg`
+has none) and exits 0 with the projection skipped. With the three `BD`s
+read on R13 as on every other release it closes none of the four LEADERs
+of `JXHMP4602-01005-b`: three stop on a reserved `11` BD tag and one runs
+out of bits (6 remain, 8 wanted).
+
+**The same swaps on AutoCAD-written R13 drawings.** The 22 drawings hold no
+TEXT, VIEWPORT or TRACE record. Two other sets do: the US Forest Service R6
+library (122 drawings, public domain, "created in AutoCad Ver 13"; pinned by a
+later PR and measured here on lower-cased copies, because `coverage_report`
+skipped `.DWG` until #353) and Autodesk's own install-disc drawings (68
+distinct, local evidence only, §7bx).
+
+| | Forest Service, 122 drawings | Autodesk discs, 68 distinct drawings |
+|---|---:|---:|
+| decoded, before the swaps | 337,778 | 97,549 |
+| decoded, after | 345,132 | 110,731 |
+| skipped (no decoder, both runs) | 104 (`VP_ENT_HDR`) | 57 (`VP_ENT_HDR` 52, a custom `OBJECT_PTR` 3, MINSERT 2) |
+| errored, before | 7,354 | 13,182 |
+| errored, after | 0 | 0 |
+
+Errored before on the Forest Service set, by type: TEXT 7,016 (of 7,066 in all
+122 drawings), DIMSTYLE 126 (of 126), LEADER 116 (of 116, 21 drawings), VIEWPORT
+52 (of 52, 52 drawings), ATTDEF 41 (of 41) and TRACE 3 (of 165, 5 drawings). On
+the discs the kinds are ATTRIB, TEXT, ATTDEF, DIMSTYLE and VIEWPORT. So TEXT,
+VIEWPORT and TRACE are now measured on R13 directly, not only through ATTRIB
+and ATTDEF (the VIEWPORT swap is §20.4.38's "R2000+" on every field after the
+height).
+
+**TRACE reads BT and BE in their R13-R14 form too.** `trace::decode` never took
+the version, so TRACE kept the R2000+ flag-then-value forms of thickness and
+extrusion on R13 and R14, the bug §7bx fixed for SOLID, ARC, CIRCLE, POINT and
+the polylines. TRACE shares SOLID's stream (§20.4.36), so `trace::decode_for`
+calls SOLID's. It moves the 3 TRACE records of the Forest Service set that
+errored; the other 162 closed before and still do.
+
+Five more guards main gained after the swaps above tested R14 alone where the
+comment or the section says "R13 and R14": `dxf_entities::writes`, the layer
+and VPORT guards of `dxf_tables.rs` ("R13 and R14 store no plot flag and no
+lineweight", "neither a render mode nor an associated UCS"), `entity_refs` and
+`DIMSTYLE`'s `decode_with_vars`. They read `is_r13_r14()` now. They are not
+measured: they act only when an R13 drawing is converted to DXF, no R13 drawing
+has an AutoCAD DXF twin, and no CI step converts one, so this is a sweep result,
+not a count.
+
+The remaining `Version::R14` tests in `src/` are R14-only on purpose:
+DICTIONARY's unknown byte (§20.4.44), the R14 header variable table, and
+the version identity matches in `file_writer.rs`, `classes.rs`,
+`header_vars.rs` and `dwg_write.rs`. `acad_table::read_head` (#319) also
+now asks `version.is_r13_r14()` for the three `BD` scales its §20.4.96.1
+head gives "on R13 and R14"; none of the 22 R13 drawings declares an
+ACAD_TABLE class (ACadSharp's R14 sample holds two), so the R13 side of
+that branch remains unmeasured here.
+
+Reproduce:
+
+```sh
+python3 -I tools/corpus/fetch.py --dest ../dwg-corpus
+cargo build --release --features dxf-reader --example coverage_report \
+    --example probe_leader --example probe_r13_census
+python3 -I tools/corpus/measure.py run --corpus ../dwg-corpus --bin target/release/examples --out r.json
+python3 -I tools/corpus/measure.py check --results r.json
+for f in ../dwg-corpus/sovol/*.dwg; do target/release/examples/probe_leader "$f"; done
+# the Forest Service set, once pinned, on lower-cased copies (before #353): coverage_report DIR
+target/release/examples/probe_r13_census ../dwg-corpus/sketchup/Cabin.dwg ../dwg-corpus/sovol/*.dwg
+```
 ## 8. Write pipeline (current scope)
 
 The inverse pipeline is partially shipped. Stage-1 (per-section

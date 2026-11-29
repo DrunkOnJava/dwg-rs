@@ -489,7 +489,7 @@ fn read_legacy_cell(
 /// `BD` scales on R13 and R14, `BB` data flags and the scale from R2000.
 fn read_head(c: &mut BitCursor<'_>, version: Version) -> Result<Insert> {
     let insertion_point = read_3bd(c)?;
-    let scale = if matches!(version, Version::R14) {
+    let scale = if version.is_r13_r14() {
         [c.read_bd()?, c.read_bd()?, c.read_bd()?]
     } else {
         match c.read_bb()? {
