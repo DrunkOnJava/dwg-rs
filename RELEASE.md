@@ -62,7 +62,7 @@ follows it. Publishing is tracked in
 
 Before tagging, confirm:
 
-- [ ] `main` is green on the twelve checks the `main-protection` ruleset requires: Rustfmt, Clippy, Test on Linux, macOS and Windows (stable), Verify MSRV (1.85), Documentation, cargo-deny, PII guard, Streaming E2E, Corpus (public DWG) and Spec coverage.
+- [ ] `main` is green on `CI passed`, the one check the `main-protection` ruleset requires, which passes only when every job of `ci.yml` passed (the Test matrix on stable and 1.85, Verify MSRV, Documentation, cargo-deny, the coverage smoke test, Corpus (public DWG), Spec coverage, PII guard, the gitleaks scan and Streaming E2E).
 - [ ] README.md shows `main`: `python3 tools/maintainer/readme_status.py --check` passes, and the capability matrix and "does not do" list name what this release ships.
 - [ ] `main` is green on `perf.yml` and the run recorded a fresh `main` baseline.
 - [ ] `docs-rs.yml` is green on the most recent PR merged into main.
