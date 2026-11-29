@@ -10,7 +10,10 @@ on:
 # Cancel in-progress runs on the same branch when a new commit arrives.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Only a pull request's older run is cancelled. On main, every merge runs in
+  # full, so a merge landing right after another does not cancel the first
+  # one's run and leave its commit with a failed `CI passed`.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Least-privilege at the workflow level. No job here modifies the
 # repo, opens issues, comments on PRs, or otherwise needs write

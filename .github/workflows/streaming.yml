@@ -14,7 +14,10 @@ permissions:
 
 concurrency:
   group: streaming-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Only a pull request's older run is cancelled. On main, every merge runs in
+  # full, so a merge landing right after another does not cancel the first
+  # one's run and leave its commit with a failed `CI passed`.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # crates.io index or crate downloads that fail transiently are retried instead of failing the job
