@@ -5640,21 +5640,22 @@ R2004+, where a vendor class has neither. The walker takes the class table from
 `DwgFile::all_objects_lossy` (`ObjectWalker::with_classes`); without it a
 custom-class record stays unchecked rather than guessed.
 
-Result on the corpus (`measure.py`, the `refs`, `unanswered`, `hard` and
-`no_boundary` columns of `tools/corpus/baseline.tsv`):
+Result on the corpus (`measure.py`, CI run 46267285028, the `refs`,
+`unanswered`, `hard` and `no_boundary` columns of `tools/corpus/baseline.tsv`):
 
 | release | drawings | references decoded | unanswered | hard | records with no boundary |
 |---|---|---|---|---|---|
 | R13 | 22 | 72,799 | 0 | 0 | 0 (was 27,714) |
-| R14 | 8 | 9,213 | 0 | 0 | 0 (was 3,297) |
+| R14 | 12 | 13,204 | 0 | 0 | 0 (was 4,756) |
 
-So the walk is now closed on all 74 pinned drawings. The check is not vacuous:
+So the walk is now closed on all 83 pinned drawings. The check is not vacuous:
 a handle stream read from the wrong bit decodes handles that do not exist. The
 same walk with the boundary moved one bit later leaves 38 of 295 references
 unanswered (23 hard) on `line_R14.dwg`, 583 of 1,725 (28 hard) on
 `sample_AC1014.dwg`, 711 of 4,437 (9 hard) on `Cabin.dwg` and 140 of 874 (1
 hard) on `JXHMP4602-11083-b 铁片.dwg`, where the right boundary decodes 789,
 3,657, 7,866 and 1,304 references with none unanswered.
+
 ## 8. Write pipeline (current scope)
 
 The inverse pipeline is partially shipped. Stage-1 (per-section
