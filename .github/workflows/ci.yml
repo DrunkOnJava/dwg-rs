@@ -654,6 +654,10 @@ jobs:
             echo "::error::a merge-conflict marker is committed"
             exit 1
           fi
+      # Each pull request's changelog entry is a fragment in changelog.d/,
+      # which a release moves into CHANGELOG.md (changelog.d/README.md).
+      - name: Changelog fragments are well formed
+        run: python3 tools/release/changelog.py check
       - name: Scan for PII-shaped leak patterns
         run: |
           set -e
