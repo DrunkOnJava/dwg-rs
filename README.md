@@ -17,7 +17,7 @@
 This is **0.1.0-alpha.1**. Do not use it in production. Do not benchmark it against the ODA SDK. Do not tell your CAD team dwg-rs solves their interop problem today.
 
 Entity and object decode coverage, measured in CI by the `Corpus (public DWG)`
-job on `main` (<!-- corpus-run:begin -->[run 40739158933](https://github.com/DrunkOnJava/dwg-rs/actions/runs/40739158933) on 2026-10-28<!-- corpus-run:end -->) with
+job on `main` (<!-- corpus-run:begin -->[run 46272724862](https://github.com/DrunkOnJava/dwg-rs/actions/runs/46272724862) on 2026-11-29<!-- corpus-run:end -->) with
 [`examples/coverage_report.rs`](./examples/coverage_report.rs), on the public
 drawings fetched by pinned sha256
 ([`tools/corpus/pins.tsv`](./tools/corpus/pins.tsv); none is committed):
@@ -25,6 +25,7 @@ drawings fetched by pinned sha256
 <!-- corpus-table:begin -->
 | Version | Files tested | Decoded | Skipped | Errored | Success rate | Median drawing |
 |---------|--------------|---------|---------|---------|--------------|----------------|
+| R13 (AC1012) | 144 | 372929 | 21 | 0 | **> 99.9 %** | 100.0 % |
 | R14 (AC1014) | 12 | 4737 | 19 | 0 | **99.6 %** | 100.0 % |
 | R2000 (AC1015) | 9 | 2785 | 0 | 0 | **100.0 %** | 100.0 % |
 | R2004 (AC1018) | 12 | 106994 | 0 | 0 | **100.0 %** | 100.0 % |
@@ -32,7 +33,7 @@ drawings fetched by pinned sha256
 | R2010 (AC1024) | 8 | 2188 | 0 | 0 | **100.0 %** | 100.0 % |
 | R2013 (AC1027) | 8 | 1787 | 0 | 0 | **100.0 %** | 100.0 % |
 | R2018 (AC1032) | 4 | 1615 | 0 | 0 | **100.0 %** | 100.0 % |
-| **Aggregate** | **61** | **122343** | **19** | **0** | **> 99.9 %** | **100.0 %** |
+| **Aggregate** | **205** | **495272** | **40** | **0** | **> 99.9 %** | **100.0 %** |
 <!-- corpus-table:end -->
 
 A success rate counts records, and the sources differ in size by orders of
@@ -50,10 +51,13 @@ a change came from decoding or from the corpus:
 | bookviewerapp3 | 4 | 1440 | 19 | 0 | **98.7 %** | 99.4 % |
 | oshw-jetson | 4 | 104577 | 0 | 0 | **100.0 %** | 100.0 % |
 | planar-algorithm | 1 | 252 | 0 | 0 | **100.0 %** | 100.0 % |
-| **All sources** | **61** | **122343** | **19** | **0** | **> 99.9 %** | **100.0 %** |
+| sketchup | 1 | 3590 | 0 | 0 | **100.0 %** | 100.0 % |
+| sovol | 21 | 24103 | 21 | 0 | **99.9 %** | 99.9 % |
+| usfs | 122 | 345236 | 0 | 0 | **100.0 %** | 100.0 % |
+| **All sources** | **205** | **495272** | **40** | **0** | **> 99.9 %** | **100.0 %** |
 <!-- corpus-sources:end -->
 
-Totals: <!-- corpus-summary:begin -->122,343 decoded / 19 skipped / **0 errored** / > 99.9 % of all records on 61 drawings; the median drawing decodes 100.0 %. Per source (drawings): nextgis 100.0 % (42), acadsharp 100.0 % (10), bookviewerapp3 98.7 % (4), oshw-jetson 100.0 % (4), planar-algorithm 100.0 % (1). Per version: R14 99.6 %, R2000 100.0 %, R2004 100.0 %, R2007 100.0 %, R2010 100.0 %, R2013 100.0 %, R2018 100.0 %.<!-- corpus-summary:end -->
+Totals: <!-- corpus-summary:begin -->495,272 decoded / 40 skipped / **0 errored** / > 99.9 % of all records on 205 drawings; the median drawing decodes 100.0 %. Per source (drawings): nextgis 100.0 % (42), acadsharp 100.0 % (10), bookviewerapp3 98.7 % (4), oshw-jetson 100.0 % (4), planar-algorithm 100.0 % (1), sketchup 100.0 % (1), sovol 99.9 % (21), usfs 100.0 % (122). Per version: R13 > 99.9 %, R14 99.6 %, R2000 100.0 %, R2004 100.0 %, R2007 100.0 %, R2010 100.0 %, R2013 100.0 %, R2018 100.0 %.<!-- corpus-summary:end -->
 
 [`tools/corpus/baseline.tsv`](./tools/corpus/baseline.tsv) pins each
 drawing's decoded, skipped and errored counts, its class-census shortfalls
@@ -99,7 +103,7 @@ provisional until a controlled AutoCAD drawing confirms it (#348).
 add up, not that the values are right. The DXF value oracle
 ([`examples/dxf_oracle/`](./examples/dxf_oracle/main.rs)) pairs every decoded
 record with the same handle in AutoCAD's DXF export and scores each field. On
-`main` it scores <!-- oracle-summary:begin -->173,765 field comparisons on 74 types: 153,864 equal, 11,916 equal to the DXF default, 288 different and 7,697 present only in the DWG<!-- oracle-summary:end -->
+`main` it scores <!-- oracle-summary:begin -->177,074 field comparisons on 77 types: 156,960 equal, 11,916 equal to the DXF default, 288 different and 7,910 present only in the DWG<!-- oracle-summary:end -->
 ([`tools/oracle/baseline.tsv`](./tools/oracle/baseline.tsv) pins the result,
 and CI fails when it moves). Decoded types with no scorer yet are listed as
 unscored in the oracle summary the Corpus job uploads.
