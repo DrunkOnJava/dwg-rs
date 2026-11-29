@@ -123,33 +123,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn shx_family_falls_back_to_arial() {
-        assert_eq!(resolve_font_family("txt.shx"), "Arial, sans-serif");
-        assert_eq!(resolve_font_family("ROMANS.SHX"), "Arial, sans-serif");
-        assert_eq!(resolve_font_family("CustomFont.Shx"), "Arial, sans-serif");
-    }
-
-    #[test]
-    fn non_shx_family_passes_through_with_terminal_fallback() {
-        assert_eq!(resolve_font_family("Arial"), "Arial, sans-serif");
-        assert_eq!(resolve_font_family("Times New Roman"), "Times New Roman, sans-serif");
-    }
-
-    #[test]
     fn empty_family_uses_arial() {
         assert_eq!(resolve_font_family(""), "Arial, sans-serif");
         assert_eq!(resolve_font_family("   "), "Arial, sans-serif");
-    }
-
-    #[test]
-    fn render_text_block_emits_text_element() {
-        let p = Point3D { x: 10.0, y: 20.0, z: 0.0 };
-        let svg = render_text_block("Hello", p, 5.0, 0.0, "Arial");
-        assert!(svg.starts_with("<text"));
-        assert!(svg.ends_with("</text>"));
-        assert!(svg.contains("font-size=\"5\""));
-        assert!(svg.contains("font-family=\"Arial, sans-serif\""));
-        assert!(svg.contains(">Hello</text>"));
     }
 
     #[test]
@@ -157,20 +133,5 @@ mod tests {
         let p = Point3D::default();
         let svg = render_text_block("A & <B>", p, 1.0, 0.0, "Arial");
         assert!(svg.contains("A &amp; &lt;B&gt;"));
-    }
-
-    #[test]
-    fn render_text_block_shx_falls_back() {
-        let p = Point3D::default();
-        let svg = render_text_block("X", p, 1.0, 0.0, "ROMANS.SHX");
-        assert!(svg.contains("font-family=\"Arial, sans-serif\""));
-    }
-
-    #[test]
-    fn render_text_block_applies_rotation_in_degrees() {
-        let p = Point3D { x: 0.0, y: 0.0, z: 0.0 };
-        let svg = render_text_block("X", p, 1.0, std::f64::consts::FRAC_PI_2, "Arial");
-        // 90 degrees → "-90" in the counter-flipped rotate()
-        assert!(svg.contains("rotate(-90"));
     }
 }

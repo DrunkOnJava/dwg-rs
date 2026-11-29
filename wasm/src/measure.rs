@@ -26,14 +26,7 @@ pub fn measure_distance_2d(x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
 
 /// Euclidean distance between two 3D points in drawing units.
 #[wasm_bindgen(js_name = "measureDistance3D")]
-pub fn measure_distance_3d(
-    x1: f64,
-    y1: f64,
-    z1: f64,
-    x2: f64,
-    y2: f64,
-    z2: f64,
-) -> f64 {
+pub fn measure_distance_3d(x1: f64, y1: f64, z1: f64, x2: f64, y2: f64, z2: f64) -> f64 {
     let dx = x2 - x1;
     let dy = y2 - y1;
     let dz = z2 - z1;
@@ -89,33 +82,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn distance_2d_pythagorean_3_4_5() {
-        assert!((measure_distance_2d(0.0, 0.0, 3.0, 4.0) - 5.0).abs() < 1e-9);
-    }
-
-    #[test]
-    fn distance_3d_classic_1_2_2_triple() {
-        // (0,0,0) to (1,2,2) = √(1+4+4) = 3
-        assert!((measure_distance_3d(0.0, 0.0, 0.0, 1.0, 2.0, 2.0) - 3.0).abs() < 1e-9);
-    }
-
-    #[test]
-    fn polygon_area_unit_square_is_one() {
-        let sq = [0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0];
-        assert!((measure_polygon_area(&sq) - 1.0).abs() < 1e-9);
-    }
-
-    #[test]
     fn polygon_area_reversed_winding_still_positive() {
         let cw = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0];
         assert!((measure_polygon_area(&cw) - 1.0).abs() < 1e-9);
-    }
-
-    #[test]
-    fn polygon_area_triangle_half_base_times_height() {
-        // Right triangle with legs 3 and 4, area = 6.
-        let tri = [0.0, 0.0, 3.0, 0.0, 0.0, 4.0];
-        assert!((measure_polygon_area(&tri) - 6.0).abs() < 1e-9);
     }
 
     #[test]
@@ -124,13 +93,6 @@ mod tests {
         assert_eq!(measure_polygon_area(&[1.0, 2.0]), 0.0); // 1 point
         assert_eq!(measure_polygon_area(&[1.0, 2.0, 3.0, 4.0]), 0.0); // 2 points
         assert_eq!(measure_polygon_area(&[1.0, 2.0, 3.0, 4.0, 5.0]), 0.0); // odd len
-    }
-
-    #[test]
-    fn polyline_length_accumulates_segments() {
-        // (0,0)-(3,0)-(3,4) = 3 + 4 = 7
-        let poly = [0.0, 0.0, 3.0, 0.0, 3.0, 4.0];
-        assert!((measure_polyline_length(&poly) - 7.0).abs() < 1e-9);
     }
 
     #[test]

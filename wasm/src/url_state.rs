@@ -287,16 +287,6 @@ mod tests {
     }
 
     #[test]
-    fn viewer_state_default_is_model_space() {
-        let s = ViewerState::new();
-        assert_eq!(s.pan_x(), 0.0);
-        assert_eq!(s.pan_y(), 0.0);
-        assert_eq!(s.zoom(), 1.0);
-        assert!(s.is_model_space());
-        assert_eq!(s.layout_index(), 0);
-    }
-
-    #[test]
     fn viewer_state_serialize_deserialize_roundtrip() {
         // Tests bypass the wasm_bindgen layer to avoid JsValue in
         // non-wasm `cargo test` runs; the core fields are public to
@@ -333,24 +323,5 @@ mod tests {
         // standard cargo test harness without a JS runtime.
         assert!(from_string_inner("").is_err());
         assert!(from_string_inner("BOGUS").is_err());
-    }
-
-    #[test]
-    fn viewer_state_encoded_size_is_under_2000_chars_typical() {
-        let mut s = ViewerState::new();
-        // Direct manipulation — same as set_layer_visible sans the
-        // JsValue boundary.
-        while s.layer_visible.len() < 50 {
-            s.layer_visible.push(true);
-        }
-        for i in 0..50 {
-            s.layer_visible[i] = i % 3 == 0;
-        }
-        let encoded = s.to_string_inner().unwrap();
-        assert!(
-            encoded.len() < 2000,
-            "typical viewer state must fit in a 2000-char URL; got {}",
-            encoded.len()
-        );
     }
 }

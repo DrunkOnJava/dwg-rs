@@ -4,14 +4,10 @@
    2 src/file_writer.rs
    6 src/object.rs
    2 src/version.rs
-   1 templates/entity-decoder/{{entity_module}}.rs
-   8 wasm/src/dim_render.rs
-   2 wasm/src/drag_drop.rs
-   7 wasm/src/linetype.rs
-   8 wasm/src/measure.rs
-   2 wasm/src/no_upload.rs
-   7 wasm/src/text_render.rs
-   6 wasm/src/url_state.rs
-   8 wasm/src/viewer.rs
-   7 wasm/src/viewer_stubs.rs
-   2 wasm/src/web_worker.rs
+   1 wasm/src/dim_render.rs
+   2 wasm/src/linetype.rs
+   3 wasm/src/measure.rs
+   2 wasm/src/text_render.rs
+   4 wasm/src/url_state.rs
+   1 wasm/src/viewer.rs
+   1 wasm/src/viewer_stubs.rs

@@ -104,6 +104,28 @@ jobs:
       - name: The specification's worked examples (#107)
         run: cargo +${{ matrix.toolchain }} run --release --all-features --example spec_examples
 
+  # The few unit tests the repository keeps are pure helpers' failure-mode
+  # tests (tools/ci/unit-test-counts.txt): this is where they run. The Test
+  # job runs only the real-file targets, so without this job they would never run.
+  pure-helpers:
+    name: Pure helpers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install stable toolchain
+        run: rustup update stable
+      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+        with:
+          workspaces: |
+            .
+            wasm
+      - name: The crate's pure helpers
+        run: cargo +stable test --lib --all-features
+      - name: The viewer's pure helpers (native)
+        run: cargo +stable test --manifest-path wasm/Cargo.toml --lib
+
   doc:
     name: Documentation
     runs-on: ubuntu-latest
@@ -796,6 +818,7 @@ jobs:
       - pii-guard
       - secret-scan
       - streaming
+      - pure-helpers
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

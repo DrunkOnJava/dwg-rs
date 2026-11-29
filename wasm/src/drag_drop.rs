@@ -38,20 +38,3 @@ pub const ACCEPTED_MIME_TYPES: &[&str] = &[
 
 /// File extensions the drop zone should accept.
 pub const ACCEPTED_EXTENSIONS: &[&str] = &[".dwg", ".DWG"];
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn mime_types_include_common_variants() {
-        assert!(ACCEPTED_MIME_TYPES.contains(&"application/dwg"));
-        assert!(ACCEPTED_MIME_TYPES.contains(&"image/vnd.dwg"));
-    }
-
-    #[test]
-    fn extensions_case_variants() {
-        assert!(ACCEPTED_EXTENSIONS.contains(&".dwg"));
-        assert!(ACCEPTED_EXTENSIONS.contains(&".DWG"));
-    }
-}

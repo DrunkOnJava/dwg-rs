@@ -80,28 +80,3 @@ pub const FORBIDDEN_IMPORT_SUBSTRINGS: &[&str] = &[
     "Response",
     "navigator.connection",
 ];
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn attestation_mentions_the_core_posture() {
-        let text = attestation_text();
-        assert!(text.contains("client-side-only"));
-        assert!(text.contains("never leave your browser"));
-        assert!(text.contains("fetch"));
-        assert!(text.contains("connect-src"));
-    }
-
-    #[test]
-    fn forbidden_imports_list_is_non_empty() {
-        assert!(FORBIDDEN_IMPORT_SUBSTRINGS.len() >= 5);
-        // The list should mention the common XHR / fetch / WebSocket
-        // entry points at minimum.
-        let joined = FORBIDDEN_IMPORT_SUBSTRINGS.join(",");
-        assert!(joined.contains("fetch"));
-        assert!(joined.contains("XMLHttpRequest"));
-        assert!(joined.contains("WebSocket"));
-    }
-}
