@@ -543,32 +543,11 @@ fn decode_with_class_map_in_page(
                 image::decode(c, v).map(DecodedEntity::Image)
             })
         }
-        // SURFACE family + HELIX — type codes vary per-file, dispatched
-        // on the DXF class name recorded in AcDb:Classes. See spec
-        // §19.4.76 (HELIX) and §19.4.78-81 (SURFACE variants).
-        "EXTRUDEDSURFACE" | "ACDBEXTRUDEDSURFACE" => {
-            checked_inline(raw, body_start, version, "EXTRUDEDSURFACE", |c, _, _, _| {
-                extruded_surface::decode(c).map(DecodedEntity::ExtrudedSurface)
-            })
-        }
-        "REVOLVEDSURFACE" | "ACDBREVOLVEDSURFACE" => {
-            checked_inline(raw, body_start, version, "REVOLVEDSURFACE", |c, _, _, _| {
-                revolved_surface::decode(c).map(DecodedEntity::RevolvedSurface)
-            })
-        }
-        "SWEPTSURFACE" | "ACDBSWEPTSURFACE" => {
-            checked_inline(raw, body_start, version, "SWEPTSURFACE", |c, _, _, _| {
-                swept_surface::decode(c).map(DecodedEntity::SweptSurface)
-            })
-        }
-        "LOFTEDSURFACE" | "ACDBLOFTEDSURFACE" => {
-            checked_inline(raw, body_start, version, "LOFTEDSURFACE", |c, _, _, _| {
-                lofted_surface::decode(c).map(DecodedEntity::LoftedSurface)
-            })
-        }
-        "HELIX" | "ACDBHELIX" => checked_inline(raw, body_start, version, "HELIX", |c, _, _, _| {
-            helix::decode(c).map(DecodedEntity::Helix)
-        }),
+        // HELIX and the SURFACE family (EXTRUDED, REVOLVED, SWEPT, LOFTED)
+        // are not dispatched: ODA spec v5.4.1 has no prescription for them,
+        // no derivation from AutoCAD's own output is recorded, and no
+        // drawing of the public corpus holds one (CLEANROOM.md, 2026-11-29).
+        // Their records stay `Unhandled`, as every underived class does.
         "ACAD_TABLE" | "ACDBTABLE" => {
             checked_inline(raw, body_start, version, "ACAD_TABLE", |c, v, ce, s| {
                 if v.is_r2010_plus() {
@@ -595,17 +574,14 @@ fn decode_with_class_map_in_page(
         "HATCH" => checked_inline(raw, body_start, version, "HATCH", |c, v, _, _| {
             hatch::decode(c, v).map(DecodedEntity::Hatch)
         }),
-        // UNDERLAY family (not in the v5.4.1 spec; see `entities::underlay`).
-        // No `TV` field, so it belongs on every release, not only on R2010+.
-        "PDFUNDERLAY" | "ACDBPDFUNDERLAY" | "DWFUNDERLAY" | "ACDBDWFUNDERLAY" | "DGNUNDERLAY"
-        | "ACDBDGNUNDERLAY" => {
-            let kind = match name {
-                "DWFUNDERLAY" | "ACDBDWFUNDERLAY" => underlay::UnderlayKind::Dwf,
-                "DGNUNDERLAY" | "ACDBDGNUNDERLAY" => underlay::UnderlayKind::Dgn,
-                _ => underlay::UnderlayKind::Pdf,
-            };
+        // PDFUNDERLAY (not in the v5.4.1 spec; its field list is checked
+        // against AutoCAD's own output, CLEANROOM.md 2026-10-26). No `TV`
+        // field, so it belongs on every release, not only on R2010+. DWF and
+        // DGN underlays are not dispatched: no record of either is in the
+        // public corpus, so nothing shows they share PDF's layout.
+        "PDFUNDERLAY" | "ACDBPDFUNDERLAY" => {
             checked_inline(raw, body_start, version, "UNDERLAY", move |c, _, _, _| {
-                underlay::decode(c, kind).map(DecodedEntity::Underlay)
+                underlay::decode(c, underlay::UnderlayKind::Pdf).map(DecodedEntity::Underlay)
             })
         }
 
@@ -1511,7 +1487,6 @@ fn fixed_entity_label(type_code: u16) -> Option<&'static str> {
         OBJECT_TYPE_OLE2FRAME => "OLE2FRAME",
         OBJECT_TYPE_HATCH => "HATCH",
         OBJECT_TYPE_VIEWPORT => "VIEWPORT",
-        OBJECT_TYPE_CAMERA => "CAMERA",
         OBJECT_TYPE_LIGHT => "LIGHT",
         OBJECT_TYPE_GEODATA => "GEODATA",
         // DIMENSION family per ODA §5 Table 4:
@@ -1601,7 +1576,6 @@ fn decode_fixed_entity_body(
         OBJECT_TYPE_OLE2FRAME => DecodedEntity::Ole2Frame(ole2_frame::decode(c)?),
         OBJECT_TYPE_HATCH => DecodedEntity::Hatch(hatch::decode(c, version)?),
         OBJECT_TYPE_VIEWPORT => DecodedEntity::Viewport(viewport::decode(c, version, strings)?),
-        OBJECT_TYPE_CAMERA => DecodedEntity::Camera(camera::decode(c, version)?),
         OBJECT_TYPE_LIGHT => DecodedEntity::Light(light::decode(c, version)?),
         OBJECT_TYPE_DIMENSION_MIN..=OBJECT_TYPE_DIMENSION_MAX => {
             let kind =
