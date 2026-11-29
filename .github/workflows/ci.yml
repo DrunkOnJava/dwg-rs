@@ -50,7 +50,7 @@ jobs:
           rustup update stable
           rustup component add clippy --toolchain stable
           rustup target add wasm32-unknown-unknown --toolchain stable
-      - uses: Swatinem/rust-cache@42dc69e1aa15d09112580998cf2ef0119e2e91ae # v2
+      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
       - name: cargo clippy --all-targets --all-features -- -D warnings
         run: cargo +stable clippy --all-targets --all-features -- -D warnings
       # The wasm crate depends on this one by path, where a lint error in the
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
       - name: Install ${{ matrix.toolchain }} toolchain
         run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal
-      - uses: Swatinem/rust-cache@42dc69e1aa15d09112580998cf2ef0119e2e91ae # v2
+      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
         with:
           key: ${{ matrix.os }}-${{ matrix.toolchain }}
       - name: Every tests/*.rs target is classified
@@ -102,7 +102,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
       - name: Install stable toolchain
         run: rustup update stable
-      - uses: Swatinem/rust-cache@42dc69e1aa15d09112580998cf2ef0119e2e91ae # v2
+      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
       - name: cargo doc --no-deps --all-features
         run: cargo +stable doc --no-deps --all-features
 
@@ -124,7 +124,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
       - name: Install 1.85 toolchain
         run: rustup toolchain install 1.85 --profile minimal
-      - uses: Swatinem/rust-cache@42dc69e1aa15d09112580998cf2ef0119e2e91ae # v2
+      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
         with:
           key: msrv
       - name: cargo check --all-features
@@ -137,7 +137,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
       - name: Install stable toolchain
         run: rustup update stable
-      - uses: Swatinem/rust-cache@42dc69e1aa15d09112580998cf2ef0119e2e91ae # v2
+      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
       # The canonical corpus lives at tests/fixtures/canonical/ and is
       # committed to the repo — four self-generated, Apache-2.0
       # R2004-family files (one per version assemble_dwg_bytes supports)
@@ -258,7 +258,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
       - name: Install stable toolchain
         run: rustup update stable
-      - uses: Swatinem/rust-cache@42dc69e1aa15d09112580998cf2ef0119e2e91ae # v2
+      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
         with:
           key: corpus
       - name: Restore the fetched corpus
@@ -662,14 +662,17 @@ jobs:
           # any specific sensitive value. Broad by design — belt-and-
           # suspenders over local hygiene.
           PATTERNS=(
-            # Absolute home paths (macOS, Linux, Windows).
+            # Absolute home paths (macOS, Linux, Windows). The two patterns
+            # that end in a backslash are double-quoted (each `\\` of the
+            # regex is written `\\\\`) because shellcheck reads a single-
+            # quoted string ending in `\\'` as a botched `\'` (SC1003).
             '/Users/[a-z][a-z0-9._-]+/'
             '/home/[a-z][a-z0-9._-]+/'
-            'C:\\Users\\[a-z][a-z0-9._-]+\\'
+            "C:\\\\Users\\\\[a-z][a-z0-9._-]+\\\\"
             # Autodesk build-server paths baked into released DLLs.
             'F:\\Ship\\[0-9]{4}_'
             # Employee OneDrive authoring paths.
-            'OneDrive - Autodesk\\[^\\]*\\'
+            "OneDrive - Autodesk\\\\[^\\\\]*\\\\"
           )
           failed=0
           for p in "${PATTERNS[@]}"; do

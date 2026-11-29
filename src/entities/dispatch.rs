@@ -59,6 +59,7 @@ pub enum DecodedEntity {
     Ray(ray::Ray),
     XLine(xline::XLine),
     Solid(solid::Solid),
+    Shape(crate::entities::shape::Shape),
     /// 3DSOLID (§20.4.41) — an ACIS solid body.
     ThreeDSolid(three_d_solid::ThreeDSolid),
     /// REGION (§20.4.41) — an ACIS planar bounded face.
@@ -134,6 +135,7 @@ pub enum DecodedEntity {
     XRecord(crate::objects::xrecord::XRecord),
     Placeholder(crate::objects::placeholder::Placeholder),
     Group(crate::objects::acad_group::AcadGroup),
+    VpEntHdr(crate::objects::control_vp_ent_hdr::VpEntHdr),
     Scale(crate::objects::acad_scale::AcadScale),
     VisualStyle(crate::objects::acad_visual_style::AcadVisualStyle),
     Layout(Box<crate::objects::acad_layout::AcadLayout>),
@@ -229,6 +231,7 @@ impl DecodedEntity {
             Self::Ray(_) => OBJECT_TYPE_RAY,
             Self::XLine(_) => OBJECT_TYPE_XLINE,
             Self::Solid(_) => OBJECT_TYPE_SOLID,
+            Self::Shape(_) => OBJECT_TYPE_SHAPE,
             Self::ThreeDSolid(_) => OBJECT_TYPE_3DSOLID,
             Self::Region(_) => OBJECT_TYPE_REGION,
             Self::Body(_) => OBJECT_TYPE_BODY,
@@ -298,6 +301,7 @@ impl DecodedEntity {
             Self::XRecord(_) => OBJECT_TYPE_XRECORD,
             Self::Placeholder(_) => OBJECT_TYPE_ACDB_PLACEHOLDER,
             Self::Group(_) => OBJECT_TYPE_GROUP,
+            Self::VpEntHdr(_) => OBJECT_TYPE_VP_ENT_HDR,
             Self::Layout(_) => OBJECT_TYPE_LAYOUT,
             // SORTENTSTABLE is a custom class — its code varies per file via
             // AcDb:Classes.
@@ -430,6 +434,7 @@ const PROXY_OBJECT_ITEM_CLASS_ID: u16 = 0x1F3;
 // through `dispatch_object`, not through the entity path.
 const OBJECT_TYPE_DICTIONARY: u16 = 0x2A; // 42
 const OBJECT_TYPE_GROUP: u16 = 0x48; // 72
+const OBJECT_TYPE_VP_ENT_HDR: u16 = 0x47; // 71
 const OBJECT_TYPE_XRECORD: u16 = 0x4F; // 79
 const OBJECT_TYPE_ACDB_PLACEHOLDER: u16 = 0x50; // 80
 const OBJECT_TYPE_LAYOUT: u16 = 0x52; // 82
@@ -738,6 +743,7 @@ fn dispatch_object(
             | ObjectType::XRecord
             | ObjectType::AcDbPlaceholder
             | ObjectType::Group
+            | ObjectType::VpEntHdr
             | ObjectType::Layout
             | ObjectType::MLineStyle
             | ObjectType::GeoData
@@ -777,6 +783,11 @@ fn dispatch_object(
                 .map(DecodedEntity::Group)
                 .map_err(|e| e.to_string())
         }
+        ObjectType::VpEntHdr => crate::objects::control_vp_ent_hdr::decode_object(
+            payload, body_start, inline_end, version,
+        )
+        .map(DecodedEntity::VpEntHdr)
+        .map_err(|e| e.to_string()),
         ObjectType::Layout => {
             match crate::objects::acad_layout::decode_object(
                 payload, body_start, inline_end, version,
@@ -1502,12 +1513,9 @@ fn fixed_entity_label(type_code: u16) -> Option<&'static str> {
         //   0x14 ORDINATE, 0x15 LINEAR, 0x16 ALIGNED, 0x17 ANG_3PT,
         //   0x18 ANG_2LN, 0x19 RADIUS, 0x1A DIAMETER.
         OBJECT_TYPE_DIMENSION_MIN..=OBJECT_TYPE_DIMENSION_MAX => "DIMENSION",
-        // SHAPE has no field list matched against real bytes yet — the
-        // one record in the corpus has a 160-bit budget and nothing to
-        // spend it on, so it stays `Unhandled` rather than being fed a
-        // guess. IMAGE and MLEADER are custom classes whose codes vary
-        // per file and resolve through `decode_from_raw_with_class_map`.
-        OBJECT_TYPE_SHAPE => return None,
+        OBJECT_TYPE_SHAPE => "SHAPE",
+        // IMAGE and MLEADER are custom classes whose codes vary per file
+        // and resolve through `decode_from_raw_with_class_map`.
         _ => return None,
     })
 }
@@ -1540,6 +1548,7 @@ fn decode_fixed_entity_body(
         OBJECT_TYPE_RAY => DecodedEntity::Ray(ray::decode(c)?),
         OBJECT_TYPE_XLINE => DecodedEntity::XLine(xline::decode(c)?),
         OBJECT_TYPE_SOLID => DecodedEntity::Solid(solid::decode(c)?),
+        OBJECT_TYPE_SHAPE => DecodedEntity::Shape(crate::entities::shape::decode(c)?),
         OBJECT_TYPE_TRACE => DecodedEntity::Trace(trace::decode(c)?),
         OBJECT_TYPE_3DFACE => DecodedEntity::ThreeDFace(three_d_face::decode(c, version)?),
         // REGION / 3DSOLID / BODY — one §20.4.41 field list for all
@@ -1654,13 +1663,20 @@ pub struct DispatchSummary {
 impl DispatchSummary {
     /// Tallies one dispatch outcome, retaining up to `MAX_RETAINED_ERRORS` error messages.
     pub fn record(&mut self, decoded: &DecodedEntity) {
+        self.record_with_limit(decoded, MAX_RETAINED_ERRORS);
+    }
+
+    /// Tallies one dispatch outcome, retaining up to `max_retained_errors`
+    /// error messages (from [`crate::limits::ParseLimits::max_retained_dispatch_errors`])
+    /// and counting overflow in [`Self::errors_suppressed`].
+    pub fn record_with_limit(&mut self, decoded: &DecodedEntity, max_retained_errors: usize) {
         match decoded {
             DecodedEntity::Unhandled { .. } => self.unhandled += 1,
             DecodedEntity::Error {
                 type_code, message, ..
             } => {
                 self.errored += 1;
-                if self.errors.len() < MAX_RETAINED_ERRORS {
+                if self.errors.len() < max_retained_errors {
                     self.errors.push((*type_code, message.clone()));
                 } else {
                     self.errors_suppressed += 1;
@@ -1951,6 +1967,7 @@ mod tests {
             OBJECT_TYPE_POLYLINE_PFACE,
             OBJECT_TYPE_POLYLINE_MESH,
             OBJECT_TYPE_SOLID,
+            OBJECT_TYPE_SHAPE,
             OBJECT_TYPE_TRACE,
             OBJECT_TYPE_VIEWPORT,
             OBJECT_TYPE_ELLIPSE,
@@ -1979,9 +1996,7 @@ mod tests {
                 "0x{code:04X} decodes but has no label, so it would be reported Unhandled"
             );
         }
-        // SHAPE has a code but no field list; the reserved range has
-        // neither.
-        assert!(fixed_entity_label(OBJECT_TYPE_SHAPE).is_none());
+        // The reserved range has neither a code nor a field list.
         for code in [0x00u16, 0x08, 0x09, 0x1FF, 0xFFFF] {
             assert!(fixed_entity_label(code).is_none(), "0x{code:04X}");
         }

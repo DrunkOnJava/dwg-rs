@@ -242,6 +242,11 @@ impl FileHeader {
     /// [`FILE_HEADER_SIZE`] bytes. A negative `ComprLen` means the payload
     /// is stored, per the spec's note.
     pub fn parse(bytes: &[u8]) -> Result<Self> {
+        Self::parse_with_limits(bytes, DecompressLimits::default())
+    }
+
+    /// Parse the R2007 file header (§5.2) with explicit decompression limits.
+    pub fn parse_with_limits(bytes: &[u8], limits: DecompressLimits) -> Result<Self> {
         let end = FILE_HEADER_OFFSET + FILE_HEADER_PAGE_SIZE;
         if bytes.len() < end {
             return Err(Error::Truncated {
@@ -277,7 +282,7 @@ impl FileHeader {
                         "R2007 file header: ComprLen runs past the Reed-Solomon block".into(),
                     )
                 })?;
-            r21_lz::decompress(compressed, FILE_HEADER_SIZE, DecompressLimits::default())?
+            r21_lz::decompress(compressed, FILE_HEADER_SIZE, limits)?
         };
         if plain.len() < FILE_HEADER_SIZE {
             return Err(Error::SectionMap(format!(
@@ -597,7 +602,7 @@ impl Container {
 
     /// [`Container::parse`] with explicit decompression caps.
     pub fn parse_with_limits(bytes: &[u8], limits: DecompressLimits) -> Result<Self> {
-        let header = FileHeader::parse(bytes)?;
+        let header = FileHeader::parse_with_limits(bytes, limits)?;
         let page_map_offset = PAGE_BASE
             .checked_add(usize::try_from(header.pages_map_offset).map_err(|_| {
                 Error::SectionMap("R2007 PagesMapOffset does not fit in a usize".into())

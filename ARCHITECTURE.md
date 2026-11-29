@@ -846,6 +846,12 @@ radians — the cutting-plane angle set — and carries `I, O, Q, S, X, Z`,
 the identifier letters AutoCAD excludes, and `ANSI31` as the cut-surface
 pattern.
 
+*Superseded for ACDBSECTIONVIEWSTYLE:* AutoCAD's DXF exports show that
+the head flags (`41`/`44` + three bits) and the tail (`RC`, `BD`, `BS`,
+`BD`, `BS`, `BS`, `5 x BD`) mis-split the bits around the hatch block
+and dropped the first angle (`0.0`); §7bw (#409) replaces both splits
+and matches all 1,911 DXF values across the 48 paired corpus records.
+
 **TABLESTYLE is declined.** Its R2013 record on `arc_2013.dwg` budgets
 6,844 bits and its structure is measurable —
 `examples/probe_token_scan.rs` shows a 52-bit header followed by four
@@ -5192,6 +5198,211 @@ BL version (2), B enabled, TV image (an HDR path), BD rotation (0.0), B display_
 ```sh
 python3 -I tools/corpus/fetch.py --dest ../dwg-corpus
 cargo run --release --example probe_render_environment -- ../dwg-corpus
+```
+
+## 7bt. SHAPE (2026-10-26, #140)
+
+The dispatcher's note on SHAPE said the one record in the corpus "has a
+160-bit budget and nothing to spend it on". §20.4.37 spends it: `3BD`
+insertion point, five `BD` (scale, rotation, width factor, oblique angle,
+thickness), `BS` shape number and `3BD` extrusion, with no release-dependent
+branch, then the SHAPEFILE handle in the handle stream. Read as printed the
+list closes on all 7 SHAPE records of the corpus, one per ACadSharp
+`sample_AC10xx` save, R14 to R2018, on each release's own data-stream
+boundary.
+
+Against AutoCAD's DXF export (R2000 to R2018, matched by the handle in group
+5) the insertion point and the scale equal groups 10, 20, 30 and 40 on all 6
+records, 24 values, none differing. AutoCAD omits a group at its default, so the
+rotation, width factor, oblique angle, thickness and extrusion are absent
+from all 6 and count as omitted, not as compared: 42 values that no twin
+confirms, held to the boundary alone. The shape number has no DXF group;
+the DXF writes the shape's name, which would need the shape file of the
+text style (§20.4.56) to resolve. R14 has no twin.
+
+```sh
+cargo run --release --example probe_shape -- ../dwg-corpus
+```
+
+| Release | Records | Close | Values compared | Omitted by the DXF | Differ |
+|---|---|---|---|---|---|
+| R14 | 1 | 1 | no twin | | |
+| R2000 | 1 | 1 | 4 | 7 | 0 |
+| R2004 | 1 | 1 | 4 | 7 | 0 |
+| R2007 | 1 | 1 | 4 | 7 | 0 |
+| R2010 | 1 | 1 | 4 | 7 | 0 |
+| R2013 | 1 | 1 | 4 | 7 | 0 |
+| R2018 | 1 | 1 | 4 | 7 | 0 |
+
+The spec's own example (§20.4.37.1) is an R14 record; it now runs through
+the decoder, and `spec_examples` records its outcome.
+
+## 7bu. VIEWPORT ENTITY HEADER (2026-10-26, #146)
+
+§20.4.70 prints the header the older releases keep for each viewport entity
+(type `0x47`): the name and flags a symbol-table entry opens with, as
+`TV` name, `B` 64-flag, `BS` xrefindex + 1 and `B` xdep, then one more `B`,
+"1 flag". Only R14 and R2000 drawings hold one. The handle references (the
+control object, the extension dictionary, the external reference block, the
+viewport entity it describes and the previous header of the chain) are in the
+handle stream and are not read. The record had no decoder, so its type
+stayed `Unhandled`.
+
+All 6 records of the corpus close on their data-stream boundary, 3 on
+R14 and 3 on R2000 (the `RL` inside the common object data on R14, the
+prologue's on R2000): the names read `""`, `"1"` and `""` on each, the
+64-flag and the 1 flag are set and the xref index is 0, the shape of a
+header with no xref behind it. This is boundary evidence alone. AutoCAD's DXF
+exports of the corpus hold no record for the header (R14's is R12 DXF, which
+has no OBJECTS section, and R2000's has no viewport entity table), so no value
+is compared. The spec's own example (§20.4.70.1, an R14 record) now runs
+through the decoder as well, and `spec_examples` records its outcome.
+
+```sh
+cargo run --release --example probe_vp_ent_hdr -- ../dwg-corpus
+```
+
+| Release | Records | Close | Values compared with a DXF |
+|---|---|---|---|
+| R14 | 3 | 3 | no twin |
+| R2000 | 3 | 3 | the DXF holds no such record |
+
+## 7bv. The class table is not a census; AutoCAD's export agrees with the walk (2026-10-26, #230)
+
+`AcDb:Classes` gives every class an instance count (DXF group 91), and
+`examples/probe_class_census` compares it with the walk. #56 and #76
+showed the count over-declares on the sample corpus. The public corpus
+(#225) added three more shortfalls: ACDB_TEXTOBJECTCONTEXTDATA_CLASS on
+ACadSharp's R2004 and R2007 saves, and GEODATA and AcGeoBackupObject on
+`geoloc.dwg`. On each, the walk is closed, with zero inter-record bytes
+and no unanswered reference.
+
+The probe's new `--twin` mode settles them against an independent census:
+AutoCAD's DXF export of the same drawing. It counts the export's records
+of each class, how many of those carry a handle that is no object of the
+drawing ("export-only"), and the count the export's own CLASSES section
+gives:
+
+| Drawing | Class | DWG declares | Walked | Export records | Export-only | Export's CLASSES count |
+|---|---|---:|---:|---:|---:|---:|
+| `sample_AC1018.dwg` (R2004) | ACDB_TEXTOBJECTCONTEXTDATA_CLASS | 2 | 0 | 0 | 0 | 2 |
+| `sample_AC1021.dwg` (R2007) | ACDB_TEXTOBJECTCONTEXTDATA_CLASS | 2 | 0 | 0 | 0 | 2 |
+| `sample_AC1024/1027/1032.dwg` | ACDB_TEXTOBJECTCONTEXTDATA_CLASS | 2 | 2 | 2 | 0 | 2 |
+| `geoloc.dwg` (R2018) | GEODATA | 2 | 1 | 1 | 0 | 1 |
+| `geoloc.dwg` | AcGeoBackupObject | 1 | 0 | 0 | 0 | 0 |
+| `sample_AC1018` … `sample_AC1032.dwg` | TABLECONTENT, TABLEGEOMETRY | 9 / 8 / 7 / 6 / 5 | 2 | 2 | 1 | 16 / 15 / 14 / 13 / 12 |
+
+AutoCAD's export of the R2004 and R2007 saves holds no
+ACDB_TEXTOBJECTCONTEXTDATA_CLASS record, though the class tables of both
+the DWG and the export count 2. `geoloc.dwg`'s export holds one GEODATA
+and no AcGeoBackupObject, and its own class table counts 1 and 0 where the
+DWG's counts 2 and 1. The two class tables disagree with each other, while
+the export's records agree with the walk. So the count is a stale
+registration figure, not a census, and the three classes join the
+allowlist.
+
+With `--twin`, an allowlisted shortfall is excused only when the export
+holds no more records of the class than the walk reached, besides its
+export-only ones, and a missing twin fails the run. All 42 drawings of
+the corpus that have a twin pass. The one export-only surplus is the
+nextgis R2010 saves' CELLSTYLEMAP: the export gives TABLESTYLE `0x65`
+an xdictionary `0xD2` holding a round-trip CELLSTYLEMAP `0xD3`. Neither
+handle is an object of the DWG, and nothing in the drawing refers to a
+handle it does not hold (`probe_reference_closure`). It is the same kind
+of round-trip data the export adds to LTYPE `GAS_LINE` in ACadSharp's
+R2004 to R2010 exports (#40).
+
+```sh
+cargo run --release --example probe_class_census -- ../dwg-corpus/acadsharp/sample_AC1018.dwg --twin ../dwg-corpus/acadsharp/sample_AC1018_ascii.dxf
+cargo run --release --example probe_class_census -- ../dwg-corpus/acadsharp/geoloc.dwg --twin ../dwg-corpus/acadsharp/geoloc.dxf
+```
+
+## 7bw. ACDBSECTIONVIEWSTYLE: head flags and hatch tail against AutoCAD's DXF (2026-11-29, #409)
+
+The joint-boundary search in §7d.4 closed every `ACDBSECTIONVIEWSTYLE`
+record on its data-stream boundary, which proves the slot widths add up
+but not that the bit split matches AutoCAD's fields. Comparing the
+decoded values with AutoCAD's own DXF exports (#409) revealed two
+boundary-preserving mis-splits — one in the head and one in the hatch
+tail — both caused by compact `BD`/`BL`/`BS` zero and one codes
+masquerading as adjacent tokens.
+
+### Head split
+
+After `BS unknown_head` (DXF `AcDbModelDocViewStyle` 70 = `0`) and
+`TV name` (group 3), pre-R2018 records carry 13 bits and R2018 records
+carry 15 bits before `identifier_color`:
+
+- `Imperial24` pre-R2018: `0` + `10` + `01 01001110` (`B 0`, `BS 0`, `BL 78`)
+- `Metric50` pre-R2018: `0` + `10` + `01 01100110` (`B 0`, `BS 0`, `BL 102`)
+- `Imperial24` R2018: `0` + `10` + `10` + `01 01001110` (`B 0`, R2018 `BL 0`, `BS 0`, `BL 78`)
+- `Metric50` R2018: `0` + `10` + `10` + `01 01100110` (`B 0`, R2018 `BL 0`, `BS 0`, `BL 102`)
+
+Because both `78` (`0x4E`) and `102` (`0x66`) end in `110`, reading the
+13 bits as `BS` + `B` + `B` + `B` consumed the same width and produced
+shifted `flags = 41` / `44` plus `(true, true, false)`, while on R2018
+the `0` and the leading `1` of `BL(0)` (`10`) were read as two R2018
+flags `(false, true)`. The real split matches every group of
+`AcDbModelDocViewStyle` (`70`, `3`, `290`, and R2018 `300`, `90`) and
+`AcDbSectionViewStyle` (`70 = 0`, `90 = 78` / `102`).
+
+### Hatch tail and the four fields stored after it
+
+After `TV hatch_pattern_name` (`ANSI31`), `Imperial24` holds 436 bits
+and `Metric50` holds 484 bits (+48 bits). The old decoder read an `RC`
+byte (`97` on `Imperial24`, `98` on `Metric50`), which accidentally
+consumed the first four hatch fields plus the tag of the fifth:
+
+| Field | Wire type | DXF group | `Imperial24` (436 bits) | `Metric50` (484 bits) | Width delta |
+|---|---|---|---|---|---:|
+| `hatch_scale` | `BD` | `71=4`, `40` | `01` (`1.0`, 2 bits) | `01` (`1.0`, 2 bits) | 0 |
+| `hatch_transparency` | `BL` | `71=4`, `90` | `10` (`0`, 2 bits) | `10` (`0`, 2 bits) | 0 |
+| `hatch_flag_a` | `B` | `71=4`, `290` | `0` (`false`, 1 bit) | `0` (`false`, 1 bit) | 0 |
+| `hatch_flag_b` | `B` | `71=4`, `290` | `0` (`false`, 1 bit) | `0` (`false`, 1 bit) | 0 |
+| `identifier_tail_int_a` | `BL` | `71=1`, `90` | `01 00000011` (`3`, 10 bits) | `10` (`0`, 2 bits) | −8 |
+| `identifier_tail_size` | `BD` | `71=1`, `40` | `00` + f64 (`0.18`, 66 bits) | `00` + f64 (`2.5`, 66 bits) | 0 |
+| `identifier_tail_int_b` | `BL` | `71=1`, `90` | `01 00000001` (`1`, 10 bits) | `10` (`0`, 2 bits) | −8 |
+| `end_line_middle_size` | `BD` | `71=2`, `40` | `10` (`0.0`, 2 bits) | `00` + f64 (`2.5`, 66 bits) | +64 |
+| `hatch_angle_count` | `BL` | `71=4`, `90` | `01 00000110` (`6`, 10 bits) | `01 00000110` (`6`, 10 bits) | 0 |
+| `hatch_angles[0]` | `BD` | `71=4`, `40` | `10` (`0.0`, 2 bits) | `10` (`0.0`, 2 bits) | 0 |
+| `hatch_angles[1..6]` | `5 x BD` | `71=4`, `40` | 5 × 66 bits (330 bits) | 5 × 66 bits (330 bits) | 0 |
+
+On `Metric50`, the first five slots (`01` + `10` + `0` + `0` + `10` =
+`0x62` = `98`) occupied exactly 8 bits, so reading `RC 98` landed the
+next `BD` on `2.5` (`identifier_tail_size`), the next `BS` on `0`
+(`identifier_tail_int_b`), and the next `BD` on `2.5`
+(`end_line_middle_size`), which the old decoder mislabelled as
+`hatch_scale`, `hatch_transparency`, and `hatch_spacing`. On
+`Imperial24`, `identifier_tail_int_a` is `3` (`01 00000011`), so `RC`
+ate only the `01` tag (`0x61` = `97`) and shifted `00000011` into the
+following `BD`, producing `-1.703073369599412e+34` and `509`. In both
+styles, `BD(0.0)` (`10`) was misread as `BS unknown_tail = 0`, dropping
+the first of the six hatch angles behind a hardcoded five-element array.
+
+Reading `hatch_angles` dynamically for `hatch_angle_count` entries
+(bounded only by `remaining_bits / 2`, the two-bit minimum per `BD`,
+with no hardcoded count cap) closes all 68 `ACDBSECTIONVIEWSTYLE`
+records of the pinned public corpus across all seven releases and
+matches AutoCAD's DXF exports on every non-handle, non-block-marker
+group:
+
+| Release | DWG records | Close (`delta == 0`) | Paired with DXF | Values compared | Differ |
+|---|---:|---:|---:|---:|---:|
+| R14 | 13 | 13 | 0 | 0 | 0 |
+| R2000 | 10 | 10 | 9 | 306 | 0 |
+| R2004 | 13 | 13 | 9 | 369 | 0 |
+| R2007 | 9 | 9 | 9 | 369 | 0 |
+| R2010 | 9 | 9 | 9 | 369 | 0 |
+| R2013 | 9 | 9 | 9 | 369 | 0 |
+| R2018 | 5 | 5 | 3 | 129 | 0 |
+| **Total** | **68** | **68** | **48** | **1,911** | **0** |
+
+The 63 omitted DXF groups on R2000 are the seven group 62 colours
+AutoCAD omits from R2000 DXF exports.
+
+```sh
+python3 -I tools/corpus/fetch.py --dest ../dwg-corpus
+cargo run --release --example probe_section_view_style -- ../dwg-corpus
 ```
 ## 8. Write pipeline (current scope)
 

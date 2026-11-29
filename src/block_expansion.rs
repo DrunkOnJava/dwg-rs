@@ -72,6 +72,16 @@ impl ExpansionContext {
         }
     }
 
+    /// Construct a context whose nested-block depth cap comes from
+    /// [`crate::limits::WalkerLimits::max_block_nesting`].
+    pub fn with_limits(limits: crate::limits::WalkerLimits) -> Self {
+        Self {
+            visited: HashSet::new(),
+            depth: 0,
+            max_depth: limits.max_block_nesting,
+        }
+    }
+
     /// Override the nested-block depth cap. Use a tighter value when
     /// processing adversarial input.
     pub fn with_max_depth(mut self, max_depth: usize) -> Self {
