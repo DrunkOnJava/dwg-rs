@@ -187,7 +187,7 @@ Classes the corpus holds that v5.4.1 has no prescription for. Their field lists 
 | PROPERTYSET_DATA | `partial` | src/objects/acad_property_set_data.rs | Prefix only; no record in the corpus. |
 | ACDBASSOCPERSSUBENTMANAGER / ACDBPERSSUBENTMANAGER | `closes` | src/objects/pers_subent.rs | 14 of 14 corpus records on every release R14 to R2018, all from one drawing; 120 values equal the DXF twin by handle (R2000 to R2018, 6 of 7 releases); where each array ends and what each value means are unverified (ARCHITECTURE §7aq, #152). |
 | PLOTSETTINGS | `closes` | src/objects/acad_plot_settings.rs | Read with LAYOUT. |
-| ACDBDETAILVIEWSTYLE / ACDBSECTIONVIEWSTYLE | `closes` | src/objects/acad_detail_view_style.rs, src/objects/acad_section_view_style.rs | Joint-boundary search, delta 0 (ARCHITECTURE §7d.4). |
+| ACDBDETAILVIEWSTYLE / ACDBSECTIONVIEWSTYLE | `closes` | src/objects/acad_detail_view_style.rs, src/objects/acad_section_view_style.rs | Joint-boundary search, delta 0 (ARCHITECTURE §7d.4). ACDBSECTIONVIEWSTYLE: 68 of 68 corpus records R14 to R2018 close with delta 0; 48 paired records R2000 to R2018 match AutoCAD's DXF exports across all 1,911 non-handle values with 0 differences, including head flags, hatch scale/transparency/flags and all six angles (ARCHITECTURE §7bw, #409). |
 | EXTRUDEDSURFACE / REVOLVEDSURFACE / SWEPTSURFACE / LOFTEDSURFACE | `decoder` | src/entities/*_surface.rs |  |
 | MESH (subdivision) | `partial` | src/entities/mesh.rs | 2 records error (#71). |
 | CAMERA / LIGHT / HELIX | `decoder` | src/entities/camera.rs, light.rs, helix.rs | LIGHT: boundary closes, values unscored (no DXF twin): its one corpus record (R14, `3d.dwg`) closes on the data-stream boundary (ARCHITECTURE §7br, #152). |

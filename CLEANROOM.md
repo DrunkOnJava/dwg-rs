@@ -1038,3 +1038,40 @@ Nothing in this entry or in the decoder asserts a value.
   contributing names only.
 - **Never used.** Any third-party implementation of DWG or DXF: not LibreDWG, the ODA or
   Teigha SDK, an Autodesk SDK, ACadSharp's or ezdxf's code, comments or data.
+
+## 2026-11-29 — ACDBSECTIONVIEWSTYLE head and hatch tail: re-derived from AutoCAD's own output (#409)
+
+By the method of the 2026-10-26 entry on classes the specification never prints,
+refining the 2026-08-30 entry for `ACDBSECTIONVIEWSTYLE` in `src/objects/acad_section_view_style.rs`.
+ODA spec v5.4.1 prints no layout for the class. The head flags and hatch tail were
+re-derived from the data bits of all 68 `ACDBSECTIONVIEWSTYLE` records of the pinned
+public corpus across R14 to R2018 (`nextgis/dwg_samples` R14 to R2013, 42 records;
+ACadSharp `sample_base` R14 to R2018 plus `empty.dwg`, `export_sample.dwg` and
+`geoloc.dwg`, 17 records; `kurema/BookViewerApp3` R14, 4 records;
+`Seeed-Studio/OSHW-Jetson-Series` R2004, 4 records; `huifer/planar_algorithm` R2000,
+1 record) and from AutoCAD's DXF exports of the same handles on the 48 paired records
+across R2000 to R2018 (9 each on R2000, R2004, R2007, R2010 and R2013; 3 on R2018).
+
+- **Accepted.** All 68 DWG records close on the data-stream boundary (`delta == 0`)
+  and, from R2007, exhaust their string stream. On the 48 paired records, every
+  non-handle, non-block-marker group of `AcDbModelDocViewStyle` and
+  `AcDbSectionViewStyle` equals the decoded fields across 1,911 comparisons with 0
+  differences (`examples/probe_section_view_style.rs`, ARCHITECTURE.md §7bw):
+  including `flags` (`78` Imperial / `102` Metric), `hatch_scale` (`1.0`),
+  `hatch_transparency` (`0`), the two `290` hatch flags, the three `71 = 1` tail
+  values (`3, 0.18, 1` vs `0, 2.5, 0`), the `71 = 2` middle end-line size (`0.0` vs
+  `2.5`), `hatch_angle_count` (`6`), and all six `hatch_angles` (`0.0` through
+  `1.8325957145940461` rad). On R2000 the export omits the seven group 62 colours
+  (63 omitted values).
+- **Unverified by value.** The 32-bit `BL` form past 255 on DXF group 90 slots (every
+  corpus value is under 256, where `BS` and `BL` are bit-identical), the roles of the
+  zero-valued flag and integer slots (`model_doc_flag`, `r2018_unknown`,
+  `hatch_flag_a`, `hatch_flag_b`), the semantic labels of the four tail slots
+  (`identifier_tail_int_a`, `identifier_tail_size`, `identifier_tail_int_b`,
+  `end_line_middle_size`, kept positional), and the handle references in the handle
+  stream (group 340).
+- **Vocabulary and sources.** No vocabulary beyond the 2026-08-30 disclosure (AutoCAD's
+  public Section View Style dialog), the DXF group codes observed in the twins, and
+  positional names was used. No third-party implementation of DWG or DXF was consulted:
+  not LibreDWG, the ODA or Teigha SDK, an Autodesk SDK, or ACadSharp's or ezdxf's code,
+  comments or derived data (only the pinned corpus data files were read).
