@@ -69,6 +69,9 @@ jobs:
         with:
           path: ~/dwg-corpus
           key: dwg-corpus-${{ hashFiles('tools/corpus/pins.tsv') }}
+          restore-keys: |
+            dwg-corpus-${{ hashFiles('tools/corpus/pins.tsv') }}-partial-
+            dwg-corpus-
       - name: Fetch and verify every pinned file
         id: fetch
         env:
@@ -94,6 +97,13 @@ jobs:
         with:
           path: ~/dwg-corpus
           key: dwg-corpus-${{ hashFiles('tools/corpus/pins.tsv') }}
+      - name: Save partial corpus progress after deadline or outage
+        if: steps.fetch.outputs.measured == 'false'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/dwg-corpus
+          key: dwg-corpus-${{ hashFiles('tools/corpus/pins.tsv') }}-partial-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Resolve the two commits
         if: steps.fetch.outputs.measured == 'true'
         id: refs
