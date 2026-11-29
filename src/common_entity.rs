@@ -208,7 +208,7 @@ pub struct CommonEntityData {
 /// of magnitude past anything observed in real drawings but still
 /// bounded against adversarial streams that would otherwise spin the
 /// loop indefinitely.
-fn skip_extended_data(c: &mut BitCursor<'_>) -> Result<bool> {
+pub(crate) fn skip_extended_data(c: &mut BitCursor<'_>) -> Result<bool> {
     let max_iterations = crate::limits::active_parse_limits().max_xdata_iterations;
     let mut had_extended = false;
     for _ in 0..max_iterations {
