@@ -728,3 +728,38 @@ jobs:
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
           GITLEAKS_ENABLE_COMMENTS: "false"
           GITLEAKS_ENABLE_SUMMARY: "true"
+
+  streaming:
+    uses: ./.github/workflows/streaming.yml
+
+  # One check for the ruleset to require (as rvt-rs's `CI passed`): it passes
+  # only when every job above passed or was skipped, so adding a job here
+  # needs no ruleset change. `if: always()` keeps it from being skipped, which
+  # the ruleset would read as passing, when a job it needs fails.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs:
+      - fmt
+      - clippy
+      - test
+      - doc
+      - deny
+      - msrv
+      - coverage-smoke
+      - corpus
+      - spec-coverage
+      - pii-guard
+      - secret-scan
+      - streaming
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "job results: ${RESULTS}"
+          case " ${RESULTS} " in
+            *" failure "*|*" cancelled "*) echo "::error::a CI job failed or was cancelled"; exit 1 ;;
+          esac
