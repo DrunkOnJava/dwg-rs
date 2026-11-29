@@ -629,7 +629,7 @@ fn read_object_type(c: &mut BitCursor<'_>, version: Version) -> Result<u16, Erro
 }
 
 fn is_r2000_plus(version: Version) -> bool {
-    !version.is_r13_r14()
+    !matches!(version, Version::R14)
 }
 
 fn parse_type_code(s: &str) -> Result<u16, String> {

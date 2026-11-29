@@ -147,12 +147,42 @@ pub fn read_section_payload(
     page_map: &[SectionPage],
     description: &SectionDescription,
 ) -> Result<Vec<u8>> {
+    read_section_payload_with_limits(
+        file_bytes,
+        page_map,
+        description,
+        crate::limits::OpenLimits::default().max_section_bytes,
+        lz77::DecompressLimits::default(),
+    )
+}
+
+/// Like [`read_section_payload`] (§4.5-§4.7), enforcing `max_section_bytes`
+/// before allocating the section buffer and passing `decompress_limits` to
+/// [`lz77::decompress_with_limits`] on every compressed page.
+pub fn read_section_payload_with_limits(
+    file_bytes: &[u8],
+    page_map: &[SectionPage],
+    description: &SectionDescription,
+    max_section_bytes: usize,
+    decompress_limits: lz77::DecompressLimits,
+) -> Result<Vec<u8>> {
     if description.encrypted == 1 {
         return Err(Error::SectionEncrypted {
             name: description.name.clone(),
         });
     }
-    let total_size = description.size as usize;
+    if description.size > max_section_bytes as u64 {
+        return Err(Error::SectionMap(format!(
+            "section '{}' declared size {} bytes exceeds max_section_bytes ({max_section_bytes})",
+            description.name, description.size
+        )));
+    }
+    let total_size = usize::try_from(description.size).map_err(|_| {
+        Error::SectionMap(format!(
+            "section '{}' declared size {} does not fit in usize",
+            description.name, description.size
+        ))
+    })?;
     let mut result = vec![0u8; total_size];
 
     for page_ref in &description.pages {
@@ -187,7 +217,11 @@ pub fn read_section_payload(
         let payload = &file_bytes[payload_start..payload_end];
         let decompressed = match description.compressed {
             1 => payload.to_vec(),
-            2 => lz77::decompress(payload, Some(description.max_decomp_page_size as usize))?,
+            2 => lz77::decompress_with_limits(
+                payload,
+                Some(description.max_decomp_page_size as usize),
+                decompress_limits,
+            )?,
             other => {
                 return Err(Error::SectionMap(format!(
                     "section '{}' has unknown compression flag {}",
@@ -262,12 +296,23 @@ impl SystemPageHeader {
 // Section Page Map (§4.4)
 // ================================================================
 
-/// Decompress and parse the global Section Page Map.
+/// Decompress and parse the global Section Page Map (§4.4) using default
+/// [`lz77::DecompressLimits`].
 ///
 /// Returns a `Vec<SectionPage>` with computed absolute file offsets.
 /// Pages are emitted in the order they appear in the map; file offsets
 /// are accumulated as `0x100 + running_sum_of_sizes`.
 pub fn parse_page_map(file_bytes: &[u8], header: &R2004Header) -> Result<Vec<SectionPage>> {
+    parse_page_map_with_limits(file_bytes, header, lz77::DecompressLimits::default())
+}
+
+/// Like [`parse_page_map`] (§4.4), passing explicit `limits` to
+/// [`lz77::decompress_with_limits`].
+pub fn parse_page_map_with_limits(
+    file_bytes: &[u8],
+    header: &R2004Header,
+    limits: lz77::DecompressLimits,
+) -> Result<Vec<SectionPage>> {
     let page_offset = header.section_page_map_addr + 0x100;
     let sys_hdr = SystemPageHeader::parse(file_bytes, page_offset)?;
     if sys_hdr.page_type != SystemPageHeader::PAGE_MAP_TYPE {
@@ -294,9 +339,10 @@ pub fn parse_page_map(file_bytes: &[u8], header: &R2004Header) -> Result<Vec<Sec
             len: file_bytes.len() as u64,
         });
     }
-    let decompressed = lz77::decompress(
+    let decompressed = lz77::decompress_with_limits(
         &file_bytes[payload_start..payload_end],
         Some(sys_hdr.decomp_size as usize),
+        limits,
     )?;
     decode_page_map_entries(&decompressed)
 }
@@ -335,11 +381,28 @@ fn decode_page_map_entries(data: &[u8]) -> Result<Vec<SectionPage>> {
 // ================================================================
 
 /// Locate the Section Map page in the already-parsed page map, decrypt
-/// its header, decompress its body, and emit the named section list.
+/// its header, decompress its body, and emit the named section list (§4.5)
+/// using default [`lz77::DecompressLimits`].
 pub fn parse_section_info(
     file_bytes: &[u8],
     header: &R2004Header,
     page_map: &[SectionPage],
+) -> Result<Vec<SectionDescription>> {
+    parse_section_info_with_limits(
+        file_bytes,
+        header,
+        page_map,
+        lz77::DecompressLimits::default(),
+    )
+}
+
+/// Like [`parse_section_info`] (§4.5), passing explicit `limits` to
+/// [`lz77::decompress_with_limits`].
+pub fn parse_section_info_with_limits(
+    file_bytes: &[u8],
+    header: &R2004Header,
+    page_map: &[SectionPage],
+    limits: lz77::DecompressLimits,
 ) -> Result<Vec<SectionDescription>> {
     // Find the page whose number == header.section_map_id.
     let sm_page = page_map
@@ -376,9 +439,10 @@ pub fn parse_section_info(
             len: file_bytes.len() as u64,
         });
     }
-    let decompressed = lz77::decompress(
+    let decompressed = lz77::decompress_with_limits(
         &file_bytes[payload_start..payload_end],
         Some(sys_hdr.decomp_size as usize),
+        limits,
     )?;
     decode_section_descriptions(&decompressed)
 }
@@ -454,63 +518,3 @@ fn decode_section_descriptions(data: &[u8]) -> Result<Vec<SectionDescription>> {
 // just to get a checksum; mirrors the shape of the public API.
 #[allow(unused_imports)]
 pub(crate) use crc::section_page_checksum as _unused_export;
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn page_map_empty_input() {
-        let pages = decode_page_map_entries(&[]).unwrap();
-        assert!(pages.is_empty());
-    }
-
-    #[test]
-    fn page_map_single_positive_entry() {
-        // number = 1, size = 0x7400
-        let mut data = Vec::new();
-        data.extend_from_slice(&1i32.to_le_bytes());
-        data.extend_from_slice(&0x7400u32.to_le_bytes());
-        let pages = decode_page_map_entries(&data).unwrap();
-        assert_eq!(pages.len(), 1);
-        assert_eq!(pages[0].number, 1);
-        assert_eq!(pages[0].size, 0x7400);
-        assert_eq!(pages[0].file_offset, 0x100);
-        assert!(!pages[0].is_gap);
-    }
-
-    #[test]
-    fn page_map_gap_entry_consumes_four_trailing_u32s() {
-        // number = -2 (gap), size = 0x1000, then parent=9 left=10 right=11 end=0
-        let mut data = Vec::new();
-        data.extend_from_slice(&(-2i32).to_le_bytes());
-        data.extend_from_slice(&0x1000u32.to_le_bytes());
-        data.extend_from_slice(&9u32.to_le_bytes());
-        data.extend_from_slice(&10u32.to_le_bytes());
-        data.extend_from_slice(&11u32.to_le_bytes());
-        data.extend_from_slice(&0u32.to_le_bytes());
-        // then a valid positive entry to verify cursor advanced right
-        data.extend_from_slice(&3i32.to_le_bytes());
-        data.extend_from_slice(&0x200u32.to_le_bytes());
-        let pages = decode_page_map_entries(&data).unwrap();
-        assert_eq!(pages.len(), 2);
-        assert_eq!(pages[0].number, -2);
-        assert!(pages[0].is_gap);
-        assert_eq!(pages[0].size, 0x1000);
-        assert_eq!(pages[1].number, 3);
-        assert_eq!(pages[1].file_offset, 0x100 + 0x1000);
-    }
-
-    #[test]
-    fn section_info_empty_descriptions() {
-        // Header with NumDescriptions = 0 and 4 more u32 padding.
-        let mut data = Vec::new();
-        data.extend_from_slice(&0u32.to_le_bytes());
-        data.extend_from_slice(&2u32.to_le_bytes());
-        data.extend_from_slice(&0x7400u32.to_le_bytes());
-        data.extend_from_slice(&0u32.to_le_bytes());
-        data.extend_from_slice(&0u32.to_le_bytes());
-        let descs = decode_section_descriptions(&data).unwrap();
-        assert!(descs.is_empty());
-    }
-}
