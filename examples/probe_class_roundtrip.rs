@@ -134,7 +134,12 @@ fn compare(file: &DwgFile) -> Outcome {
         Ok(map) => map,
         Err(e) => return Outcome::Failed(format!("classes do not parse: {e}")),
     };
-    if map.classes.is_empty() {
+    // A §10.1 R13/R14 AcDb:Classes section with zero custom classes is 38 bytes:
+    // 16-byte start sentinel, 4-byte LE data size 0, 2-byte CRC, 16-byte end sentinel.
+    let declared_empty = version.is_r13_r14()
+        && stored.len() == 38
+        && stored.get(16..20) == Some(&0u32.to_le_bytes());
+    if map.classes.is_empty() && !declared_empty {
         return Outcome::Failed(format!(
             "no class parsed from a section of {} bytes",
             stored.len()
@@ -148,11 +153,11 @@ fn compare(file: &DwgFile) -> Outcome {
     if written == stored {
         return Outcome::Match;
     }
-    // None of the pinned R13 drawings is AutoCAD-written (ARCHITECTURE.md
-    // §7ay, §7bx): their class names omit the terminating NUL and Cabin.dwg
-    // pads with zero, so byte-exact equality against AutoCAD's R14+ writer is
-    // unmeasured on R13. Still verify the written section parses back to the
-    // exact same class table.
+    // The 22 non-AutoCAD R13 drawings (Cabin.dwg and the 21 Sovol drawings,
+    // ARCHITECTURE.md §7ay, §7bx) omit the terminating NUL on class names and
+    // Cabin.dwg pads with zero, so byte-exact equality against AutoCAD's R14+
+    // writer is unmeasured on those 22. Still verify the written section parses
+    // back to the exact same class table.
     if version == Version::R13 {
         return match with_code_page(page, || ClassMap::parse(&written, version)) {
             Ok(reparsed)
