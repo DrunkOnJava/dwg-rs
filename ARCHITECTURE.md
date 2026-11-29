@@ -5919,7 +5919,10 @@ With the decoders of §7by, `coverage_report` originally read 345,236 records of
 With the `VP_ENT_HDR` decoder (§7bu) and R13/R14 reference closure (§7bz) on `main`,
 CI run `46272724862` decodes all 345,236 records with 0 skipped, 0 errored, 0 walk skips,
 0 handle mismatches, 688,866 `between` bytes, 748,261 references (396 unanswered, 2,377 hard)
-and 0 `no_boundary`.
+and 0 `no_boundary`. In `probe_code_page` (CI run `46286316808`), four of the drawings carry
+103 ASCII `ACAD` extended-data strings stamped with code-page byte 12 under file-header page 30
+(`915_2.dwg`: 45, `933_2.dwg`: 28, `933_4.dwg`: 5, `figure_1.dwg`: 25), matching the 128 ASCII
+`AVE_GLOBAL` page-12 strings already observed on `Cabin.dwg`.
 Before the R13-R14 branches of §7by, 7,354 errored (TEXT 7,016, DIMSTYLE 126,
 LEADER 116, VIEWPORT 52, ATTDEF 41, TRACE 3). These are the first R13 TEXT,
 VIEWPORT and TRACE records the corpus holds (§7by).

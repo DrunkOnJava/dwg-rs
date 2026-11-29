@@ -588,14 +588,19 @@ fn ext_census(
                 tally.eed_records += 1;
                 tally.eed_strings += ours.len();
                 tally.eed_page_differs += ours.iter().filter(|(p, _)| *p != page).count();
-                // SketchUp's Cabin.dwg (R13, header page 30) carries 128 ASCII AVE_GLOBAL
-                // EED strings stamped with page byte 12; count them in the table above but
-                // do not fail the corpus gate on that known non-AutoCAD R13 quirk.
-                let cabin_page_12 = version == dwg::Version::R13 && name == "Cabin.dwg";
+                // R13 drawings whose file header carries page 30 can still hold ASCII EED
+                // strings stamped with page byte 12: SketchUp's Cabin.dwg carries 128 under
+                // AVE_GLOBAL, and four AutoCAD-written USFS R13 drawings (915_2.dwg: 45,
+                // 933_2.dwg: 28, 933_4.dwg: 5, figure_1.dwg: 25) carry 103 under ACAD.
+                // Count them in the table above, but only fail the gate on non-ASCII page-12
+                // strings or any other unexpected page byte.
                 for app in &apps {
                     let app_name = appids.get(&app.app.value).map_or("?", String::as_str);
                     for (p, text) in texts(&app.items) {
-                        if p != page && !(cabin_page_12 && p == CodePage::Unknown(12)) {
+                        let known_r13_ascii_page_12 = version == dwg::Version::R13
+                            && p == CodePage::Unknown(12)
+                            && text.is_ascii();
+                        if p != page && !known_r13_ascii_page_12 {
                             tally.eed_unexpected_page_differs += 1;
                             *tally
                                 .eed_page_mismatches
