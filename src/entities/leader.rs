@@ -118,10 +118,10 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<Leader> {
     // Leader callouts are a small handful of points in every real
     // drawing; a 100K ceiling catches pathological inputs while still
     // covering any imaginable real use.
-    const LEADER_MAX_POINTS: usize = 100_000;
-    if num_points > LEADER_MAX_POINTS || num_points > c.remaining_bits() {
+    let max_points = crate::limits::active_parse_limits().max_leader_points;
+    if num_points > max_points || num_points > c.remaining_bits() {
         return Err(Error::SectionMap(format!(
-            "LEADER claims {num_points} points (cap {LEADER_MAX_POINTS}, \
+            "LEADER claims {num_points} points (cap {max_points}, \
              remaining_bits {})",
             c.remaining_bits()
         )));

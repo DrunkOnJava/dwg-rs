@@ -116,32 +116,49 @@ impl ViewerState {
     }
 
     /// Serialize to a URL-safe base64 string.
+    ///
+    /// Returns an error if the layer list exceeds `MAX_LAYERS` (512) rather
+    /// than silently dropping layers past the wire limit.
     #[wasm_bindgen(js_name = "toString")]
-    pub fn to_string_js(&self) -> String {
-        let mut buf = Vec::with_capacity(MIN_LEN + self.layer_visible.len().div_ceil(8));
-        buf.extend_from_slice(MAGIC);
-        buf.extend_from_slice(&self.pan_x.to_le_bytes());
-        buf.extend_from_slice(&self.pan_y.to_le_bytes());
-        buf.extend_from_slice(&self.zoom.to_le_bytes());
-        buf.push(self.space);
-        buf.extend_from_slice(&self.layout_index.to_le_bytes());
-        let layer_count = self.layer_visible.len().min(MAX_LAYERS as usize) as u16;
-        buf.extend_from_slice(&layer_count.to_le_bytes());
-        let nbytes = (layer_count as usize).div_ceil(8);
-        let mut bitmap = vec![0u8; nbytes];
-        for (i, &v) in self.layer_visible.iter().take(layer_count as usize).enumerate() {
-            if v {
-                bitmap[i / 8] |= 1 << (i % 8);
-            }
-        }
-        buf.extend_from_slice(&bitmap);
-        base64url_encode(&buf)
+    pub fn to_string_js(&self) -> Result<String, JsValue> {
+        self.to_string_inner().map_err(|e| JsValue::from_str(&e))
     }
 
     /// Parse a URL-safe base64 string back into a ViewerState.
     #[wasm_bindgen(js_name = "fromString")]
     pub fn from_string_js(encoded: &str) -> Result<ViewerState, JsValue> {
         from_string_inner(encoded).map_err(|e| JsValue::from_str(&e))
+    }
+}
+
+impl ViewerState {
+    /// Pure-Rust core of the serialization path. Returns a `String`
+    /// error when `layer_visible.len() > MAX_LAYERS` rather than
+    /// silently truncating trailing layers, and avoids crossing the
+    /// `wasm_bindgen` boundary in non-wasm tests.
+    pub fn to_string_inner(&self) -> Result<String, String> {
+        let count = self.layer_visible.len();
+        if count > MAX_LAYERS as usize {
+            return Err(format!("layer_count {count} exceeds max {MAX_LAYERS}"));
+        }
+        let layer_count = count as u16;
+        let mut buf = Vec::with_capacity(MIN_LEN + count.div_ceil(8));
+        buf.extend_from_slice(MAGIC);
+        buf.extend_from_slice(&self.pan_x.to_le_bytes());
+        buf.extend_from_slice(&self.pan_y.to_le_bytes());
+        buf.extend_from_slice(&self.zoom.to_le_bytes());
+        buf.push(self.space);
+        buf.extend_from_slice(&self.layout_index.to_le_bytes());
+        buf.extend_from_slice(&layer_count.to_le_bytes());
+        let nbytes = count.div_ceil(8);
+        let mut bitmap = vec![0u8; nbytes];
+        for (i, &v) in self.layer_visible.iter().enumerate() {
+            if v {
+                bitmap[i / 8] |= 1 << (i % 8);
+            }
+        }
+        buf.extend_from_slice(&bitmap);
+        Ok(base64url_encode(&buf))
     }
 }
 
@@ -198,8 +215,7 @@ impl Default for ViewerState {
 
 // ----- Hand-rolled base64url (no deps) -----
 
-const B64_ALPHABET: &[u8; 64] =
-    b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+const B64_ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
 fn base64url_encode(input: &[u8]) -> String {
     let mut out = String::with_capacity(input.len().div_ceil(3) * 4);
@@ -298,7 +314,7 @@ mod tests {
         s.layer_visible[0] = true;
         s.layer_visible[5] = false;
         s.layer_visible[9] = true;
-        let encoded = s.to_string_js();
+        let encoded = s.to_string_inner().unwrap();
         let decoded = from_string_inner(&encoded).unwrap();
         assert_eq!(decoded.pan_x(), 123.456);
         assert_eq!(decoded.pan_y(), -78.9);
@@ -330,7 +346,7 @@ mod tests {
         for i in 0..50 {
             s.layer_visible[i] = i % 3 == 0;
         }
-        let encoded = s.to_string_js();
+        let encoded = s.to_string_inner().unwrap();
         assert!(
             encoded.len() < 2000,
             "typical viewer state must fit in a 2000-char URL; got {}",

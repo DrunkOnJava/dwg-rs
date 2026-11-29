@@ -209,9 +209,9 @@ pub struct CommonEntityData {
 /// bounded against adversarial streams that would otherwise spin the
 /// loop indefinitely.
 fn skip_extended_data(c: &mut BitCursor<'_>) -> Result<bool> {
-    const MAX_XDATA_ITERATIONS: usize = 256;
+    let max_iterations = crate::limits::active_parse_limits().max_xdata_iterations;
     let mut had_extended = false;
-    for _ in 0..MAX_XDATA_ITERATIONS {
+    for _ in 0..max_iterations {
         let size = c.read_bs_u()?;
         if size == 0 {
             return Ok(had_extended);
@@ -225,7 +225,7 @@ fn skip_extended_data(c: &mut BitCursor<'_>) -> Result<bool> {
         }
     }
     Err(crate::error::Error::SectionMap(format!(
-        "common object XDATA loop exceeded {MAX_XDATA_ITERATIONS} iterations; \
+        "common object XDATA loop exceeded {max_iterations} iterations; \
          malformed or adversarial payload"
     )))
 }
