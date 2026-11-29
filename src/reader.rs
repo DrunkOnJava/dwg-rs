@@ -93,14 +93,17 @@ pub struct DwgFile {
     /// page map, section map). `None` when the container parse failed, in
     /// which case [`DwgFile::section_map_status`] carries the reason.
     r2007: Option<crate::r2007::Container>,
+    /// Active safety limits carried from [`Self::open_with_limits`] /
+    /// [`Self::from_bytes_with_limits`] (defaults to
+    /// [`crate::limits::OpenLimits::safe`]).
+    limits: crate::limits::OpenLimits,
 }
 
 impl DwgFile {
     /// Open a DWG file at `path`, read it into memory, and parse enough
-    /// metadata to enumerate sections.
+    /// metadata to enumerate sections under [`crate::limits::OpenLimits::safe`].
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
-        let bytes = fs::read(path)?;
-        Self::from_bytes(bytes)
+        Self::open_with_limits(path, crate::limits::OpenLimits::default())
     }
 
     /// Open with explicit safety limits — refuses to read the file at
@@ -109,10 +112,9 @@ impl DwgFile {
     ///
     /// Performs the size check via `fs::metadata` BEFORE allocating the
     /// buffer, so an adversarial filename pointing at a multi-GB file
-    /// cannot trigger an OOM allocation. The other caps in `limits`
-    /// (parse / walker / decompress) are stored on the resulting
-    /// `DwgFile` for downstream paths to honor (currently advisory —
-    /// per-cap wiring is task-tracked).
+    /// cannot trigger an OOM allocation. Stores `limits` on the resulting
+    /// [`DwgFile`] and enforces its decompression, section-size, parser,
+    /// and walker caps across downstream reads.
     pub fn open_with_limits(
         path: impl AsRef<Path>,
         limits: crate::limits::OpenLimits,
@@ -127,11 +129,29 @@ impl DwgFile {
             )));
         }
         let bytes = fs::read(path)?;
-        Self::from_bytes(bytes)
+        Self::from_bytes_with_limits(bytes, limits)
     }
 
-    /// Parse an already-loaded byte buffer.
+    /// Parse an already-loaded byte buffer under [`crate::limits::OpenLimits::safe`].
     pub fn from_bytes(bytes: Vec<u8>) -> Result<Self> {
+        Self::from_bytes_with_limits(bytes, crate::limits::OpenLimits::default())
+    }
+
+    /// Parse an already-loaded byte buffer under explicit
+    /// [`crate::limits::OpenLimits`], checking `max_file_bytes` first and
+    /// storing `limits` on the resulting [`DwgFile`] for section reads,
+    /// handle/class/header parsing, object walking, and entity decode.
+    pub fn from_bytes_with_limits(
+        bytes: Vec<u8>,
+        limits: crate::limits::OpenLimits,
+    ) -> Result<Self> {
+        if bytes.len() as u64 > limits.max_file_bytes {
+            return Err(Error::SectionMap(format!(
+                "open refused — buffer size {} bytes exceeds OpenLimits::max_file_bytes {} bytes",
+                bytes.len(),
+                limits.max_file_bytes
+            )));
+        }
         if bytes.len() < 6 {
             return Err(Error::Truncated {
                 offset: 0,
@@ -155,10 +175,12 @@ impl DwgFile {
                 r13: Some(header),
                 r2007_common: None,
                 r2007: None,
+                limits,
             })
         } else if version.is_r2004_family() {
             let header = R2004Header::parse(&bytes)?;
-            let (sections, section_map_status) = extract_r2004_sections(&bytes, &header)?;
+            let (sections, section_map_status) =
+                extract_r2004_sections(&bytes, &header, limits.decompress)?;
             Ok(Self {
                 bytes,
                 version,
@@ -168,12 +190,13 @@ impl DwgFile {
                 r13: None,
                 r2007_common: None,
                 r2007: None,
+                limits,
             })
         } else {
             // R2007 (spec §5.1-§5.4): its own file header, page map and
             // section map. See `crate::r2007`.
             let common = CommonHeader::parse(&bytes)?;
-            match crate::r2007::Container::parse(&bytes) {
+            match crate::r2007::Container::parse_with_limits(&bytes, limits.decompress) {
                 Ok(container) => {
                     let sections = extract_r2007_sections(&container);
                     Ok(Self {
@@ -185,8 +208,12 @@ impl DwgFile {
                         r13: None,
                         r2007_common: Some(common),
                         r2007: Some(container),
+                        limits,
                     })
                 }
+                Err(
+                    e @ (Error::Lz77OutputLimitExceeded { .. } | Error::Lz77BackrefTooLong { .. }),
+                ) => Err(e),
                 Err(e) => {
                     // Keep the pre-#110 placeholder shape so a file this
                     // crate cannot walk still opens with partial metadata,
@@ -227,10 +254,22 @@ impl DwgFile {
                         r13: None,
                         r2007_common: Some(common),
                         r2007: None,
+                        limits,
                     })
                 }
             }
         }
+    }
+
+    /// Active safety limits carried by this [`DwgFile`].
+    pub fn limits(&self) -> crate::limits::OpenLimits {
+        self.limits
+    }
+
+    /// Construct a block-expansion context bounded by this file's
+    /// [`crate::limits::WalkerLimits::max_block_nesting`].
+    pub fn expansion_context(&self) -> crate::block_expansion::ExpansionContext {
+        crate::block_expansion::ExpansionContext::with_limits(self.limits.walker)
     }
 
     /// How the section list was derived — see [`SectionMapStatus`].
@@ -255,7 +294,17 @@ impl DwgFile {
     /// [`from_bytes_best_effort`](Self::from_bytes_best_effort) or
     /// the back-compat default [`from_bytes`](Self::from_bytes).
     pub fn from_bytes_strict(bytes: Vec<u8>) -> Result<Self> {
-        let file = Self::from_bytes(bytes)?;
+        Self::from_bytes_strict_with_limits(bytes, crate::limits::OpenLimits::default())
+    }
+
+    /// Parse a byte buffer in **strict** mode under explicit
+    /// [`crate::limits::OpenLimits`], refusing any non-`Full`
+    /// [`SectionMapStatus`] as well as any tripped safety cap.
+    pub fn from_bytes_strict_with_limits(
+        bytes: Vec<u8>,
+        limits: crate::limits::OpenLimits,
+    ) -> Result<Self> {
+        let file = Self::from_bytes_with_limits(bytes, limits)?;
         match file.section_map_status() {
             SectionMapStatus::Full => Ok(file),
             SectionMapStatus::Fallback { reason } => Err(Error::SectionMap(format!(
@@ -373,25 +422,59 @@ impl DwgFile {
     /// - **R2007** (§5.2, §5.4): page map → section map → per-page
     ///   Reed-Solomon de-interleave + §5.10 decompression.
     pub fn read_section(&self, name: &str) -> Option<Result<Vec<u8>>> {
+        self.read_section_capped(name, self.limits.max_section_bytes)
+    }
+
+    /// Internal section reader applying `max_bytes` across all three
+    /// container families (R13-R15, R2007, R2004+) and honoring
+    /// `self.limits.decompress`.
+    fn read_section_capped(&self, name: &str, max_bytes: usize) -> Option<Result<Vec<u8>>> {
         if self.version.is_r13_r15() {
-            return self.read_section_r13(name);
+            return self.read_section_r13_capped(name, max_bytes);
         }
         if let Some(container) = self.r2007.as_ref() {
-            container.section_map.by_name(name)?;
-            return Some(container.read_section(&self.bytes, name));
+            let desc = container.section_map.by_name(name)?;
+            if desc.data_size > max_bytes as u64 {
+                return Some(Err(Error::SectionMap(format!(
+                    "section {name:?} declared size {} bytes exceeds cap {max_bytes} bytes",
+                    desc.data_size
+                ))));
+            }
+            return Some(
+                match container.read_section_with_limits(&self.bytes, name, self.limits.decompress)
+                {
+                    Ok(bytes) if bytes.len() > max_bytes => Err(Error::SectionMap(format!(
+                        "section {name:?} decompressed to {} bytes; cap was {max_bytes} bytes",
+                        bytes.len()
+                    ))),
+                    other => other,
+                },
+            );
         }
         let header = self.r2004.as_ref()?;
-        Some(self.read_section_r2004(header, name))
+        Some(self.read_section_r2004_capped(header, name, max_bytes))
     }
 
     /// R13-R15 section read: slice the locator's byte range out of the
     /// file. `AcDb:AcDbObjects` returns the whole file, because the object
     /// map addresses objects by absolute file offset (§3.1, §3.2.6).
-    fn read_section_r13(&self, name: &str) -> Option<Result<Vec<u8>>> {
+    fn read_section_r13_capped(&self, name: &str, max_bytes: usize) -> Option<Result<Vec<u8>>> {
         if name == "AcDb:AcDbObjects" {
+            if self.bytes.len() > max_bytes {
+                return Some(Err(Error::SectionMap(format!(
+                    "section {name:?} size {} bytes exceeds cap {max_bytes} bytes",
+                    self.bytes.len()
+                ))));
+            }
             return Some(Ok(self.bytes.clone()));
         }
         let section = self.sections.iter().find(|s| s.name == name)?;
+        if section.size > max_bytes as u64 {
+            return Some(Err(Error::SectionMap(format!(
+                "section {name:?} size {} bytes exceeds cap {max_bytes} bytes",
+                section.size
+            ))));
+        }
         let start = usize::try_from(section.offset).ok()?;
         let len = usize::try_from(section.size).ok()?;
         let end = start.checked_add(len)?;
@@ -475,36 +558,47 @@ impl DwgFile {
     }
 
     /// Read + decompress the named section like [`Self::read_section`],
-    /// but reject the result if its decompressed size exceeds
-    /// `max_bytes`. Use this when a caller needs a tighter per-call
-    /// cap than the file-wide [`crate::limits::OpenLimits::max_section_bytes`]
-    /// — for example when handling an untrusted upload that should
-    /// only ever yield a small section.
+    /// enforcing `max_bytes.min(self.limits.max_section_bytes)` before
+    /// allocating the assembled section buffer. Use this when a caller
+    /// needs a tighter per-call cap than the file-wide
+    /// [`crate::limits::OpenLimits::max_section_bytes`] — for example when
+    /// handling an untrusted upload that should only ever yield a small
+    /// section.
     ///
     /// Returns `None` when the section is not present (same as
     /// [`Self::read_section`]). Returns [`Error::SectionMap`] with a
-    /// size-cap message when the decompressed size exceeds
-    /// `max_bytes` — the bytes are read into memory once to measure
-    /// them, then dropped.
+    /// size-cap message when the declared or decompressed size exceeds
+    /// the effective cap.
     pub fn read_section_with_limit(&self, name: &str, max_bytes: usize) -> Option<Result<Vec<u8>>> {
-        let header = self.r2004.as_ref()?;
-        Some(match self.read_section_r2004(header, name) {
-            Ok(bytes) if bytes.len() > max_bytes => Err(Error::SectionMap(format!(
-                "section {name:?} decompressed to {} bytes; per-call cap was {max_bytes} bytes",
-                bytes.len()
-            ))),
-            other => other,
-        })
+        let effective_max = max_bytes.min(self.limits.max_section_bytes);
+        self.read_section_capped(name, effective_max)
     }
 
-    fn read_section_r2004(&self, header: &R2004Header, name: &str) -> Result<Vec<u8>> {
-        let page_map = section_map::parse_page_map(&self.bytes, header)?;
-        let descriptions = section_map::parse_section_info(&self.bytes, header, &page_map)?;
+    fn read_section_r2004_capped(
+        &self,
+        header: &R2004Header,
+        name: &str,
+        max_bytes: usize,
+    ) -> Result<Vec<u8>> {
+        let page_map =
+            section_map::parse_page_map_with_limits(&self.bytes, header, self.limits.decompress)?;
+        let descriptions = section_map::parse_section_info_with_limits(
+            &self.bytes,
+            header,
+            &page_map,
+            self.limits.decompress,
+        )?;
         let desc = descriptions
             .iter()
             .find(|d| d.name == name)
             .ok_or_else(|| Error::SectionMap(format!("section {name:?} not found")))?;
-        section_map::read_section_payload(&self.bytes, &page_map, desc)
+        section_map::read_section_payload_with_limits(
+            &self.bytes,
+            &page_map,
+            desc,
+            max_bytes,
+            self.limits.decompress,
+        )
     }
 
     /// Raw file bytes (useful for downstream tools that want to feed into
@@ -564,6 +658,7 @@ impl DwgFile {
         };
         Some(
             crate::object::ObjectWalker::new(&bytes, self.version)
+                .with_limits(self.limits.walker)
                 .with_code_page(self.code_page())
                 .collect_all(),
         )
@@ -573,18 +668,19 @@ impl DwgFile {
     /// [`crate::handle_map::HandleMap`] for random-access object lookup
     /// by handle.
     pub fn handle_map(&self) -> Option<Result<crate::handle_map::HandleMap>> {
-        Some(
-            self.read_section("AcDb:Handles")?
-                .and_then(|bytes| crate::handle_map::HandleMap::parse(&bytes)),
-        )
+        let parse_limits = self.limits.parse;
+        Some(self.read_section("AcDb:Handles")?.and_then(|bytes| {
+            crate::handle_map::HandleMap::parse_with_limits(&bytes, &parse_limits)
+        }))
     }
 
     /// Read + parse the `AcDb:Classes` custom class table.
     pub fn class_map(&self) -> Option<Result<crate::classes::ClassMap>> {
         let version = self.version;
+        let parse_limits = self.limits.parse;
         Some(self.read_section("AcDb:Classes")?.and_then(|bytes| {
             with_code_page(self.code_page(), || {
-                crate::classes::ClassMap::parse(&bytes, version)
+                crate::classes::ClassMap::parse_with_limits(&bytes, version, &parse_limits)
             })
         }))
     }
@@ -599,9 +695,14 @@ impl DwgFile {
     /// See [`Self::header_vars_strict`] for the checked read.
     pub fn header_vars(&self) -> Option<Result<crate::header_vars::HeaderVars>> {
         let version = self.version;
+        let parse_limits = self.limits.parse;
         Some(self.read_section("AcDb:Header")?.and_then(|bytes| {
             with_code_page(self.code_page(), || {
-                crate::header_vars::HeaderVars::parse_lossy(&bytes, version)
+                crate::header_vars::HeaderVars::parse_lossy_with_limits(
+                    &bytes,
+                    version,
+                    &parse_limits,
+                )
             })
         }))
     }
@@ -612,13 +713,10 @@ impl DwgFile {
     /// section is bounded by [`crate::limits::ParseLimits::max_header_bytes`].
     pub fn header_vars_strict(&self) -> Option<Result<crate::header_vars::HeaderVars>> {
         let version = self.version;
+        let parse_limits = self.limits.parse;
         Some(self.read_section("AcDb:Header")?.and_then(|bytes| {
             with_code_page(self.code_page(), || {
-                crate::header_vars::HeaderVars::decode(
-                    &bytes,
-                    version,
-                    &crate::limits::ParseLimits::safe(),
-                )
+                crate::header_vars::HeaderVars::decode(&bytes, version, &parse_limits)
             })
         }))
     }
@@ -639,6 +737,7 @@ impl DwgFile {
         };
         Some(
             crate::object::ObjectWalker::with_handle_map(&obj_bytes, self.version, &hmap)
+                .with_limits(self.limits.walker)
                 .with_code_page(self.code_page())
                 .collect_all(),
         )
@@ -675,11 +774,15 @@ impl DwgFile {
         let classes = self.class_map().and_then(std::result::Result::ok);
         let mut walker =
             crate::object::ObjectWalker::with_handle_map(&obj_bytes, self.version, &hmap)
+                .with_limits(self.limits.walker)
                 .with_code_page(self.code_page());
         if let Some(classes) = classes.as_ref() {
             walker = walker.with_classes(classes);
         }
-        Some(Ok(walker.collect_all_lossy()))
+        let parse_limits = self.limits.parse;
+        Some(Ok(crate::limits::with_parse_limits(parse_limits, || {
+            walker.collect_all_lossy()
+        })))
     }
 
     /// End-to-end entity decode: walk every object via the handle map,
@@ -708,18 +811,23 @@ impl DwgFile {
         // map is fine — custom-class objects simply fall through to
         // Unhandled, matching the pre-resolver behaviour.
         let class_map = self.class_map().and_then(Result::ok);
-        let mut out = Vec::with_capacity(raws.len());
-        let mut summary = crate::entities::DispatchSummary::default();
-        for raw in &raws {
-            let decoded = match (class_map.as_ref(), raw.kind) {
-                (Some(cm), crate::ObjectType::Custom(code)) => {
-                    crate::entities::decode_from_raw_with_class_map(raw, self.version, cm, code)
-                }
-                _ => crate::entities::decode_from_raw(raw, self.version),
-            };
-            summary.record(&decoded);
-            out.push(decoded);
-        }
+        let parse_limits = self.limits.parse;
+        let max_errors = parse_limits.max_retained_dispatch_errors;
+        let (out, summary) = crate::limits::with_parse_limits(parse_limits, || {
+            let mut out = Vec::with_capacity(raws.len());
+            let mut summary = crate::entities::DispatchSummary::default();
+            for raw in &raws {
+                let decoded = match (class_map.as_ref(), raw.kind) {
+                    (Some(cm), crate::ObjectType::Custom(code)) => {
+                        crate::entities::decode_from_raw_with_class_map(raw, self.version, cm, code)
+                    }
+                    _ => crate::entities::decode_from_raw(raw, self.version),
+                };
+                summary.record_with_limit(&decoded, max_errors);
+                out.push(decoded);
+            }
+            (out, summary)
+        });
         Some(Ok((out, summary)))
     }
 
@@ -818,10 +926,13 @@ pub struct Summary {
 fn extract_r2004_sections(
     bytes: &[u8],
     header: &R2004Header,
+    decompress_limits: crate::lz77::DecompressLimits,
 ) -> Result<(Vec<Section>, SectionMapStatus)> {
     // Try the full Section Map walk first; fall back to stub enumeration
     // on error or empty result, recording the reason in SectionMapStatus.
-    match extract_r2004_sections_full(bytes, header) {
+    // Explicit decompression safety-cap errors propagate directly so an
+    // oversize/bomb system page cannot silently bypass `OpenLimits`.
+    match extract_r2004_sections_full(bytes, header, decompress_limits) {
         Ok(full) if !full.is_empty() => Ok((full, SectionMapStatus::Full)),
         Ok(_) => {
             let stub = extract_r2004_sections_stub(bytes, header)?;
@@ -833,6 +944,9 @@ fn extract_r2004_sections(
                         .to_string(),
                 },
             ))
+        }
+        Err(e @ (Error::Lz77OutputLimitExceeded { .. } | Error::Lz77BackrefTooLong { .. })) => {
+            Err(e)
         }
         Err(e) => {
             let stub = extract_r2004_sections_stub(bytes, header)?;
@@ -883,9 +997,14 @@ fn extract_r2007_sections(container: &crate::r2007::Container) -> Vec<Section> {
 
 /// Phase B: full named-section enumeration via LZ77-decompressed page map
 /// and section info.
-fn extract_r2004_sections_full(bytes: &[u8], header: &R2004Header) -> Result<Vec<Section>> {
-    let page_map = section_map::parse_page_map(bytes, header)?;
-    let descriptions = section_map::parse_section_info(bytes, header, &page_map)?;
+fn extract_r2004_sections_full(
+    bytes: &[u8],
+    header: &R2004Header,
+    decompress_limits: crate::lz77::DecompressLimits,
+) -> Result<Vec<Section>> {
+    let page_map = section_map::parse_page_map_with_limits(bytes, header, decompress_limits)?;
+    let descriptions =
+        section_map::parse_section_info_with_limits(bytes, header, &page_map, decompress_limits)?;
 
     // Build a lookup from page number to file offset.
     let mut page_offset: std::collections::HashMap<i32, u64> =

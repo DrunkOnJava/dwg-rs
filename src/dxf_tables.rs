@@ -52,9 +52,9 @@
 //! Every record also carries, from its handle stream, its reactors and its
 //! extension dictionary (`102 {ACAD_REACTORS`, `102 {ACAD_XDICTIONARY`). A
 //! handle is written only when the output defines the object it names: the
-//! OBJECTS section writes dictionaries and plot style placeholders under their own
-//! type, so those are named (a layout, material or visual style is written as an
-//! untyped record and is not); the
+//! OBJECTS section writes the kinds `dxf_objects::kinds` lists under their own
+//! type, so those are named (an object of another kind, a material or a visual
+//! style, is not written yet and is not named); the
 //! entities that react to a record or insert a block are not written with their
 //! handles yet, so a record whose reactors or insert handles name one has no
 //! such bracket.
@@ -249,7 +249,7 @@ fn layer_groups(
 ) -> Vec<HeaderGroup> {
     // R13 and R14 store no plot flag and no lineweight: the decoder leaves them
     // clear, which is not the drawing saying the layer does not plot.
-    let stored = !matches!(file_version, crate::version::Version::R14);
+    let stored = !file_version.is_r13_r14();
     let mut flags = xdep(&l.header);
     if l.flags & 1 != 0 {
         flags |= 1;
@@ -604,7 +604,7 @@ fn view_groups(
     defined: &HashSet<u64>,
 ) -> Option<Vec<HeaderGroup>> {
     // R13 and R14 store neither a render mode nor an associated UCS.
-    let r2000_plus = !matches!(file_version, crate::version::Version::R14);
+    let r2000_plus = !file_version.is_r13_r14();
     let reals = [
         v.view_height,
         v.view_width,
