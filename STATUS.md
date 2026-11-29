@@ -49,8 +49,9 @@ the current capability matrix.
   `examples/probe_reference_closure` decides whether a shortfall is a
   missing record or an over-declaring file — stream tiling, hard-
   reference closure, and owner-dictionary census. In CI the walk is
-  closed on all 44 R2000-to-R2018 drawings and NOT MEASURED on the 8
-  R14 ones, whose records expose no handle-stream boundary (#84); every
+  closed on all 83 pinned drawings, R13 to R2018: no bytes between
+  records and no unanswered hard reference, with 86,003 references
+  decoded on the 34 R13 and R14 ones (#84, CI run 46267285028); every
   file's shortfalls are pinned in `tools/corpus/baseline.tsv`, and the
   new ones are #230. Both known shortfalls are files that
   declare instances they do not contain: TABLECONTENT / TABLEGEOMETRY
