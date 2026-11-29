@@ -1,13 +1,8 @@
 # Unit tests per source file, frozen on 2026-11-29: read tools/ci/unit-test-counts.py.
 # Lower a number in the change that deletes tests. Raise one only in a change that adds a pure
 # helper's failure-mode test, say why, and land it only after a second maintainer review.
-   9 src/classes.rs
-   4 src/common_entity.rs
   14 src/file_writer.rs
-   4 src/header_vars.rs
   15 src/object.rs
-   4 src/reader.rs
-   5 src/string_stream.rs
    4 src/version.rs
    1 templates/entity-decoder/{{entity_module}}.rs
    8 wasm/src/dim_render.rs
