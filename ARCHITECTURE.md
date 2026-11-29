@@ -5922,7 +5922,9 @@ CI run `46272724862` decodes all 345,236 records with 0 skipped, 0 errored, 0 wa
 and 0 `no_boundary`. In `probe_code_page` (CI run `46286316808`), four of the drawings carry
 103 ASCII `ACAD` extended-data strings stamped with code-page byte 12 under file-header page 30
 (`915_2.dwg`: 45, `933_2.dwg`: 28, `933_4.dwg`: 5, `figure_1.dwg`: 25), matching the 128 ASCII
-`AVE_GLOBAL` page-12 strings already observed on `Cabin.dwg`.
+`AVE_GLOBAL` page-12 strings already observed on `Cabin.dwg`. All 122 drawings carry an empty
+38-byte §10.1 `AcDb:Classes` section (16-byte start sentinel, 4-byte zero size, 2-byte CRC,
+16-byte end sentinel), which `write_class_map` reproduces byte-for-byte in `probe_class_roundtrip`.
 Before the R13-R14 branches of §7by, 7,354 errored (TEXT 7,016, DIMSTYLE 126,
 LEADER 116, VIEWPORT 52, ATTDEF 41, TRACE 3). These are the first R13 TEXT,
 VIEWPORT and TRACE records the corpus holds (§7by).
