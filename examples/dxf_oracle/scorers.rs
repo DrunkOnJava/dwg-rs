@@ -1129,6 +1129,8 @@ pub fn score(
             c.int("flag", 290, i64::from(m.flag), None);
         }
         D::VisualStyle(v) => score_visualstyle(&mut c, v),
+        D::DetailViewStyle(d) => score_detail_view_style(&mut c, d),
+        D::SectionViewStyle(d) => score_section_view_style(&mut c, d),
         D::Image(i) => score_image(&mut c, i, "AcDbRasterImage"),
         D::Wipeout(i) => score_image(&mut c, i, "AcDbWipeout"),
         D::ImageDef(d) => score_imagedef(&mut c, d),
@@ -1516,6 +1518,346 @@ fn flags_64_xdep(c: &mut Ctx<'_>, h: &dwg::tables::TableEntryHeader) {
     c.dwg_only("flag_64 (the export never writes bit 64)", h.flag_64);
     c.bit("is_xref_dependent (Xdep)", 70, 16, h.is_xref_dependent);
     c.dwg_only("xref_index_plus_1", h.xref_index_plus_1);
+}
+
+/// The DXF colour number of a model-documentation style colour: 257 for the
+/// "no colour" method the hatch background uses, else as [`aci_of`].
+fn view_aci(c: &ObjectColor) -> i64 {
+    if c.rgb >> 24 == 0xC8 { 257 } else { aci_of(c) }
+}
+
+// ACDBDETAILVIEWSTYLE, which v5.4.1 does not prescribe, against the groups
+// AutoCAD's export writes under AcDbModelDocViewStyle (the name in 3 and,
+// from R2018, its alias in 300) and AcDbDetailViewStyle: after 70, 71 and
+// 90, four blocks introduced by 71 = 1 to 4 (the identifier and arrow, the
+// boundary, the view label, the connection line and model edges), each
+// with the handle of its style, then its colour (62), sizes (40), weights
+// and positions (90), texts (300) and the placement (280). The names are
+// the decoder's, given by wire order and the values they decode. The
+// unknown and flag slots have no group the export names, and the export
+// omits every colour (62) on R2000.
+fn score_detail_view_style(
+    c: &mut Ctx<'_>,
+    d: &dwg::objects::acad_detail_view_style::AcadDetailViewStyle,
+) {
+    if !c.subclass("AcDbModelDocViewStyle") {
+        c.dwg_only("(the export has no AcDbModelDocViewStyle subclass)", ());
+        return;
+    }
+    c.text("name", 3, &d.name, None);
+    if c.peek(300).is_some() {
+        c.text("name_alias", 300, &d.name_alias, None);
+    }
+    if !c.subclass("AcDbDetailViewStyle") {
+        c.dwg_only("(the export has no AcDbDetailViewStyle subclass)", ());
+        return;
+    }
+    let mut seq = Seq::new(c);
+    seq.skip(5);
+    seq.step(c, 1, |c| {
+        c.int("identifier_color", 62, aci_of(&d.identifier_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("identifier_height", 40, d.identifier_height, None);
+    });
+    seq.skip(1);
+    seq.step(c, 1, |c| {
+        c.int(
+            "arrow_symbol_color",
+            62,
+            aci_of(&d.arrow_symbol_color),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.real("arrow_symbol_size", 40, d.arrow_symbol_size, None);
+    });
+    seq.step(c, 1, |c| {
+        c.text("identifier_symbol", 300, &d.identifier_symbol, None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("identifier_offset", 40, d.identifier_offset, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "identifier_placement",
+            280,
+            i64::from(d.identifier_placement),
+            None,
+        );
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int(
+            "boundary_line_weight",
+            90,
+            i64::from(d.boundary_line_weight),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "boundary_line_color",
+            62,
+            aci_of(&d.boundary_line_color),
+            None,
+        );
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int("view_label_color", 62, aci_of(&d.view_label_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("view_label_text_height", 40, d.view_label_text_height, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "view_label_position",
+            90,
+            i64::from(d.view_label_position),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.real("view_label_offset", 40, d.view_label_offset, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "view_label_attachment",
+            90,
+            i64::from(d.view_label_attachment),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.text("view_label_pattern", 300, &d.view_label_pattern, None);
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int(
+            "connection_line_weight",
+            90,
+            i64::from(d.connection_line_weight),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "connection_line_color",
+            62,
+            aci_of(&d.connection_line_color),
+            None,
+        );
+    });
+    seq.skip(1);
+    seq.step(c, 1, |c| {
+        c.int(
+            "model_edge_line_weight",
+            90,
+            i64::from(d.model_edge_line_weight),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.int("model_edge_color", 62, aci_of(&d.model_edge_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.int("trailing_flags", 280, i64::from(d.trailing_flags), None);
+    });
+    c.dwg_only("unknown_head", d.unknown_head);
+    c.dwg_only("flags", d.flags);
+}
+
+// ACDBSECTIONVIEWSTYLE against AcDbModelDocViewStyle (70, 3, 290, and on
+// R2018 300 and 90) and AcDbSectionViewStyle (70, 90, then the blocks
+// 71 = 1 to 4: identifier and arrow, cutting plane and end lines, view
+// label, hatch). With #451 (ARCHITECTURE.md §7bw) every non-handle,
+// non-block-marker group is decoded, including the three groups after
+// identifier_offset (90, 40, 90), the middle end-line size (40), the
+// hatch scale (40), transparency (90), two flag bits (290), angle count
+// (90), and all hatch angles (40, in radians in both). The export omits
+// every colour (62) on R2000.
+fn score_section_view_style(
+    c: &mut Ctx<'_>,
+    d: &dwg::objects::acad_section_view_style::AcadSectionViewStyle,
+) {
+    if !c.subclass("AcDbModelDocViewStyle") {
+        c.dwg_only("(the export has no AcDbModelDocViewStyle subclass)", ());
+        return;
+    }
+    c.int("unknown_head", 70, i64::from(d.unknown_head), None);
+    c.text("name", 3, &d.name, None);
+    c.int("model_doc_flag", 290, i64::from(d.model_doc_flag), None);
+    if c.peek(300).is_some() {
+        c.text("name_alias", 300, &d.name_alias, None);
+        c.int("r2018_unknown", 90, i64::from(d.r2018_unknown), None);
+    }
+    if !c.subclass("AcDbSectionViewStyle") {
+        c.dwg_only("(the export has no AcDbSectionViewStyle subclass)", ());
+        return;
+    }
+    let mut seq = Seq::new(c);
+    seq.step(c, 1, |c| {
+        c.int("section_version", 70, i64::from(d.section_version), None);
+    });
+    seq.skip(1);
+    seq.step(c, 1, |c| {
+        c.int("flags", 90, i64::from(d.flags), None);
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int("identifier_color", 62, aci_of(&d.identifier_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("identifier_height", 40, d.identifier_height, None);
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int(
+            "arrow_symbol_color",
+            62,
+            aci_of(&d.arrow_symbol_color),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.real("arrow_symbol_size", 40, d.arrow_symbol_size, None);
+    });
+    seq.step(c, 1, |c| {
+        c.text(
+            "identifier_exclude_characters",
+            300,
+            &d.identifier_exclude_characters,
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.real("identifier_offset", 40, d.identifier_offset, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "identifier_tail_int_a",
+            90,
+            i64::from(d.identifier_tail_int_a),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.real("identifier_tail_size", 40, d.identifier_tail_size, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "identifier_tail_int_b",
+            90,
+            i64::from(d.identifier_tail_int_b),
+            None,
+        );
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int(
+            "cutting_plane_line_weight",
+            90,
+            i64::from(d.cutting_plane_line_weight),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "cutting_plane_line_color",
+            62,
+            aci_of(&d.cutting_plane_line_color),
+            None,
+        );
+    });
+    seq.skip(1);
+    seq.step(c, 1, |c| {
+        c.int("end_line_weight", 90, i64::from(d.end_line_weight), None);
+    });
+    seq.step(c, 1, |c| {
+        c.int("end_line_color", 62, aci_of(&d.end_line_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("end_line_length", 40, d.end_line_length, None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("end_line_middle_size", 40, d.end_line_middle_size, None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("end_line_overshoot", 40, d.end_line_overshoot, None);
+    });
+    seq.skip(2);
+    seq.step(c, 1, |c| {
+        c.int("view_label_color", 62, aci_of(&d.view_label_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("view_label_text_height", 40, d.view_label_text_height, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "view_label_position",
+            90,
+            i64::from(d.view_label_position),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.real("view_label_offset", 40, d.view_label_offset, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "view_label_attachment",
+            90,
+            i64::from(d.view_label_attachment),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.text("view_label_pattern", 300, &d.view_label_pattern, None);
+    });
+    seq.skip(1);
+    seq.step(c, 1, |c| {
+        c.int("hatch_color", 62, aci_of(&d.hatch_color), None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "hatch_background_color",
+            62,
+            view_aci(&d.hatch_background_color),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.text("hatch_pattern_name", 300, &d.hatch_pattern_name, None);
+    });
+    seq.step(c, 1, |c| {
+        c.real("hatch_scale", 40, d.hatch_scale, None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "hatch_transparency",
+            90,
+            i64::from(d.hatch_transparency),
+            None,
+        );
+    });
+    seq.step(c, 1, |c| {
+        c.int("hatch_flag_a", 290, i64::from(d.hatch_flag_a), None);
+    });
+    seq.step(c, 1, |c| {
+        c.int("hatch_flag_b", 290, i64::from(d.hatch_flag_b), None);
+    });
+    seq.step(c, 1, |c| {
+        c.int(
+            "hatch_angle_count",
+            90,
+            i64::from(d.hatch_angle_count),
+            None,
+        );
+    });
+    for a in &d.hatch_angles {
+        seq.step(c, 1, |c| c.real("hatch_angles", 40, *a, None));
+    }
 }
 
 // §20.4.54: 70 (frozen 1, frozen-in-new 2, locked 4), 62 (negative when off),
