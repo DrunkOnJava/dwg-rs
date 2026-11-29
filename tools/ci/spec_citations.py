@@ -27,9 +27,8 @@ CITE = re.compile(r"§\s?(\d{1,2}(?:\.\d{1,3})*)(?![\w])")
 SKIP_FILES = {"CHANGELOG.md", "docs/data/spec-sections.tsv"}
 SKIP_SUFFIXES = (".dwg", ".dxf", ".bin", ".png", ".jpg", ".pdf", ".svg", ".lock", ".wasm", ".gz", ".zip")
 # (file, number): what the citation cites instead of the ODA spec.
+# A number followed by a letter (a statute's `§47D`) is never matched.
 OTHER_DOCUMENTS = {
-    ("NOTICE", "47"): "Australia's Copyright Act 1968, §47D",
-    ("docs/blog/03-sibling-projects-rvt-rs.md", "47"): "Australia's Copyright Act 1968, §47D",
     ("src/gltf.rs", "5.21"): "the glTF 2.0 specification",
 }
 

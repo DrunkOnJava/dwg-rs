@@ -1099,3 +1099,15 @@ back-off and **never commits them**. They are data files read only through this
 crate: no source code of any DWG implementation was consulted, and nothing else
 was fetched from the agency or from the Internet Archive. None has an AutoCAD DXF
 twin, so they support boundary claims only, as the other R13 drawings do.
+
+## 2026-11-29 — The specification's section list (#106)
+
+`docs/data/spec-sections.tsv` lists the 313 numbered sections of ODA Open
+Design Specification for .dwg files v5.4.1: each section's number, its heading
+and the page it starts on, read from the headings of the public PDF named under
+"Allowed sources" (opendesign.com guest download, sha256
+`973628f353535b81a0be8a31f965bca4fb88b989127b2c1029d28f33be0f504b`, created
+2026-09-23, page 1 "Version 5.4.1"). Only those three facts are taken; no text
+of the specification is copied into the repository, and the PDF is not
+committed. `tools/ci/spec_citations.py` checks every `§` citation in the tree
+against the list, and the list against `docs/data/spec-coverage.tsv`.
