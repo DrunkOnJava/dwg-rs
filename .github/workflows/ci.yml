@@ -668,6 +668,10 @@ jobs:
       # which a release moves into CHANGELOG.md (changelog.d/README.md).
       - name: Changelog fragments are well formed
         run: python3 tools/release/changelog.py check
+      # Unit tests are banned and their count is frozen per file
+      # (tools/ci/unit-test-counts.txt): a test added anywhere fails here.
+      - name: Unit tests stay at their listed count
+        run: python3 -I tools/ci/unit-test-counts.py
       - name: Scan for PII-shaped leak patterns
         run: |
           set -e
