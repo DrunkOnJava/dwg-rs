@@ -1,8 +1,6 @@
 # Unit tests per source file, frozen on 2026-11-29: read tools/ci/unit-test-counts.py.
 # Lower a number in the change that deletes tests. Raise one only in a change that adds a pure
 # helper's failure-mode test, say why, and land it only after a second maintainer review.
-   9 src/classes.rs
-   4 src/common_entity.rs
    1 src/entities/arc.rs
    1 src/entities/circle.rs
    4 src/entities/dimension.rs
@@ -22,7 +20,6 @@
    1 src/entities/trace.rs
    1 src/entities/viewport.rs
   14 src/file_writer.rs
-   4 src/header_vars.rs
   15 src/object.rs
    3 src/objects/acad_detail_view_style.rs
    4 src/objects/acad_mleader_style.rs
@@ -32,8 +29,6 @@
    5 src/objects/dictionary.rs
    2 src/objects/modern.rs
    5 src/objects/xrecord.rs
-   4 src/reader.rs
-   5 src/string_stream.rs
    7 src/tables/block_record.rs
    3 src/tables/dimstyle.rs
    5 src/tables/layer.rs
