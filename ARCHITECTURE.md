@@ -3978,7 +3978,7 @@ for f in ../dwg-corpus/sovol/*.dwg; do target/release/examples/probe_leader "$f"
 target/release/examples/probe_r13_census ../dwg-corpus/sketchup/Cabin.dwg ../dwg-corpus/sovol/*.dwg
 ```
 
-## 7aw. R13: the record types the drawings hold, and the ones still unmeasured (2026-10-26, #119)
+## 7bz. R13: the record types the drawings hold, and the ones still unmeasured (2026-10-26, #119)
 
 #119 asks that every §20.4 decoder's R13 branch be exercised on a real R13
 drawing or listed as unmeasured. `examples/probe_r13_census.rs` walks the
@@ -3986,15 +3986,15 @@ object map of each drawing it is given, sends every record through the same
 decoder `coverage_report` uses and counts, per record type (a custom class
 under its DXF class name), the records, the drawings that hold the type, and
 how many decoded, errored or had no decoder. It was run on three sets, with the
-decoders of §7av (the R13-R14 branches read as `is_r13_r14()`):
+decoders of §7by (the R13-R14 branches read as `is_r13_r14()`):
 
-- **the 22 pinned drawings** (§7au): SketchUp's `Cabin.dwg` and 21 Sovol3d
+- **the 22 pinned drawings** (§7bx): SketchUp's `Cabin.dwg` and 21 Sovol3d
   drawings, none written by AutoCAD;
 - **the US Forest Service R6 library**, 122 drawings, public domain, "created
   in AutoCad Ver 13" by the agency's own note; pinned by a later PR and measured
   here on lower-cased copies, because `coverage_report` skipped `.DWG` until #353;
 - **Autodesk's own R13 install discs**, 68 distinct drawings, local evidence
-  only (§7au: never fetched by CI or committed).
+  only (§7bx: never fetched by CI or committed).
 
 Records per type in each set:
 
@@ -4072,7 +4072,7 @@ MINSERT on the discs, a type with a section (§20.4.10) and a `decoder` row in
 `docs/spec-coverage.md` but no dispatch arm, so the walk skips it. A type in
 the table has its R13 branch exercised on real bytes, to the record's own
 boundary and no further: no AutoCAD DXF of an R13 drawing exists, so no R13
-value is compared (§7au). The two AutoCAD-written sets are what makes TEXT,
+value is compared (§7bx). The two AutoCAD-written sets are what makes TEXT,
 VIEWPORT, TRACE, ELLIPSE, GROUP, UCS, VIEW, 3DSOLID and the 3D polyline and
 vertex types measured at all: the 22 hold none of them.
 
