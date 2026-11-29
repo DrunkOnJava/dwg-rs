@@ -5714,7 +5714,7 @@ for f in ../dwg-corpus/sovol/*.dwg; do target/release/examples/probe_leader "$f"
 target/release/examples/probe_r13_census ../dwg-corpus/sketchup/Cabin.dwg ../dwg-corpus/sovol/*.dwg
 ```
 
-## 7bz. R13: the record types the drawings hold, and the ones still unmeasured (2026-10-26, #119)
+## 7ca. R13: the record types the drawings hold, and the ones still unmeasured (2026-10-26, #119)
 
 #119 asks that every §20.4 decoder's R13 branch be exercised on a real R13
 drawing or listed as unmeasured. `examples/probe_r13_census.rs` walks the
