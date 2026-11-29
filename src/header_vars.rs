@@ -660,14 +660,29 @@ impl HeaderVars {
         Ok(h)
     }
 
-    /// Decode what can be decoded of an `AcDb:Header` section (§9).
+    /// Decode what can be decoded of an `AcDb:Header` section (§9) under
+    /// [`ParseLimits::safe`].
     ///
     /// A section shorter than the frame gives an empty result. Any later
     /// failure stops the slots there and is kept in
     /// [`Self::diagnostics`]; the slots read before it are returned.
     pub fn parse_lossy(bytes: &[u8], version: Version) -> Result<Self> {
+        Self::parse_lossy_with_limits(bytes, version, &ParseLimits::safe())
+    }
+
+    /// Decode what can be decoded of an `AcDb:Header` section (§9) under
+    /// explicit [`ParseLimits`].
+    ///
+    /// A section shorter than the frame or larger than
+    /// [`ParseLimits::max_header_bytes`] gives an empty result with the
+    /// reason in [`Self::diagnostics`].
+    pub fn parse_lossy_with_limits(
+        bytes: &[u8],
+        version: Version,
+        limits: &ParseLimits,
+    ) -> Result<Self> {
         Ok(
-            Self::build(bytes, version, &ParseLimits::safe(), false).unwrap_or_else(|e| Self {
+            Self::build(bytes, version, limits, false).unwrap_or_else(|e| Self {
                 sentinel: [0; 16],
                 size: 0,
                 size_in_bits: None,
@@ -744,7 +759,7 @@ impl HeaderVars {
         // such a header is read with the R14 rows and may carry that byte.
         // This is a tolerance for that writer's R13 variant, confined to
         // AC1012: AutoCAD-written R13 headers have neither the four shorts
-        // nor the extra byte (ARCHITECTURE.md §7au).
+        // nor the extra byte (ARCHITECTURE.md §7bx).
         if version == Version::R13 && rows.done && total - rows.end_bit >= 8 {
             let with_shorts = read_rows(&body, header_table::R14);
             if with_shorts.done {
@@ -976,11 +991,15 @@ impl HeaderVars {
         c.read_bd().ok()
     }
 
-    /// Read the first N `BD` values of the bit-stream.
+    /// Read up to the first `n` `BD` (§2.1) values of the bit-stream,
+    /// stopping when `n` values have been read or the stream ends / hits
+    /// an invalid bit pattern.
     pub fn read_first_n_bds(&self, n: usize) -> Vec<f64> {
         let mut c = BitCursor::new(&self.body);
-        let mut out = Vec::with_capacity(n.min(1024));
-        for _ in 0..n.min(1024) {
+        // Each BD consumes at least its 2-bit BB tag, so `remaining_bits() / 2`
+        // safely bounds pre-allocation without silently clamping `n`.
+        let mut out = Vec::with_capacity(n.min(c.remaining_bits() / 2));
+        for _ in 0..n {
             match c.read_bd() {
                 Ok(v) => out.push(v),
                 Err(_) => break,
@@ -989,11 +1008,15 @@ impl HeaderVars {
         out
     }
 
-    /// Read the first N `BL` values of the bit-stream.
+    /// Read up to the first `n` `BL` (§2.1) values of the bit-stream,
+    /// stopping when `n` values have been read or the stream ends / hits
+    /// an invalid bit pattern.
     pub fn read_first_n_bls(&self, n: usize) -> Vec<i32> {
         let mut c = BitCursor::new(&self.body);
-        let mut out = Vec::with_capacity(n.min(1024));
-        for _ in 0..n.min(1024) {
+        // Each BL consumes at least its 2-bit BB tag, so `remaining_bits() / 2`
+        // safely bounds pre-allocation without silently clamping `n`.
+        let mut out = Vec::with_capacity(n.min(c.remaining_bits() / 2));
+        for _ in 0..n {
             match c.read_bl() {
                 Ok(v) => out.push(v),
                 Err(_) => break,

@@ -226,7 +226,7 @@ def main():
             result = subprocess.run([walk, str(path), *map(str, args)], capture_output=True, timeout=600)
             return result.returncode, result.stdout.decode(), result.stderr.decode()
 
-        corpus = [('synthetic_2000.dwg', Path('tests/fixtures/canonical/synthetic_2000.dwg').read_bytes(), 5)]
+        corpus = [('synthetic_2000.dwg', Path('tests/fixtures/canonical/synthetic_2000.dwg').read_bytes(), 11)]
         for path in sorted(Path('tools/streaming').glob('walk-*corpus.json')):
             manifest = json.loads(path.read_text(encoding='utf-8'))
             for item in manifest['files']:
