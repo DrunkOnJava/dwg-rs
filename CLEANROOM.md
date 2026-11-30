@@ -1164,8 +1164,14 @@ kurema/BookViewerApp3, the OSHW Jetson boards and planar-algorithm, pinned on
 
 The same run's coverage reports show every one of the other records but SUN's
 decoded without an error: no drawing of those sets has an error, and none of these
-classes is among their unhandled records. This recheck compared none of their
-values with a DXF export and did not check where each record ends. The 21 SUN
+classes is among their unhandled records. The classes' own probes then ran over the
+whole corpus (Measure runs 46366731085 and 46367164028, through the `probe` input
+of #487): every record of every class in the table closes where its field list
+ends, the newer ones included (#480, #486). MATERIAL closes on 244 of 244,
+ACSH_HISTORY_CLASS 21 of 21, ACSH_BOX_CLASS 8 of 8, ACSH_EXTRUSION_CLASS 10 of 10,
+ACAD_EVALUATION_GRAPH 28 of 28, and each persistent-subentity manager 8 of 8. None of
+the newer drawings has a DXF export pinned, so their values are not compared: the
+values compared, with 0 differences, are the derivations' own. The 21 SUN
 records are the Sovol set's 21 unhandled records: SUN's field list was derived on
 R2018 alone, and the decoder refuses a release before R2007. So the 2026-10-26
 entry's "no other drawing of the corpus holds a SUN" no longer holds. They stay unread until a
