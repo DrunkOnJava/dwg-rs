@@ -1139,3 +1139,30 @@ ACAD_PROPERTYSET_DATA's decoder had no dispatch site.
 MESH (14 records in 7 drawings) and WIPEOUT (7 records in 7 drawings), which
 the corpus does hold, are to be scored by the 2026-10-26 method in changes of
 their own (#478) and are not part of this entry.
+
+## 2026-11-29 — The derivation entries' record counts, rechecked against the pinned corpus
+
+The record counts of the eighteen derivation entries from 2026-10-26 on were
+compared with a census of every custom-class record in the 205 pinned drawings,
+class by class and release by release (Measure run 46315366864 at `ade0e66c`). Twelve
+match or state no count. Six were derived before drawings were pinned that hold
+more records of their classes: kurema/BookViewerApp3, the OSHW Jetson boards and
+planar-algorithm on 2026-10-27, and the Sovol drawings on 2026-11-29.
+
+| Classes (entry) | Derived from | In the corpus now | The other records |
+|---|---:|---:|---|
+| MATERIAL (2026-10-26) | 212 | 244 | 17 on R14 in `2d.dwg`, `3d.dwg`, `Draw.dwg` and `Draw2.dwg`; 3 on R2000 in `原始数据.dwg`; 12 on R2004 in `A205_TOP.dwg`, `A205_BOTTOM.dwg`, `A206_TOP.dwg` and `A206_BOTTOM.dwg` |
+| ACSH_HISTORY_CLASS, ACSH_BOX_CLASS (2026-10-26) | 14, 7 | 21, 8 | 7 and 1 on R14 in `3d.dwg` |
+| ACSH_EXTRUSION_CLASS (2026-10-26) | 7 | 10 | 3 on R14 in `3d.dwg` |
+| ACAD_EVALUATION_GRAPH (2026-10-26) | 21 | 28 | 7 on R14 in `3d.dwg` |
+| ACDBASSOCPERSSUBENTMANAGER, ACDBPERSSUBENTMANAGER (2026-10-27) | 7, 7 | 8, 8 | 1 each on R14 in `3d.dwg` |
+| SUN (2026-10-26) | 1 | 22 | 21 on R13, one in each Sovol drawing |
+
+The same run's coverage reports show every one of the other records but SUN's
+decoded without an error: no drawing of those sets has an error, and none of these
+classes is among their unhandled records. This recheck compared none of their
+values with a DXF export and did not check where each record ends. The 21 SUN
+records are the Sovol set's 21 unhandled records: SUN's field list was derived on
+R2018 alone and a release before R2007 is refused, so the 2026-10-26 entry's "no
+other drawing of the corpus holds a SUN" no longer holds. They stay unread until a
+field list for them is derived by the 2026-10-26 method.

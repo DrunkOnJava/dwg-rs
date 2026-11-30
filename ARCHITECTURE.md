@@ -4190,9 +4190,10 @@ ODA spec v5.4.1 lists MATERIAL in §20.3 and prints no layout for it (§20.4
 has no entry), and the 65 records measured in §7d fixed only the budgets a
 field list had to fill. The layout in `src/objects/acad_material.rs` is
 derived by the method of CLEANROOM.md (2026-10-26): the data bits of every
-MATERIAL record in the pinned public corpus, read against the `AcDbMaterial`
-AutoCAD exported to DXF for the same handle. All 212 records close, on all
-seven releases.
+MATERIAL record the pinned public corpus held on 2026-10-26, read against the
+`AcDbMaterial` AutoCAD exported to DXF for the same handle. All 212 records close,
+on all seven releases. The 32 records of the drawings pinned on 2026-10-27 decode
+without an error too (CLEANROOM.md, 2026-11-29).
 
 | Release | Records | Close | Values compared | Differ |
 |---|---:|---:|---:|---:|
@@ -4820,7 +4821,7 @@ cargo run --release --example probe_underlay -- ../dwg-corpus
 
 ODA spec v5.4.1 prints no layout for the sun of a drawing's lighting settings.
 `src/entities/sun.rs` reads it from the layout below, derived by the CLEANROOM.md
-method of 2026-10-26 from the data bits of the one SUN record in the corpus
+method of 2026-10-26 from the data bits of the one SUN record the corpus then held
 (`geoloc.dwg`, AutoCAD, R2018) against the `AcDbSun` object of the same handle in its
 DXF export. The record closes on a string stream the list consumes entirely, and 11
 values equal the DXF with 0 differences.
