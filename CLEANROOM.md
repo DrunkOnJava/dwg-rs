@@ -1222,7 +1222,7 @@ graphics-preview block before the fields, and anything the DXF does not write. N
 vocabulary beyond the DXF group codes and subclass markers in the twins was used,
 and no third-party DWG or DXF implementation was consulted.
 
-## 2026-11-30 — SUN on R13: the Sovol drawings were written by SolidWorks, so their records stay unhandled (#485)
+## 2026-11-30 — SUN on R13: the Sovol drawings came from SolidWorks, so their records stay unhandled (#485, recalled)
 
 The census of the pinned corpus (Measure run 46315366864) holds 22 SUN records: one
 in ACadSharp's `geoloc.dwg` (R2018), from which SUN's fields were derived
@@ -1232,15 +1232,19 @@ in ACadSharp's `geoloc.dwg` (R2018), from which SUN's fields were derived
 "not recorded".
 
 Each of the 21, fetched by its pinned hash, names its blocks the way SolidWorks'
-DWG export names the blocks it writes for drawing annotations: `SW_NOTE_*` in all
+DWG export names the blocks it writes for drawing annotations, as recalled (no
+public page was consulted): `SW_NOTE_*` in all
 21; `SW_WELDSYMBOL_*`, `SW_SFSYMBOL_*` and `SW_SYMBOL_*` in 20; `SW_CENTERMARKSYMBOL_*`
 in 14; and `SW_CHAMFER*`, `SW_BROKEN*`, `SW_PROJECTIONARROW*` or `SW_REVISION*` in a
-few. They were exported from SolidWorks, not written by AutoCAD. This is read from
-the block-name strings of the public files only; nothing of SolidWorks' was
-consulted.
+few. The block names show where the content came from, a SolidWorks drawing, not
+which program wrote the file; together with a SUN record no AutoCAD R13 could
+write, they point to an export by SolidWorks or a library it uses rather than by
+AutoCAD. This is read from the block-name strings of the public files only;
+nothing of SolidWorks' was consulted.
 
 The 2026-10-26 method derives a class's layout from AutoCAD's own output of the
-same layout. No AutoCAD release writes a SUN record into an R13 drawing, so there
+same layout. No AutoCAD release writes a SUN record into an R13 drawing (recalled:
+AutoCAD R13 had no SUN class, and later releases saving to R13 drop it), so there
 is no permitted source for this layout, and the 21 records stay `Unhandled`. If an
 AutoCAD-written R13 drawing holding a SUN record is ever pinned, this entry is
 revisited. The `app` column of `pins.tsv` stays "not recorded": it names an
