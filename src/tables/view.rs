@@ -126,7 +126,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<ViewEntry> {
 }
 
 /// Decode an R2007+ VIEW whose name lives in the object's string stream
-/// (ODA v5.4.1 §20.1 split layout, §20.4.7 VIEW field table).
+/// (ODA v5.4.1 §20.1 split layout, §20.4.60 VIEW field table).
 ///
 /// Data stream after the common object prefix:
 ///
