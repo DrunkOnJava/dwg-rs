@@ -1243,9 +1243,8 @@ AutoCAD. This is read from the block-name strings of the public files only;
 nothing of SolidWorks' was consulted.
 
 The 2026-10-26 method derives a class's layout from AutoCAD's own output of the
-same layout. No AutoCAD release writes a SUN record into an R13 drawing (recalled:
-AutoCAD R13 had no SUN class, and later releases saving to R13 drop it), so there
-is no permitted source for this layout, and the 21 records stay `Unhandled`. If an
+same layout. No AutoCAD-written R13 drawing holding a SUN record is known (recalled:
+AutoCAD R13 had no SUN class), so there is no permitted source for this layout, and the 21 records stay `Unhandled`. If an
 AutoCAD-written R13 drawing holding a SUN record is ever pinned, this entry is
 revisited. The `app` column of `pins.tsv` stays "not recorded": it names an
 application only from a source's own record or a drawing's AppInfo.
