@@ -432,7 +432,7 @@ fn read_r2000_inline(
 }
 
 /// Decode an R2007+ DIMSTYLE whose `TV` fields live in the object's
-/// string stream (ODA v5.4.1 §20.1 split layout, §20.4.5 DIMSTYLE
+/// string stream (ODA v5.4.1 §20.1 split layout, §20.4.68 DIMSTYLE
 /// field table).
 ///
 /// Unlike the pre-R2007 [`decode`], this reads the *whole* ~70-field

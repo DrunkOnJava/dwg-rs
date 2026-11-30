@@ -293,7 +293,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<VportEntry> {
 }
 
 /// Decode an R2007+ VPORT whose name lives in the object's string
-/// stream (ODA v5.4.1 §20.1 split layout, §20.4.8 VPORT field table).
+/// stream (ODA v5.4.1 §20.1 split layout, §20.4.64 VPORT field table).
 ///
 /// Data stream after the common object prefix:
 ///
