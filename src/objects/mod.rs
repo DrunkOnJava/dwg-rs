@@ -17,7 +17,7 @@
 //! | LAYOUT                   | [`acad_layout`]           | §20.4.84         |
 //! | ACAD_MATERIAL            | [`acad_material`]         | none — derived from AutoCAD output |
 //! | ACDB(ASSOC)PERSSUBENTMANAGER | [`pers_subent`]       | none — measured  |
-//! | MLEADERSTYLE             | [`acad_mleader_style`]    | none — measured  |
+//! | MLEADERSTYLE             | [`acad_mleader_style`]    | §20.4.87         |
 //! | MLINESTYLE               | [`acad_mlinestyle`]       | §20.4.73         |
 //! | PLOTSETTINGS             | [`acad_plot_settings`]    | §20.4.84 (block) |
 //! | ACAD_SCALE               | [`acad_scale`]            | §20.4.92 (L6-15) |
@@ -59,10 +59,10 @@
 //! from the object's string stream on R2007+ and each one checks that
 //! its data fields end exactly on the data-stream boundary.
 //!
-//! Five of the table's "Spec" cells read *none — measured*: the ODA
+//! Four of the table's "Spec" cells read *none — measured*: the ODA
 //! v5.4.1 object-prescription chapter §20.4 carries no entry for
-//! VISUALSTYLE, MATERIAL, MLEADERSTYLE, ACDBDETAILVIEWSTYLE or
-//! ACDBSECTIONVIEWSTYLE. Each module documents what its own byte
+//! ACDBDETAILVIEWSTYLE, the persistent-subentity managers,
+//! ACDBSECTIONVIEWSTYLE or VISUALSTYLE, nor for MATERIAL. Each module documents what its own byte
 //! measurements establish. MATERIAL's layout comes from AutoCAD's own
 //! DWG and DXF output under the method in `CLEANROOM.md` (2026-10-26).
 //!

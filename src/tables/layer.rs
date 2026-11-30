@@ -38,11 +38,11 @@ pub struct Layer {
 }
 
 impl Layer {
-    /// Bit 0x01 of `flags`: the layer is frozen (§20.4.53).
+    /// Bit 0x01 of `flags`: the layer is frozen (§20.4.54).
     pub fn is_frozen(&self) -> bool {
         self.flags & LAYER_VALUE_FROZEN != 0
     }
-    /// Bit 0x08 of `flags`: the layer is locked (§20.4.53).
+    /// Bit 0x08 of `flags`: the layer is locked (§20.4.54).
     ///
     /// The DWG `values` word is not the DXF group-70 flag word: DXF
     /// puts locked at `0x04`, DWG puts *frozen in new viewports*
@@ -54,7 +54,7 @@ impl Layer {
     }
 
     /// Bit 0x04 of `flags`: the layer is frozen in newly created
-    /// viewports (§20.4.53).
+    /// viewports (§20.4.54).
     pub fn is_frozen_in_new_viewports(&self) -> bool {
         self.flags & LAYER_VALUE_FROZEN_IN_NEW != 0
     }
@@ -167,7 +167,7 @@ pub const LAYER_VALUE_PLOT: i16 = 0x10;
 pub const LAYER_VALUE_LINEWEIGHT_SHIFT: u32 = 5;
 
 /// Decode an R2007+ LAYER whose name lives in the object's string
-/// stream (ODA v5.4.1 §20.1 split layout, §20.4.53 LAYER field table).
+/// stream (ODA v5.4.1 §20.1 split layout, §20.4.54 LAYER field table).
 ///
 /// Data stream after the common object prefix:
 ///
