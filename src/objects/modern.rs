@@ -33,7 +33,7 @@
 //! | R2010+, record with strings | first bit of the string stream |
 //! | R2010+, record without strings | handle-stream start minus the one `B` "strings present" trailer bit |
 //! | R2000-R2007 | the `RL` object-data-size-in-bits from the object prologue ([`crate::object::RawObject::obj_size_bits`]) |
-//! | R13/R14 | unknown — no check |
+//! | R13/R14 | the `RL` object-data-size-in-bits the common object data holds there (`read_common_object_prefix`) |
 //!
 //! The "minus one bit" row is measured, not assumed: §20.1 puts a `B`
 //! *strings present* flag at the very end of the data area, and when it

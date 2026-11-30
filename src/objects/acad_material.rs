@@ -300,7 +300,7 @@ pub struct AcadMaterial {
     pub extra_strings: Vec<String>,
     /// Bits between the end of the common object data and the record's
     /// data-stream boundary — the budget a future field list has to
-    /// fill exactly. `None` on R13/R14, which carry no boundary.
+    /// fill exactly. `None` where the record states no size.
     pub data_field_bits: Option<usize>,
 }
 
