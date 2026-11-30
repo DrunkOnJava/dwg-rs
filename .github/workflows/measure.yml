@@ -262,8 +262,10 @@ jobs:
               status=1
               continue
             fi
-            "target/release/examples/$p" "$HOME/dwg-corpus" > "measure/probe-$p.txt" 2>&1
-            code=$?
+            # GitHub runs the step under bash -e: a probe's own failure is
+            # reported, not fatal, so its status is caught here.
+            code=0
+            "target/release/examples/$p" "$HOME/dwg-corpus" > "measure/probe-$p.txt" 2>&1 || code=$?
             echo "Probe \`$p\`: exit $code, $(wc -l < "measure/probe-$p.txt") lines in \`measure/probe-$p.txt\`." >> "$GITHUB_STEP_SUMMARY"
           done
           exit "$status"
