@@ -1186,7 +1186,7 @@ against the method's acceptance rule. The pinned corpus holds 14 MESH records, t
 on each of R14, R2000, R2004, R2007, R2010, R2013 and R2018, all in ACadSharp's
 `sample_base` saves (AutoCAD 2025; handles 0x343 and 0x380), with AutoCAD's DXF
 export of the same handles from R2000 to R2018. `examples/probe_mesh.rs`, run over
-the whole corpus (Measure run 46368531579), reads each record and walks the
+the whole corpus (Measure run 46372916305), reads each record and walks the
 `AcDbSubDMesh` group of its twin in the DXF's own order: version (71), blend crease
 (72), subdivision level (91), vertex count (92) and each vertex (10, 20, 30), the
 face list's size (93) and its entries (90), the edge count (94) and each endpoint
@@ -1209,7 +1209,7 @@ method's acceptance rule on every corpus record: seven, one on each of R14, R200
 R2004, R2007, R2010, R2013 and R2018, in ACadSharp's `sample_base` saves (AutoCAD
 2025, handle 0x44D), with AutoCAD's DXF export of the same handle from R2000 to
 R2018. `examples/probe_wipeout.rs`, run over the whole corpus (Measure run
-46369552536), compares the insertion point, the U and V vectors, the image size,
+46372916305), compares the insertion point, the U and V vectors, the image size,
 the display flags, clipping, brightness, contrast, fade, the clip mode (written by
 the DXF from R2010), the clip boundary's type and vertex count, and each vertex.
 
