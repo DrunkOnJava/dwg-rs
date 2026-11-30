@@ -1,4 +1,4 @@
-//! POLYLINE_PFACE entity (§19.4.29) — legacy face-list 3D mesh header.
+//! POLYLINE_PFACE entity (§20.4.33) — legacy face-list 3D mesh header.
 //!
 //! Predates both ACIS solids and the R2010 subdivision [`super::mesh::Mesh`].
 //! A POLYLINE_PFACE header holds only counts — the actual vertex and

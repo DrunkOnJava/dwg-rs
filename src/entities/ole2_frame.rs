@@ -1,4 +1,4 @@
-//! OLE2FRAME entity (§19.4.88) — embedded OLE 2 object.
+//! OLE2FRAME entity (§20.4.88) — embedded OLE 2 object.
 //!
 //! OLE2FRAME wraps an embedded OLE 2 (Compound Document / Structured
 //! Storage) object such as an Excel worksheet, Word document, or

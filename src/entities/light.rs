@@ -39,7 +39,7 @@
 //!
 //! # The name comes from the string stream from R2007
 //!
-//! From R2007 every `TV` moves out of the data stream (§19.1), so the name is read from the
+//! From R2007 every `TV` moves out of the data stream (§20.1), so the name is read from the
 //! object's string stream there ([`decode_modern_split_stream`]) and inline before it.
 
 use crate::bitcursor::BitCursor;
@@ -121,7 +121,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<Light> {
 }
 
 /// Decode a LIGHT from its raw payload, taking the light name from the
-/// object's R2007+ string stream (§19.1) and checking the data fields
+/// object's R2007+ string stream (§20.1) and checking the data fields
 /// end exactly where that stream begins.
 pub fn decode_modern_split_stream(
     payload: &[u8],

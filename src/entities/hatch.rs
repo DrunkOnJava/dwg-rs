@@ -279,7 +279,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<Hatch> {
 }
 
 /// Decode an R2007+ HATCH whose pattern / gradient names live in the
-/// object's string stream (§19.1 split layout, §20.4.75).
+/// object's string stream (§20.1 split layout, §20.4.75).
 ///
 /// The boundary-path tree and the pattern-line table follow the
 /// pattern name, so reading the `TV` inline shifted all of them; the

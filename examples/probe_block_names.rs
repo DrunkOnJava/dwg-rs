@@ -6,7 +6,7 @@
 //! A block's name is written twice in an R2007+ drawing: once on the
 //! `BLOCK_HEADER` table entry that owns the definition, and once on the
 //! `BLOCK` sentinel entity that opens the definition's entity sublist.
-//! Both live in their record's string stream (§19.1), so a decoder that
+//! Both live in their record's string stream (§20.1), so a decoder that
 //! reads the wrong slot still returns a well-formed string — the two
 //! names simply disagree, and neither read errors.
 //!

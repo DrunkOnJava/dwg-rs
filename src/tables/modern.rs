@@ -1,5 +1,5 @@
 //! Shared plumbing for R2007+ split-stream symbol-table decoders
-//! (ODA Open Design Specification v5.4.1 §19.1 + §20.4.x).
+//! (ODA Open Design Specification v5.4.1 §20.1 + §20.4.x).
 //!
 //! Every table entry in an R2007+ file is laid out the same way: the
 //! object header, then the object's common prefix (EED, reactor count,

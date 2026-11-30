@@ -1,4 +1,4 @@
-//! DIMENSION (radius) and DIMENSION (diameter) — L4-19, ODA §19.4.22.
+//! DIMENSION (radius) and DIMENSION (diameter) — L4-19, ODA §20.4.28 and §20.4.29.
 //!
 //! Radius and diameter dimensions share the same stream layout — only
 //! their object-type code (0x19 = radius, 0x1A = diameter) differs.
@@ -26,7 +26,7 @@ use crate::error::Result;
 use crate::version::Version;
 
 /// Suffix for a radius or diameter dimension — they share the same
-/// byte layout per §19.4.22.
+/// byte layout per §20.4.28 and §20.4.29.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DimensionRadialSuffix {
     pub center_point: Point3D,

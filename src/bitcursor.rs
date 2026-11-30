@@ -10,8 +10,8 @@
 //!
 //! | Spec | Method                 | Semantics |
 //! |------|------------------------|-----------|
-//! | §2.0 | [`BitCursor::read_b`]      | single bit → bool |
-//! | §2.0 | [`BitCursor::read_bb`]     | two-bit code 0..3 |
+//! | §2   | [`BitCursor::read_b`]      | single bit → bool |
+//! | §2   | [`BitCursor::read_bb`]     | two-bit code 0..3 |
 //! | §2.1 | [`BitCursor::read_3b`]     | three raw bits, 0..=7 |
 //! | §2.2 | [`BitCursor::read_bs`]     | bitshort: 00=16-bit / 01=8-bit / 10=0 / 11=256 |
 //! | §2.3 | [`BitCursor::read_bl`]     | bitlong: 00=32-bit / 01=8-bit / 10=0 / 11=reserved |
@@ -138,7 +138,7 @@ impl<'a> BitCursor<'a> {
     }
 
     // ================================================================
-    // §2.0 — B (1 bit)
+    // §2 — B (1 bit)
     // ================================================================
 
     /// Reads a `B` (single bit).
@@ -147,7 +147,7 @@ impl<'a> BitCursor<'a> {
     }
 
     // ================================================================
-    // §2.0 — BB (2 bits, used heavily as dispatch tag)
+    // §2 — BB (2 bits, used heavily as dispatch tag)
     // ================================================================
 
     /// Reads a `BB` (2-bit code).
@@ -162,7 +162,7 @@ impl<'a> BitCursor<'a> {
     // that stopped at the first zero bit, so it could only produce
     // {0, 2, 6, 7} — a set that cannot express a one-byte BLL. The one
     // place this crate reads a real `BLL` from a real file is the
-    // R2010+ entity graphics-preview size (§19.4.1), and on
+    // R2010+ entity graphics-preview size (§20.4.1), and on
     // `sample_AC1032.dwg` those fields require lengths of exactly 1 and
     // 2 bytes: the IMAGE at handle 0x662 stores `001` + `0x8C` = 140
     // bytes of preview, the MULTILEADER at handle 0x66E stores

@@ -1,5 +1,5 @@
 //! Walk the R2007+ MTEXT data fields and report the distance to the
-//! string-stream start bit after each one (ODA §19.1, §19.4.44).
+//! string-stream start bit after each one (ODA §20.1, §20.4.46).
 //!
 //! # What this proves
 //!
@@ -34,7 +34,7 @@ use dwg::{DwgFile, Version};
 /// MTEXT's fixed object type code (§5 Table 4).
 const OBJECT_TYPE_MTEXT: u16 = 0x2C;
 
-/// Position a cursor just past the object header (§19.1 prologue).
+/// Position a cursor just past the object header (§20.1 prologue).
 fn seek_past_object_header<'a>(raw: &'a [u8], version: Version) -> Result<BitCursor<'a>> {
     let mut c = BitCursor::new(raw);
     if version.is_r2010_plus() {

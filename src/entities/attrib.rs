@@ -1,4 +1,4 @@
-//! ATTRIB entity (§19.4.1bis) — attribute value instance attached to
+//! ATTRIB entity (§20.4.4) — attribute value instance attached to
 //! an INSERT. An ATTRIB is a TEXT with an extra tag (the attribute
 //! name) and flags indicating whether it is invisible, constant,
 //! verifiable, or preset.
@@ -10,7 +10,7 @@
 //!                            alignment / extrusion / thickness /
 //!                            oblique / rotation / height / width /
 //!                            text / generation / h_align / v_align
-//!                            layout as TEXT (§19.4.46)
+//!                            layout as TEXT (§20.4.3)
 //! TV   tag               -- the attribute name (e.g. "PRICE")
 //! BS   field_length       -- length-in-chars for verifiable attribs
 //! RC   flags             -- bits: 0x01 invisible, 0x02 constant,

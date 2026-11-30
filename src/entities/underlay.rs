@@ -1,4 +1,4 @@
-//! UNDERLAY entity family (§19.4.86) — PDF / DWF / DGN underlays.
+//! UNDERLAY entity family (no v5.4.1 prescription) — PDF / DWF / DGN underlays.
 //!
 //! UNDERLAY places an external document (PDF page, DWF sheet, or DGN
 //! design) beneath a drawing so it can be traced or referenced. The
@@ -115,7 +115,7 @@ impl Underlay {
 }
 
 /// Real UNDERLAY clip polygons are a handful of vertices. The cap
-/// matches the IMAGE entity (§19.4.35) to catch pathological inputs
+/// matches the IMAGE entity (§20.4.80) to catch pathological inputs
 /// without rejecting any realistic drawing.
 const UNDERLAY_MAX_CLIP_VERTS: usize = 100_000;
 

@@ -89,7 +89,9 @@ The plan is [`ROADMAP.md`](ROADMAP.md) and its milestones; every section of
 ODA spec v5.4.1 and its state on `main` is in
 [`docs/spec-coverage.md`](docs/spec-coverage.md), and each `missing` or
 `partial` row names the issue that tracks it. Cite spec sections by their
-v5.4.1 numbers. How issues are labelled and placed is in
+v5.4.1 numbers: CI's Spec coverage job runs `tools/ci/spec_citations.py`,
+which rejects a `§` citation that is not one of the v5.4.1 headings in
+[`docs/data/spec-sections.tsv`](docs/data/spec-sections.tsv). How issues are labelled and placed is in
 [`docs/maintaining.md`](docs/maintaining.md).
 
 Pick a starting point from the

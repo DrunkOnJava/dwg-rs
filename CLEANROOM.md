@@ -184,7 +184,7 @@ derived from the corpus's own data-stream boundary and documented in
 the modules; neither came from a third-party implementation.
 
 The "§19.6.12 (L6-12)" and "§19.6.6 (L6-14)" citations the two modules
-previously carried are withdrawn — the spec has no §19.6 chapter, and
+previously carried are withdrawn — the spec has no `§19.6` chapter, and
 §20.4 carries no standalone PLOTSETTINGS entry.
 
 ## 2026-08-30 — MLEADERSTYLE / view-style property names (Autodesk public documentation, recalled)
@@ -215,7 +215,7 @@ the freely-redistributable ODA specification prescribes the whole
 record, and every field name and type in
 `src/objects/acad_mlinestyle.rs` comes from that table. The
 "§19.6.4 (L6-13)" citation that module previously carried is withdrawn
-— the spec has no §19.6 chapter — along with the `BS`-where-the-spec-
+— the spec has no `§19.6` chapter — along with the `BS`-where-the-spec-
 prints-`CMC` reading that came with it.
 
 ## 2026-08-30 — ACIS entity record (ODA spec §20.4.41 + §24)
@@ -278,7 +278,7 @@ part of it.
   table `src/r21_lz.rs` transcribes as `COPY_BLOCKS`.
 - **§5.13** prescribes the two Reed-Solomon configurations and the
   interleaving rule.
-- **§19.1** prescribes the string-stream trailer that R2007 is located
+- **§20.1** prescribes the string-stream trailer that R2007 is located
   from; **§20.1** and **§20.4.1** prescribe the R13/R14 object and
   entity prefixes; **§20.4.21 / .44 / .45 / .52 / .54 / .58 / .64 /
   .68** prescribe the LINE, DICTIONARY, DICTIONARYWDFLT, BLOCK_HEADER,
@@ -338,7 +338,7 @@ both allowed above:
   stores `*Paper_Space` in both records. No structure, layout or code
   was taken from it — the field list, the string-stream arithmetic and
   the handle-stream anchor are all derived from the DWG bytes and from
-  §19.1 / §20.4.52 of the freely-redistributable ODA specification.
+  §20.1 / §20.4.52 of the freely-redistributable ODA specification.
   The file is not vendored into this repository.
 - **AutoCAD's anonymous-block naming convention** — `*D<n>`, `*T<n>`,
   `*U<n>` and `*Paper_Space<n>`, i.e. a family letter plus a decimal
@@ -1100,14 +1100,26 @@ crate: no source code of any DWG implementation was consulted, and nothing else
 was fetched from the agency or from the Internet Archive. None has an AutoCAD DXF
 twin, so they support boundary claims only, as the other R13 drawings do.
 
+## 2026-11-29 — The specification's section list (#106)
+
+`docs/data/spec-sections.tsv` lists the 313 numbered sections of ODA Open
+Design Specification for .dwg files v5.4.1: each section's number, its heading
+and the page it starts on, read from the headings of the public PDF named under
+"Allowed sources" (opendesign.com guest download, sha256
+`973628f353535b81a0be8a31f965bca4fb88b989127b2c1029d28f33be0f504b`, created
+2026-09-23, page 1 "Version 5.4.1"). Only those three facts are taken; no text
+of the specification is copied into the repository, and the PDF is not
+committed. `tools/ci/spec_citations.py` checks every `§` citation in the tree
+against the list, and the list against `docs/data/spec-coverage.tsv`.
+
 ## 2026-11-29 — HELIX, the SURFACE family, CAMERA, the DWF and DGN underlays and ACAD_PROPERTYSET_DATA: no recorded source, no longer dispatched
 
 The decoders in `src/entities/helix.rs`, `extruded_surface.rs`,
 `revolved_surface.rs`, `swept_surface.rs`, `lofted_surface.rs` and `camera.rs`,
 and in `src/objects/acad_property_set_data.rs`, came in with commits
 `b20882b8`, `8cbbf096` and `5dd43535` on 2026-04-20. Their comments credited
-ODA spec sections that v5.4.1 does not have (§19.4.76, §19.4.78 to §19.4.81,
-§19.4.92, §19.6.11; #106). The specification's text never mentions HELIX, the
+ODA spec sections that v5.4.1 does not have (`§19.4.76`, `§19.4.78` to
+`§19.4.81`, `§19.4.92`, `§19.6.11`; #106). The specification's text never mentions HELIX, the
 SURFACE classes or a property set, and names CAMERA only as header variables
 and fields of VIEW. No entry here records another source for these field
 lists, and none of them was derived by the 2026-10-26 method. The dispatcher

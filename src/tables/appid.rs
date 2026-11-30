@@ -1,4 +1,4 @@
-//! APPID table entry (§19.5.50) — registered application name used
+//! APPID table entry (§20.4.66) — registered application name used
 //! as a key in XDATA (extended entity data) appid handles.
 //!
 //! # Stream shape
@@ -31,7 +31,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<AppId> {
 }
 
 /// Decode an R2007+ APPID whose name lives in the object's string
-/// stream (ODA v5.4.1 §19.1 split layout, §20.4.50 APPID field table).
+/// stream (ODA v5.4.1 §20.1 split layout, §20.4.50 APPID field table).
 ///
 /// After the common object prefix the data stream carries only
 /// `B 64-flag`, `B xdep` and the trailing unknown `RC`; the name is the

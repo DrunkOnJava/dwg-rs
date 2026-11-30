@@ -1,9 +1,9 @@
-//! Bit-walk one LINE entity's object record against ODA §19.1 /
-//! §19.4.1 and report where the data stream actually ends.
+//! Bit-walk one LINE entity's object record against ODA §20.1 /
+//! §20.4.1 and report where the data stream actually ends.
 //!
 //! # What this proves
 //!
-//! §19.1 gives the object-record prologue as
+//! §20.1 gives the object-record prologue as
 //!
 //! ```text
 //! MS        object size in bytes            (stripped by the walker)

@@ -18,7 +18,7 @@
 //! BL  1    num_reactors           10 bits
 //! B   1    no xdictionary          1 bit
 //! B   0    no AcDs binary data     1 bit
-//! B   0    strings present         1 bit  (the §19.1 trailer)
+//! B   0    strings present         1 bit  (the §20.1 trailer)
 //! ```
 //!
 //! — 15 bits, nothing left for a field. `arc_2004.dwg` agrees: its
@@ -32,7 +32,7 @@ use crate::version::Version;
 /// The decoded ACDB_PLACEHOLDER — a marker with no fields of its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Placeholder {
-    /// `BL num_reactors` from the common object data (§19.4.2), the
+    /// `BL num_reactors` from the common object data (§20.1), the
     /// only number a placeholder record actually carries.
     pub num_reactors: u32,
 }

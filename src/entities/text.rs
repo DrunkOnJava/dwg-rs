@@ -162,7 +162,7 @@ fn read_r2000_fields(
 }
 
 /// Decode an R2007+ TEXT whose string lives in the object's string
-/// stream (ODA v5.4.1 §19.1 split layout, §20.4.3 TEXT field table).
+/// stream (ODA v5.4.1 §20.1 split layout, §20.4.3 TEXT field table).
 ///
 /// `object_body_start` is the bit just past the object header; this
 /// consumes the common entity preamble itself. Every field is read

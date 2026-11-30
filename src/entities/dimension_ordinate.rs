@@ -1,4 +1,4 @@
-//! DIMENSION (ordinate) — L4-21, ODA §19.4.23.
+//! DIMENSION (ordinate) — L4-21, ODA §20.4.23.
 //!
 //! Ordinate dimensions measure the X or Y offset of a feature from
 //! a known origin. One flag byte distinguishes X-type (bit 0 set)
@@ -29,7 +29,7 @@ pub enum OrdinateAxis {
     X,
 }
 
-/// Ordinate DIMENSION suffix (§19.4.23).
+/// Ordinate DIMENSION suffix (§20.4.23).
 #[derive(Debug, Clone, PartialEq)]
 pub struct DimensionOrdinateSuffix {
     pub feature_location: Point3D,
@@ -42,7 +42,7 @@ pub struct DimensionOrdinateSuffix {
 impl DimensionOrdinateSuffix {
     /// Interpret the flag byte as an axis indicator.
     ///
-    /// Per ODA v5.4.1 §19.4.23, bit 0 set ⇒ X-type, clear ⇒ Y-type.
+    /// Per ODA v5.4.1 §20.4.23, bit 0 set ⇒ X-type, clear ⇒ Y-type.
     /// Other bits are reserved and preserved in [`Self::flags`].
     pub fn axis(&self) -> OrdinateAxis {
         if self.flags & 0x01 != 0 {

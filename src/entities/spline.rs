@@ -1,4 +1,4 @@
-//! SPLINE entity (§19.4.44) — NURBS curve (non-uniform rational
+//! SPLINE entity (§20.4.40) — NURBS curve (non-uniform rational
 //! B-spline).
 //!
 //! SPLINE stores either a *fit* form (a list of points the curve
@@ -209,7 +209,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<Spline> {
 }
 
 /// Decode an R2010+ SPLINE and check it ends exactly on the record's
-/// data-stream boundary (§19.1). SPLINE carries no `TV`, so the check
+/// data-stream boundary (§20.1). SPLINE carries no `TV`, so the check
 /// is the only thing the split streams contribute — but it is what
 /// turns a wrong field list into an error instead of plausible
 /// geometry.

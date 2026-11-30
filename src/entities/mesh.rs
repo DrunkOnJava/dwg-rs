@@ -56,7 +56,7 @@
 //! ## The trailing count (2026-10-26, #71)
 //!
 //! After the last crease both records leave exactly two bits, `10`,
-//! before the §19.1 *strings present* flag. `10` is the zero code of a
+//! before the §20.1 *strings present* flag. `10` is the zero code of a
 //! `BS`, a `BL` and a `BD` alike, which is why §7i of ARCHITECTURE.md
 //! left it unread and both records erroring at `delta -2`. AutoCAD's DXF
 //! export of the same drawing settles it: the `AcDbSubDMesh` group ends

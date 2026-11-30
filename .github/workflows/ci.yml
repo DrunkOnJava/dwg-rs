@@ -696,6 +696,11 @@ jobs:
       # v5.4.1 and agree with docs/data/spec-coverage.tsv (#105).
       - name: Every spec section has a row, and the page matches its data
         run: python3 tools/ci/spec_coverage.py --check
+      # Every § citation in the tree must name a section of v5.4.1
+      # (docs/data/spec-sections.tsv, read from the spec's headings), and the
+      # coverage table's rows must agree with that list (#106).
+      - name: Every spec citation names a v5.4.1 section
+        run: python3 -I tools/ci/spec_citations.py
       # Lanes land ARCHITECTURE.md sections in parallel with strict
       # up-to-date off, so two PRs can each add the same `## 7x.`.
       - name: ARCHITECTURE.md's numbered sections run in order

@@ -144,8 +144,8 @@ the current capability matrix.
 - LAYER, LTYPE, STYLE, VIEW, UCS, VPORT, APPID, DIMSTYLE.
 - BLOCK_RECORD.
 - R2004 (AC1018) object prologue: the `RL` object-data-size-in-bits
-  field (§19.1) is read across the whole R2000..R2007 band, and the
-  non-entity common object data (§19.4.2 — EED chain, `BL` reactor
+  field (§20.1) is read across the whole R2000..R2007 band, and the
+  non-entity common object data (§20.1 — EED chain, `BL` reactor
   count, xdictionary flag) is consumed before every pre-R2007 table
   decoder. `RawObject::obj_size_bits` exposes the field as the
   pre-R2010 analogue of the string-stream start bit.
@@ -300,7 +300,7 @@ of this page is current, and README.md lists the types still skipped.
   | Band | Boundary | Checked |
   |---|---|---|
   | R2010 / R2013 / R2018 | string-stream start, or handle-stream start − 1 | **all types** |
-  | R2007 | string-stream start, located from the §19.1 `RL` (#65) | **all types** |
+  | R2007 | string-stream start, located from the §20.1 `RL` (#65) | **all types** |
   | R2000 / R2004 | `RL` object-data-size-in-bits, from the object prologue | **all types** |
   | R13 / R14 | the same `RL`, which §20.4.1 places inside the common entity data instead | **all types** |
 

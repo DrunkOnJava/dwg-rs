@@ -1,4 +1,4 @@
-//! Non-entity, non-table object decoders (spec §19.5.x, §19.6.x).
+//! Non-entity, non-table object decoders (spec §20.4).
 //!
 //! These are the structural objects that hold cross-references
 //! between everything else in a DWG: the named-object DICTIONARY
@@ -14,15 +14,15 @@
 //! |--------------------------|---------------------------|------------------|
 //! | CELLSTYLEMAP             | [`acad_cell_style_map`]   | §20.4.102        |
 //! | ACDBDETAILVIEWSTYLE      | [`acad_detail_view_style`]| none — measured  |
-//! | ACAD_GROUP               | [`acad_group`]            | §19.6.7 (L6-11)  |
+//! | ACAD_GROUP               | [`acad_group`]            | §20.4.72 (L6-11) |
 //! | LAYOUT                   | [`acad_layout`]           | §20.4.84         |
 //! | ACAD_MATERIAL            | [`acad_material`]         | none — derived from AutoCAD output |
 //! | ACDB(ASSOC)PERSSUBENTMANAGER | [`pers_subent`]       | none — measured  |
 //! | MLEADERSTYLE             | [`acad_mleader_style`]    | none — measured  |
 //! | MLINESTYLE               | [`acad_mlinestyle`]       | §20.4.73         |
 //! | PLOTSETTINGS             | [`acad_plot_settings`]    | §20.4.84 (block) |
-//! | ACAD_PROPERTYSET_DATA    | [`acad_property_set_data`]| §19.6.11 (L7-07) |
-//! | ACAD_SCALE               | [`acad_scale`]            | §19.6.8 (L6-15)  |
+//! | ACAD_PROPERTYSET_DATA    | [`acad_property_set_data`]| — (L7-07)        |
+//! | ACAD_SCALE               | [`acad_scale`]            | §20.4.92 (L6-15) |
 //! | TABLESTYLE               | [`acad_table_style`]      | §20.4.101        |
 //! | cell styles              | [`table_cell_style`]      | §20.4.101.3-4    |
 //! | TABLECONTENT             | [`table_content`]         | §20.4.97         |
@@ -38,19 +38,19 @@
 //! | ACDBSECTIONVIEWSTYLE     | [`acad_section_view_style`]| none — measured |
 //! | ACAD_VISUALSTYLE         | [`acad_visual_style`]     | none — measured, every release |
 //! | class-map extension      | [`class_map_extension`]   | §5.7 (L7-03)     |
-//! | *_CONTROL                | [`control`]               | §19.5.1..§19.5.10|
-//! | custom-dict entries      | [`custom_dict_entry`]     | §19.5.19 (L7-06) |
-//! | ACDB_PLACEHOLDER         | [`placeholder`]           | §19.5.x          |
+//! | *_CONTROL                | [`control`]               | §20.4.51..69     |
+//! | custom-dict entries      | [`custom_dict_entry`]     | §20.4.44 (L7-06) |
+//! | ACDB_PLACEHOLDER         | [`placeholder`]           | —                |
 //! | RASTERVARIABLES          | [`image_raster_variables`]      | §20.4.91         |
-//! | DICTIONARY               | [`dictionary`]            | §19.5.19         |
-//! | DICTIONARYVAR            | [`dictionary_var`]        | §19.6.x          |
+//! | DICTIONARY               | [`dictionary`]            | §20.4.44         |
+//! | DICTIONARYVAR            | [`dictionary_var`]        | §20.4.74         |
 //! | IMAGEDEF_REACTOR         | [`image_def_reactor`]     | §20.4.82         |
-//! | proxy entity             | [`proxy_entity`]          | §19.4.91 (L7-04) |
+//! | proxy entity             | [`proxy_entity`]          | §20.4.90 (L7-04) |
 //! | VP_ENT_HDR               | [`control_vp_ent_hdr`]            | §20.4.70         |
-//! | proxy object             | [`proxy_object`]          | §19.4.91 (L7-05) |
-//! | XData                    | [`xdata`]                 | §3.5 (L7-01)     |
+//! | proxy object             | [`proxy_object`]          | §20.4.90 (L7-05) |
+//! | XData                    | [`xdata`]                 | §28 (L7-01)      |
 //! | SPATIAL_FILTER           | [`clip_spatial_filter`]        | §20.4.94         |
-//! | XRECORD                  | [`xrecord`]               | §19.6.5 (L7-02)  |
+//! | XRECORD                  | [`xrecord`]               | §20.4.104 (L7-02)|
 //! | SORTENTSTABLE            | [`block_sortents_table`]        | §20.4.93         |
 //!
 //! # Reachability and the R2007+ split stream

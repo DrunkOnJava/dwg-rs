@@ -1,4 +1,4 @@
-//! CAMERA entity (§19.4.92) — R2007+.
+//! CAMERA entity (no v5.4.1 prescription) — R2007+.
 //!
 //! CAMERA is largely an anchor for an associated named view: most of
 //! what a user thinks of as "the camera" (target, up vector, lens

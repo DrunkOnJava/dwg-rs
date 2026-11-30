@@ -1,5 +1,5 @@
 //! SWEPTSURFACE entity — ODA Open Design Specification v5.4.1
-//! §19.4.80 (L4-39 in the entity inventory).
+//! (no v5.4.1 prescription; L4-39 in the entity inventory).
 //!
 //! A swept surface is a profile translated along an arbitrary path
 //! (another entity — line, arc, spline, polyline, …). Unlike
@@ -17,7 +17,7 @@
 //!
 //! # Handle storage
 //!
-//! Per spec §19.4.1 and §2.13, the path entity reference is a
+//! Per spec §2.13, the path entity reference is a
 //! handle (4-bit code + 4-bit counter + up to 15 bytes). The handle
 //! is consumed as raw bits at this point in the stream; resolution
 //! into a concrete `RawObject` is deferred to a later pass once the
@@ -29,7 +29,7 @@ use crate::bitcursor::{BitCursor, Handle};
 use crate::entities::modeler::{SatBlob, decode_sat_blob};
 use crate::error::{Error, Result};
 
-/// Alignment option for the sweep path (BB enum, §19.4.80).
+/// Alignment option for the sweep path (BB enum).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AlignOption {
     /// 0 — do not align the profile to the path; profile keeps its

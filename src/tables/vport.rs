@@ -1,4 +1,4 @@
-//! VPORT table entry (ODA Open Design Specification v5.4.1 §19.5.8,
+//! VPORT table entry (ODA Open Design Specification v5.4.1 §20.4.64,
 //! L6-08) — viewport preset for model-space layout.
 //!
 //! A VPORT stores the viewport's lower-left/upper-right screen
@@ -7,7 +7,7 @@
 //!
 //! # Scope — rendering-essential subset
 //!
-//! Like VIEW (§19.5.7), VPORT carries a long tail of visual-style,
+//! Like VIEW (§20.4.60), VPORT carries a long tail of visual-style,
 //! snap, and grid fields. This decoder covers the subset a renderer
 //! needs to reconstruct the viewport camera + screen rectangle +
 //! snap/grid state. The structure mirrors VIEW with additional
@@ -293,7 +293,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<VportEntry> {
 }
 
 /// Decode an R2007+ VPORT whose name lives in the object's string
-/// stream (ODA v5.4.1 §19.1 split layout, §20.4.8 VPORT field table).
+/// stream (ODA v5.4.1 §20.1 split layout, §20.4.8 VPORT field table).
 ///
 /// Data stream after the common object prefix:
 ///

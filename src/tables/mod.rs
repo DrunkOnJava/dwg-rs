@@ -1,4 +1,4 @@
-//! Symbol-table entry decoders (spec §19.5.x).
+//! Symbol-table entry decoders (spec §20.4).
 //!
 //! Symbol tables map a 32-bit handle to a named record. Each table
 //! kind has its own entry shape:

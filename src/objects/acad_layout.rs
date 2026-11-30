@@ -14,7 +14,7 @@
 //! record opens with the plot-settings block (each row glossed
 //! `plotsettings …`; see [`crate::objects::acad_plot_settings`]) and
 //! then continues with LAYOUT's own fields. The module previously
-//! cited "§19.6.12 (L6-12)" — the spec has no §19.6 chapter — and its
+//! cited "§19.6.12 (L6-12)" — the spec has no `§19.6` chapter — and its
 //! field list omitted the six margin/paper `BD`s, the paper-size and
 //! plot-view `TV`s and the shade-plot triple, so it could not close on
 //! any real record. That list is withdrawn.

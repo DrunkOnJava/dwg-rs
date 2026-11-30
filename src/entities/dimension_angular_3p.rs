@@ -1,4 +1,4 @@
-//! DIMENSION (angular, 3-point) — L4-20, ODA §19.4.21.
+//! DIMENSION (angular, 3-point) — L4-20, ODA §20.4.26.
 //!
 //! Three-point angular dimension: a vertex and two extension points
 //! define the angle. The dimension line follows an arc centered at
@@ -18,7 +18,7 @@ use crate::entities::{Point3D, read_bd3};
 use crate::error::Result;
 use crate::version::Version;
 
-/// Angular-3-point DIMENSION suffix (§19.4.21).
+/// Angular-3-point DIMENSION suffix (§20.4.26).
 #[derive(Debug, Clone, PartialEq)]
 pub struct DimensionAngular3PSuffix {
     pub center: Point3D,

@@ -1,5 +1,5 @@
 //! ACAD_PROPERTYSET_DATA — BIM-style tagged metadata attached to
-//! entities by AutoCAD Architecture / MEP (spec §19.6.11).
+//! entities by AutoCAD Architecture / MEP (no v5.4.1 prescription).
 //!
 //! Property sets are the vertical applications' answer to IFC
 //! psets: each entity can carry one or more named property-set
@@ -40,7 +40,7 @@ use crate::version::Version;
 /// Sanity cap on property count per set.
 pub const MAX_PROPERTIES: usize = 1000;
 
-/// Data-type tag for a single property value, per spec §19.6.11.
+/// Data-type tag for a single property value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PropertyDataType {
     Integer = 1,
@@ -51,7 +51,7 @@ pub enum PropertyDataType {
 }
 
 impl PropertyDataType {
-    /// Maps the property data-type code (spec §19.6.11: 1 integer, 2 real, 3 text, 4 enum, 5 date); anything else is an error.
+    /// Maps the property data-type code (1 integer, 2 real, 3 text, 4 enum, 5 date); anything else is an error.
     pub fn from_raw(raw: u32) -> Result<Self> {
         match raw {
             1 => Ok(Self::Integer),
@@ -60,7 +60,7 @@ impl PropertyDataType {
             4 => Ok(Self::Enum),
             5 => Ok(Self::Date),
             _ => Err(Error::SectionMap(format!(
-                "ACAD_PROPERTYSET_DATA data_type {raw} outside spec §19.6.11 range 1..=5"
+                "ACAD_PROPERTYSET_DATA data_type {raw} outside the range 1..=5"
             ))),
         }
     }

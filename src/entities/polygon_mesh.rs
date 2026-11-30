@@ -1,4 +1,4 @@
-//! POLYGON_MESH entity (§19.4.30) — legacy M×N indexed polygon mesh.
+//! POLYGON_MESH entity (§20.4.34) — legacy M×N indexed polygon mesh.
 //!
 //! A POLYGON_MESH header stores the (M, N) dimensions of an indexed
 //! surface patch plus closed-direction flags. The vertex grid itself

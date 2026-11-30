@@ -1,4 +1,4 @@
-//! IMAGE entity (§19.4.35) — external raster image reference.
+//! IMAGE entity (§20.4.80) — external raster image reference.
 //!
 //! IMAGE places a raster image (PNG, JPEG, TIFF) into a drawing.
 //! The image bits themselves live in an external file (or an

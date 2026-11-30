@@ -25,7 +25,7 @@
 //! ```
 //!
 //! An earlier revision of this module cited "§19.6.4 (L6-13)" — the
-//! spec has no §19.6 chapter — and read `BS` where §20.4.73 prints
+//! spec has no `§19.6` chapter — and read `BS` where §20.4.73 prints
 //! `CMC` for both colour fields, which is 42 bits short per record on
 //! every real file. The citation is withdrawn and the field list is the
 //! §20.4.73 one.

@@ -1,4 +1,4 @@
-//! SOLID entity (§19.4.43) — 3 or 4 corner filled quad/triangle.
+//! SOLID entity (§20.4.35) — 3 or 4 corner filled quad/triangle.
 //!
 //! # Stream shape
 //!

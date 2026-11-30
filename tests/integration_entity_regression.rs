@@ -45,7 +45,7 @@ const VERSIONS: &[Version] = &[
 ];
 
 // ========================================================================
-// LINE (§19.4.20) — version-independent payload
+// LINE (§20.4.21) — version-independent payload
 // ========================================================================
 
 fn build_line_payload() -> Vec<u8> {
@@ -82,7 +82,7 @@ fn line_decodes_identically_across_r2000_r2018() {
 }
 
 // ========================================================================
-// CIRCLE (§19.4.8)
+// CIRCLE (§20.4.20)
 // ========================================================================
 
 fn build_circle_payload() -> Vec<u8> {
@@ -113,7 +113,7 @@ fn circle_decodes_identically_across_r2000_r2018() {
 }
 
 // ========================================================================
-// ARC (§19.4.2)
+// ARC (§20.4.18)
 // ========================================================================
 
 fn build_arc_payload() -> Vec<u8> {
@@ -147,7 +147,7 @@ fn arc_decodes_identically_across_r2000_r2018() {
 }
 
 // ========================================================================
-// ELLIPSE (§19.4.17)
+// ELLIPSE (§20.4.39)
 // ========================================================================
 
 fn build_ellipse_payload() -> Vec<u8> {
@@ -185,7 +185,7 @@ fn ellipse_decodes_identically_across_r2000_r2018() {
 }
 
 // ========================================================================
-// POINT (§19.4.27)
+// POINT (§20.4.31)
 // ========================================================================
 
 fn build_point_payload() -> Vec<u8> {
@@ -214,7 +214,7 @@ fn point_decodes_identically_across_r2000_r2018() {
 }
 
 // ========================================================================
-// INSERT (§19.4.34)
+// INSERT (§20.4.9)
 // ========================================================================
 
 fn build_insert_payload() -> Vec<u8> {
@@ -248,7 +248,7 @@ fn insert_decodes_identically_across_r2000_r2018() {
 }
 
 // ========================================================================
-// LWPOLYLINE (§19.4.25)
+// LWPOLYLINE (§20.4.85)
 // ========================================================================
 
 fn build_lwpolyline_payload() -> Vec<u8> {
@@ -280,12 +280,12 @@ fn lwpolyline_decodes_identically_across_r2000_r2018() {
 }
 
 // ========================================================================
-// SPLINE (§19.4.44) — version-gated extra fields for R2013+
+// SPLINE (§20.4.40) — version-gated extra fields for R2013+
 // ========================================================================
 
 /// Build a fit-scenario SPLINE payload that adapts to the target
 /// version: R2013+ insert two extra BL fields (flag1, knot_param)
-/// between scenario and degree per §19.4.44.
+/// between scenario and degree per §20.4.40.
 fn build_spline_payload(version: Version) -> Vec<u8> {
     let mut w = BitWriter::new();
     w.write_bl(2); // scenario = fit
@@ -350,7 +350,7 @@ fn spline_decodes_with_version_gated_preamble() {
 }
 
 // ========================================================================
-// TEXT (§19.4.46) — version-gated TV (UTF-16 on R2007+)
+// TEXT (§20.4.3) — version-gated TV (UTF-16 on R2007+)
 // ========================================================================
 
 /// Build a minimal TEXT stream. The TV field is the only version-
@@ -394,7 +394,7 @@ fn text_decodes_with_version_gated_tv() {
 }
 
 // ========================================================================
-// HATCH (§19.4.75) — honest-partial note.
+// HATCH (§20.4.75) — honest-partial note.
 //
 // HATCH's payload starts with a version-gated R2004+ gradient-fill
 // block, then a TV pattern name. `tables::read_tv` is `pub(crate)` and

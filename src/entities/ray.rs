@@ -1,4 +1,4 @@
-//! RAY entity (§19.4.48) — infinite half-line.
+//! RAY entity (§20.4.42) — infinite half-line.
 //!
 //! # Stream shape
 //!

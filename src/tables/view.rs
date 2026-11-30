@@ -1,9 +1,9 @@
-//! VIEW table entry (ODA Open Design Specification v5.4.1 §19.5.7,
+//! VIEW table entry (ODA Open Design Specification v5.4.1 §20.4.60,
 //! L6-07) — named saved 3D camera setup.
 //!
 //! # Scope — rendering-essential subset
 //!
-//! VIEW is one of the richest symbol-table entries (§19.5.7 lists ~25
+//! VIEW is one of the richest symbol-table entries (§20.4.60 lists ~25
 //! fields, with ~10 gated on R2007+ perspective/visual-style work). For
 //! the initial read pipeline we implement the fields a 2D/3D viewer or
 //! round-trip tool needs to reproduce the camera and its clipping:
@@ -126,7 +126,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<ViewEntry> {
 }
 
 /// Decode an R2007+ VIEW whose name lives in the object's string stream
-/// (ODA v5.4.1 §19.1 split layout, §20.4.7 VIEW field table).
+/// (ODA v5.4.1 §20.1 split layout, §20.4.7 VIEW field table).
 ///
 /// Data stream after the common object prefix:
 ///

@@ -1,4 +1,4 @@
-//! Entity decoders — spec §19.4.x.
+//! Entity decoders — spec §20.4.x.
 //!
 //! Each submodule parses one entity type's type-specific payload. The
 //! caller is expected to have already consumed the object header
@@ -9,34 +9,34 @@
 //!
 //! | Entity         | Module            | Spec section |
 //! |----------------|-------------------|--------------|
-//! | LINE           | [`self::line`]    | §19.4.20     |
-//! | POINT          | [`point`]         | §19.4.27     |
-//! | CIRCLE         | [`circle`]        | §19.4.8      |
-//! | ARC            | [`arc`]           | §19.4.2      |
-//! | ELLIPSE        | [`ellipse`]       | §19.4.17     |
-//! | LWPOLYLINE     | [`lwpolyline`]    | §19.4.25     |
-//! | MESH           | [`mesh`]          | §19.4.66     |
-//! | MLINE          | [`mline`]         | §19.4.71     |
-//! | POLYFACE_MESH  | [`polyface_mesh`] | §19.4.29     |
-//! | POLYGON_MESH   | [`polygon_mesh`]  | §19.4.30     |
-//! | POLYLINE_3D    | [`polyline`]      | §19.4.46     |
-//! | VERTEX_*       | [`vertex`]        | §19.4.55-59  |
+//! | LINE           | [`self::line`]    | §20.4.21     |
+//! | POINT          | [`point`]         | §20.4.31     |
+//! | CIRCLE         | [`circle`]        | §20.4.20     |
+//! | ARC            | [`arc`]           | §20.4.18     |
+//! | ELLIPSE        | [`ellipse`]       | §20.4.39     |
+//! | LWPOLYLINE     | [`lwpolyline`]    | §20.4.85     |
+//! | MESH           | [`mesh`]          | —            |
+//! | MLINE          | [`mline`]         | §20.4.50     |
+//! | POLYFACE_MESH  | [`polyface_mesh`] | §20.4.33     |
+//! | POLYGON_MESH   | [`polygon_mesh`]  | §20.4.34     |
+//! | POLYLINE_3D    | [`polyline`]      | §20.4.17     |
+//! | VERTEX_*       | [`vertex`]        | §20.4.11-15  |
 //! | ACAD_TABLE     | [`acad_table`]    | §20.4.96.2   |
-//! | SEQEND         | [`seqend`]        | §19.4.6      |
+//! | SEQEND         | [`seqend`]        | §20.4.8      |
 //! | SHAPE          | [`shape`]         | §20.4.37     |
-//! | IMAGE          | [`image`]         | §19.4.35     |
-//! | IMAGEDEF       | [`imagedef`]      | §19.5.26     |
-//! | PROXY ENTITY   | [`proxy_entity_passthrough`] | §19.4.91 |
-//! | TEXT           | [`text`]          | §19.4.46     |
-//! | INSERT         | [`insert`]        | §19.4.34     |
-//! | RAY            | [`ray`]           | §19.4.48     |
-//! | XLINE          | [`xline`]         | §19.4.58     |
-//! | SOLID          | [`solid`]         | §19.4.43     |
-//! | 3DFACE         | [`three_d_face`]  | §19.4.32     |
-//! | 3DSOLID        | [`three_d_solid`] | §19.4.42     |
-//! | REGION         | [`region`]        | §19.4.43     |
-//! | BODY           | [`body`]          | §19.4.44     |
-//! | VIEWPORT (stub)| [`viewport`]      | §19.4.60     |
+//! | IMAGE          | [`image`]         | §20.4.80     |
+//! | IMAGEDEF       | [`imagedef`]      | §20.4.81     |
+//! | PROXY ENTITY   | [`proxy_entity_passthrough`] | §20.4.90 |
+//! | TEXT           | [`text`]          | §20.4.3      |
+//! | INSERT         | [`insert`]        | §20.4.9      |
+//! | RAY            | [`ray`]           | §20.4.42     |
+//! | XLINE          | [`xline`]         | §20.4.43     |
+//! | SOLID          | [`solid`]         | §20.4.35     |
+//! | 3DFACE         | [`three_d_face`]  | §20.4.32     |
+//! | 3DSOLID        | [`three_d_solid`] | §20.4.41     |
+//! | REGION         | [`region`]        | §20.4.41     |
+//! | BODY           | [`body`]          | §20.4.41     |
+//! | VIEWPORT (stub)| [`viewport`]      | §20.4.38     |
 //!
 //! # Shared types
 //!

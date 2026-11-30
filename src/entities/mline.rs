@@ -1,4 +1,4 @@
-//! MLINE entity (§19.4.71) — multi-line entity.
+//! MLINE entity (§20.4.50) — multi-line entity.
 //!
 //! MLINE renders as N parallel line elements that share a set of
 //! vertex positions along one path. Each vertex carries per-element
@@ -8,7 +8,7 @@
 //! The top-level structure is well-defined; the per-vertex × per-line
 //! inner loops are preserved here as raw bit-length-tagged sub-record
 //! bundles rather than fully decoded per-element payloads. This is an
-//! honest partial decode — spec §19.4.71 documents the inner shape
+//! honest partial decode — spec §20.4.50 documents the inner shape
 //! but observed real-world files exercise it rarely enough that a
 //! fully-typed decode here would ship untested code for code's sake.
 //!
@@ -59,7 +59,7 @@
 //! The per-vertex × per-line sub-record bundles are NOT further
 //! expanded into named fields — they are stored as
 //! [`MlineVertexSubrecord`] instances containing the parameter counts
-//! and raw `Vec<f64>` parameter arrays. Spec §19.4.71 is authoritative
+//! and raw `Vec<f64>` parameter arrays. Spec §20.4.50 is authoritative
 //! for how to interpret those parameters when a caller needs them.
 
 use crate::bitcursor::BitCursor;
@@ -77,7 +77,7 @@ const CAP_VERTS: usize = 100_000;
 const CAP_SEGMENT_PARAMS: usize = 1_024;
 const CAP_AREA_FILL_PARAMS: usize = 1_024;
 
-/// Justification type (§19.4.71 — MLINEJUST in AutoCAD terminology).
+/// Justification type (§20.4.50 — MLINEJUST in AutoCAD terminology).
 ///
 /// Values outside `{0, 1, 2}` land in [`Justification::Unknown`]
 /// rather than rejecting — the spec reserves the top 6 bits for
