@@ -69,7 +69,7 @@ there and a license-clean candidate is picked.
 entity list; this slot exists to demonstrate the full `HATCH`
 boundary-path tree, not a simplified version.
 
-**Gate.** `HATCH` boundary-path decoder (ODA spec §26.4) — the
+**Gate.** `HATCH` boundary-path decoder (ODA spec §20.4.75) — the
 current implementation returns `Error::Unsupported` when
 `num_paths > 0`. That guard is intentional and will be lifted only
 when the tree walker is correct.

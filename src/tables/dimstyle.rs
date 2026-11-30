@@ -1,4 +1,4 @@
-//! DIMSTYLE table entry (ODA Open Design Specification v5.4.1 §19.5.5,
+//! DIMSTYLE table entry (ODA Open Design Specification v5.4.1 §20.4.68,
 //! L6-05) — dimension style.
 //!
 //! DIMSTYLE carries ~75 dimension-variable fields (dimscale, dimasz,
@@ -32,7 +32,7 @@
 //!
 //! Fields past `dimupt` are left in the stream — callers that need the
 //! full record must layer a more specific decoder on top. This is a
-//! deliberate scope cut: §19.5.5 has no stable layout change between
+//! deliberate scope cut: §20.4.68 has no stable layout change between
 //! R2000 and R2018 for these 15 slots, but fields past slot 15 shift
 //! position by version and are best read as a version-gated second
 //! pass.
@@ -432,7 +432,7 @@ fn read_r2000_inline(
 }
 
 /// Decode an R2007+ DIMSTYLE whose `TV` fields live in the object's
-/// string stream (ODA v5.4.1 §19.1 split layout, §20.4.5 DIMSTYLE
+/// string stream (ODA v5.4.1 §20.1 split layout, §20.4.5 DIMSTYLE
 /// field table).
 ///
 /// Unlike the pre-R2007 [`decode`], this reads the *whole* ~70-field

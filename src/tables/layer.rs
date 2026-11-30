@@ -167,7 +167,7 @@ pub const LAYER_VALUE_PLOT: i16 = 0x10;
 pub const LAYER_VALUE_LINEWEIGHT_SHIFT: u32 = 5;
 
 /// Decode an R2007+ LAYER whose name lives in the object's string
-/// stream (ODA v5.4.1 §19.1 split layout, §20.4.53 LAYER field table).
+/// stream (ODA v5.4.1 §20.1 split layout, §20.4.53 LAYER field table).
 ///
 /// Data stream after the common object prefix:
 ///

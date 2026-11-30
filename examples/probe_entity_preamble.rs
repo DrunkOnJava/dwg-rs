@@ -1,4 +1,4 @@
-//! Where does the R2007+ common entity preamble (§19.4.1) end, and
+//! Where does the R2007+ common entity preamble (§20.4.1) end, and
 //! does the graphics-preview block use an `RL` or a `BLL` size?
 //!
 //! # What this measures

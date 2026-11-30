@@ -8,7 +8,7 @@
 //! carries **no separate prescription** for it — the object chapter
 //! runs `20.4.1 Common Entity Data` … `20.4.104 XRECORD` and has no
 //! PLOTSETTINGS entry. (An earlier revision of this module cited
-//! "§19.6.6 (L6-14)"; the spec has no §19.6 chapter at all.)
+//! "§19.6.6 (L6-14)"; the spec has no `§19.6` chapter at all.)
 //!
 //! The field list *is* prescribed, once: **§20.4.84 LAYOUT** opens with
 //! the whole plot-settings block — every field below carries the

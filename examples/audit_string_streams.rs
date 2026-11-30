@@ -3,7 +3,7 @@
 //! # What this proves
 //!
 //! From R2007 an object's variable-text fields move out of the data
-//! stream into a per-object string stream (§19.1). A decoder that still
+//! stream into a per-object string stream (§20.1). A decoder that still
 //! reads `TV` inline does not error — it returns whatever bits sit at
 //! that position, which is why `MTEXT` returned a one-character string
 //! for every record before it was ported.

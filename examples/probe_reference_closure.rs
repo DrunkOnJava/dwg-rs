@@ -70,7 +70,7 @@ use std::collections::BTreeMap;
 use std::env;
 use std::process::ExitCode;
 
-/// DICTIONARY object type code (spec §19.4 table).
+/// DICTIONARY object type code (spec §20.3).
 const TYPE_DICTIONARY: u16 = 0x2A;
 
 fn main() -> ExitCode {

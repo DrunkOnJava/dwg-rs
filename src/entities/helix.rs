@@ -1,4 +1,4 @@
-//! HELIX entity — ODA Open Design Specification v5.4.1 §19.4.76
+//! HELIX entity — ODA Open Design Specification v5.4.1 has no prescription for it
 //! (L4-41 in the entity inventory).
 //!
 //! Unlike the SURFACE family, HELIX is purely parametric — there is
@@ -34,7 +34,7 @@ use crate::error::{Error, Result};
 /// fully specified by any three of {radius, turns, turn_height,
 /// axis_length, slope}; the constraint flag picks which of the five
 /// is computed from the others. Only values 0..=2 are valid per
-/// §19.4.76 — AutoCAD exposes the same trichotomy in its UI as
+/// AutoCAD exposes the same trichotomy in its UI as
 /// "Turn Height / Turns / Height" in the HELIX dialog.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ConstrainType {

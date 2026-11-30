@@ -1,4 +1,4 @@
-//! UCS table entry (ODA Open Design Specification v5.4.1 §19.5.6,
+//! UCS table entry (ODA Open Design Specification v5.4.1 §20.4.62,
 //! L6-06) — user coordinate system.
 //!
 //! A UCS stores three 3D points (origin + X axis + Y axis) that
@@ -14,7 +14,7 @@
 //! BD3    x_axis_direction
 //! BD3    y_axis_direction
 //! BD     elevation            -- R2000+; WCS Z of the origin plane
-//! BS     ortho_view_type      -- R2000+; 0..=6 per §19.5.6 (0 none, 1 top,
+//! BS     ortho_view_type      -- R2000+; 0..=6 per §20.4.62 (0 none, 1 top,
 //!                                 2 bottom, 3 front, 4 back, 5 left, 6 right)
 //! H      base_ucs_handle      -- R2000+; 0 when this UCS is not inherited
 //! ```
@@ -31,7 +31,7 @@ use crate::error::{Error, Result};
 use crate::tables::{TableEntryHeader, modern, read_table_entry_header};
 use crate::version::Version;
 
-/// Highest valid `ortho_view_type` value per ODA §19.5.6.
+/// Highest valid `ortho_view_type` value per ODA §20.4.62.
 pub const MAX_ORTHO_VIEW_TYPE: i16 = 6;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -90,7 +90,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<UcsEntry> {
 }
 
 /// Decode an R2007+ UCS whose name lives in the object's string stream
-/// (ODA v5.4.1 §19.1 split layout, §20.4.6 UCS field table).
+/// (ODA v5.4.1 §20.1 split layout, §20.4.6 UCS field table).
 ///
 /// Data stream after the common object prefix:
 ///

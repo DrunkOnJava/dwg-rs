@@ -1,4 +1,4 @@
-//! Common entity data (spec §19.4.1) — the shared preamble every
+//! Common entity data (spec §20.4.1) — the shared preamble every
 //! drawable entity (LINE, CIRCLE, INSERT, TEXT, ...) writes before
 //! its type-specific body.
 //!
@@ -151,7 +151,7 @@ pub struct CommonEntityData {
     pub material_flag: u8,
     /// R2007+ shadow flags byte (0 for earlier versions).
     pub shadow_flags: u8,
-    /// 16-bit "invisibility" mask (spec §19.4.1 bit 0 = invisible).
+    /// 16-bit "invisibility" mask (spec §20.4.1, bit 0 = invisible).
     pub invisibility: i16,
     /// `Nolinks`: when clear (R13 to R2000), the handle stream holds the
     /// previous and next entity handles before the layer.
@@ -174,7 +174,7 @@ pub struct CommonEntityData {
     /// R2010+: the full, face and edge visual style flags.
     pub visual_style_flags: [bool; 3],
     /// R2000+ lineweight byte (encoded — not millimeters, see
-    /// `DxfLineweight` in §19.4.82). For pre-R2000, 0.
+    /// `DxfLineweight`; the field is in §20.4.1). For pre-R2000, 0.
     pub lineweight: u8,
     /// Did a graphics preview block precede the mode bits? If true,
     /// the preview bytes have already been skipped past by this
@@ -199,7 +199,7 @@ pub struct CommonEntityData {
 
 /// Consume the extended entity data (EED) chain — a stream of
 /// `<BS size, H appid, RC*size payload>` groups terminated by
-/// `size == 0` (§19.4.1). Returns whether any group was present.
+/// `size == 0` (§20.4.1). Returns whether any group was present.
 ///
 /// Defensive cap: real XDATA payloads per object rarely exceed a few
 /// hundred bytes per iteration. The `size` field is a `BS`, so one
@@ -231,7 +231,7 @@ pub(crate) fn skip_extended_data(c: &mut BitCursor<'_>) -> Result<bool> {
 }
 
 /// Size in bytes of the graphics-preview block that follows a set
-/// `graphics present` flag in the common entity preamble (§19.4.1).
+/// `graphics present` flag in the common entity preamble (§20.4.1).
 ///
 /// # Measured
 ///
@@ -268,7 +268,7 @@ fn read_graphics_size(c: &mut BitCursor<'_>, version: Version) -> Result<u64> {
     }
 }
 
-/// Read the **non-entity** object's common data (§19.4.2), advancing
+/// Read the **non-entity** object's common data (§20.1), advancing
 /// past it, and return the reactor count.
 ///
 /// Symbol-table entries, dictionaries and the other non-drawable
@@ -299,7 +299,7 @@ pub fn read_common_object_data(c: &mut BitCursor<'_>, version: Version) -> Resul
     Ok(read_common_object_data_full(c, version)?.num_reactors)
 }
 
-/// What [`read_common_object_data_full`] recovers from §19.4.2 / §20.1.
+/// What [`read_common_object_data_full`] recovers from §20.1.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct CommonObjectData {
     /// `BL num_reactors`.

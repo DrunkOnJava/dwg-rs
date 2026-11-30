@@ -1,4 +1,4 @@
-//! STYLE table entry (ODA Open Design Specification v5.4.1 §19.5.4,
+//! STYLE table entry (ODA Open Design Specification v5.4.1 §20.4.56,
 //! L6-04) — text style (font + size policy).
 //!
 //! # Stream shape
@@ -102,7 +102,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<StyleEntry> {
 }
 
 /// Decode an R2007+ STYLE whose `TV` fields live in the object's string
-/// stream (ODA v5.4.1 §19.1 split layout, §20.4.56 STYLE field table).
+/// stream (ODA v5.4.1 §20.1 split layout, §20.4.56 STYLE field table).
 ///
 /// The data stream carries, after the common object prefix:
 ///

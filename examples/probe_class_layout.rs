@@ -13,7 +13,7 @@
 //! The probe prints, per record, the absolute bit offset of every
 //! field, the record's total width, and the decoded values — the class
 //! numbers must run 500, 501, 502, … with no gap. It then prints the
-//! §19.4.1 string-stream trailer of the section, which is the
+//! §20.1 string-stream trailer of the section, which is the
 //! independent check: the trailer's length word must equal the span
 //! between the end of the last record and the end of the last string.
 //!
@@ -185,7 +185,7 @@ fn main() -> Result<()> {
     }
     let strings_end = c.position_bits();
 
-    // §19.4.1 string-stream trailer, measured to sit at
+    // §20.1 string-stream trailer, measured to sit at
     // `size_bits - 32` relative to the start of the bit stream.
     let end = size_bits.saturating_sub(32);
     let present = match cursor_at(data, end.saturating_sub(1)) {

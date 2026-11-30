@@ -1,4 +1,4 @@
-//! TRACE entity (§19.4.50) — identical stream to SOLID.
+//! TRACE entity (§20.4.36) — identical stream to SOLID.
 //!
 //! TRACE predates SOLID and shares the same serialization. Most
 //! modern drawings don't write TRACE, but the entity-type dispatch

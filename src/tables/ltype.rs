@@ -1,4 +1,4 @@
-//! LTYPE table entry (ODA Open Design Specification v5.4.1 §19.5.3,
+//! LTYPE table entry (ODA Open Design Specification v5.4.1 §20.4.58,
 //! L6-03) — linetype definition (dash/dot/text/shape pattern).
 //!
 //! # Stream shape (§20.4.58)
@@ -8,7 +8,7 @@
 //! TV     description
 //! BD     pattern_length
 //! RC     alignment              -- always 'A' (0x41) in practice
-//! RC     num_dashes             -- per ODA §19.5.3, capped at 256
+//! RC     num_dashes             -- per ODA §20.4.58, capped at 256
 //!
 //! For each dash (0..num_dashes):
 //!   BD   length                 -- positive = dash, negative = gap, 0 = dot

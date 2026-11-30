@@ -2,7 +2,7 @@
 //!
 //! Inverse of the per-entity `decode` functions in [`crate::entities`]. Each
 //! implementor writes the typed-field order documented in the ODA Open Design
-//! Specification v5.4.1 §19.4.x that the matching decoder cites. The trait
+//! Specification v5.4.1 §20.4.x that the matching decoder cites. The trait
 //! writes the *type-specific payload only* — the common entity preamble and
 //! object header are the caller's responsibility, mirroring the decoder
 //! convention (see [`crate::entities::line::decode`] et al.).
@@ -77,7 +77,7 @@ fn write_bt(w: &mut BitWriter, v: f64) {
     }
 }
 
-/// LINE entity encoder (spec §19.4.20).
+/// LINE entity encoder (spec §20.4.21).
 ///
 /// Writes the z-flag 2D shortcut: when [`Line::is_2d`] is true, both Z
 /// coordinates are omitted (decoder defaults them to 0.0). End coordinates
@@ -101,7 +101,7 @@ impl ElementEncoder for Line {
     }
 }
 
-/// CIRCLE entity encoder (spec §19.4.8).
+/// CIRCLE entity encoder (spec §20.4.20).
 ///
 /// Inverse of [`crate::entities::circle::decode`].
 impl ElementEncoder for Circle {
@@ -116,7 +116,7 @@ impl ElementEncoder for Circle {
     }
 }
 
-/// ARC entity encoder (spec §19.4.2).
+/// ARC entity encoder (spec §20.4.18).
 ///
 /// Field order matches the decoder: center, radius, thickness, extrusion,
 /// start_angle, end_angle. Angles are in radians.
@@ -136,7 +136,7 @@ impl ElementEncoder for Arc {
     }
 }
 
-/// POINT entity encoder (spec §19.4.27).
+/// POINT entity encoder (spec §20.4.31).
 ///
 /// Inverse of [`crate::entities::point::decode`].
 impl ElementEncoder for Point {

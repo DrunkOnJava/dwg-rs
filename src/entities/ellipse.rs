@@ -1,4 +1,4 @@
-//! ELLIPSE entity (§19.4.17).
+//! ELLIPSE entity (§20.4.39).
 //!
 //! # Stream shape
 //!

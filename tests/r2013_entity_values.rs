@@ -386,7 +386,7 @@ fn sample_ac1032_recovers_simple_modern_ltype_names() {
 }
 
 /// R2007+ STYLE records must recover their name and font file names
-/// from the object's string stream (ODA v5.4.1 §19.1).
+/// from the object's string stream (ODA v5.4.1 §20.1).
 #[test]
 fn sample_ac1032_recovers_modern_style_fonts() {
     let Some(file) = open_if_present("sample_AC1032.dwg") else {

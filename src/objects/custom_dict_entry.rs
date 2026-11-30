@@ -1,5 +1,5 @@
 //! Generic walker for unknown ACAD_* and third-party entries in the
-//! named-objects dictionary (spec §19.5.19 — dictionary body layout).
+//! named-objects dictionary (spec §20.4.44 — dictionary body layout).
 //!
 //! The named-object DICTIONARY tree is extensible: vertical
 //! applications drop their own top-level keys (`AcDbAecDbMgr`,

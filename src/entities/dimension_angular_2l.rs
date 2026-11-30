@@ -1,4 +1,4 @@
-//! DIMENSION (angular, 2-line) — L4-20, ODA §19.4.20.
+//! DIMENSION (angular, 2-line) — L4-20, ODA §20.4.27.
 //!
 //! Two-line angular dimension: the angle is defined by two line
 //! segments. Four points are stored — two per line — and the final
@@ -20,7 +20,7 @@ use crate::entities::{Point3D, read_bd3};
 use crate::error::Result;
 use crate::version::Version;
 
-/// Angular-2-line DIMENSION suffix (§19.4.20).
+/// Angular-2-line DIMENSION suffix (§20.4.27).
 #[derive(Debug, Clone, PartialEq)]
 pub struct DimensionAngular2LSuffix {
     pub extension_line_1a: Point3D,

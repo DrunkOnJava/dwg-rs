@@ -1,4 +1,4 @@
-//! XLINE entity (§19.4.58) — infinite line through a point.
+//! XLINE entity (§20.4.43) — infinite line through a point.
 //!
 //! Same stream shape as RAY (a point + a direction vector). The only
 //! semantic difference is that XLINE extends in both directions

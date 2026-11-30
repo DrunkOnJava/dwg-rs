@@ -1,4 +1,4 @@
-//! IMAGEDEF object (§19.5.26) — raster-image definition.
+//! IMAGEDEF object (§20.4.81) — raster-image definition.
 //!
 //! IMAGEDEF is the object-side half of a raster IMAGE entity. One
 //! IMAGE entity references one IMAGEDEF via handle; IMAGEDEF stores
@@ -29,11 +29,11 @@
 //! The `TV` path is version-aware: R2007+ encodes it as UTF-16LE,
 //! earlier versions use 8-bit ASCII/MBCS — same rule as every other
 //! TV field in the crate. From R2007 it is not merely re-encoded but
-//! *relocated*, into the object's string stream (§19.1), so
+//! *relocated*, into the object's string stream (§20.1), so
 //! `decode_object` is the path a modern file takes.
 //!
 //! IMAGEDEF is a non-entity object, so it carries the common *object*
-//! data of §19.4.2 rather than the common entity preamble, and it is a
+//! data of §20.1 rather than the common entity preamble, and it is a
 //! custom class — its type code is assigned per file through
 //! `AcDb:Classes`.
 
@@ -52,7 +52,7 @@ pub struct ImageDef {
     /// Absolute or relative filesystem path to the raster file.
     pub file_path: String,
     pub is_loaded: bool,
-    /// Per spec §19.5.26: 0 = unitless, 1 = mm, 2 = cm, 3 = m,
+    /// Per spec §20.4.81: 0 = unitless, 1 = mm, 2 = cm, 3 = m,
     /// 4 = km, 5 = in, 6 = ft, 7 = yd, 8 = mi.
     pub pixel_size_units: u8,
     pub pixel_width_size: f64,

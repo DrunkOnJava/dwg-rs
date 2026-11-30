@@ -80,7 +80,7 @@ use dwg::version::Version;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-/// Object type codes (spec §19.4 table). Only the four types with an
+/// Object type codes (spec §20.3). Only the four types with an
 /// [`ElementEncoder`] implementation are emitted.
 const TYPE_BLOCK: u16 = 0x04;
 const TYPE_ARC: u16 = 0x11;
@@ -119,7 +119,7 @@ fn default_extrusion() -> Vec3D {
     }
 }
 
-/// Write the common entity preamble (spec §19.4.1) — the exact inverse
+/// Write the common entity preamble (spec §20.4.1) — the exact inverse
 /// of `dwg::common_entity::read_common_entity_data` for the given
 /// version. Emits the "boring" entity: no XDATA, no graphics preview,
 /// `ByLayer` mode, no reactors, BYLAYER colour, unit linetype scale,
@@ -210,7 +210,7 @@ fn write_string_stream_tv(w: &mut BitWriter, s: &str) {
 ///
 /// * the record's `MS` **excludes its own leading `MC`** handle-stream-
 ///   size field, so the emitted `MS` is `payload.len() - mc_width`;
-/// * §19.1 ends the data area with the string stream, if any, then a `B`
+/// * §20.1 ends the data area with the string stream, if any, then a `B`
 ///   *strings present* flag, and the handle stream starts on the next bit.
 ///   The `MC` records the handle stream's width in bits, and the byte
 ///   padding at the end of the record counts as part of that stream, so
@@ -220,7 +220,7 @@ fn write_string_stream_tv(w: &mut BitWriter, s: &str) {
 ///   instead put the data boundary past the end of the record, which
 ///   suppressed every decoder's boundary check.
 ///
-/// Before R2010 the `RL` object-data size in bits (R2000-R2007, §19.1)
+/// Before R2010 the `RL` object-data size in bits (R2000-R2007, §20.1)
 /// marks where the handle stream starts, and the handle stream runs to the
 /// end of the record.
 fn build_record(
@@ -245,7 +245,7 @@ fn build_record(
         } else {
             w.write_bs(type_code as i16);
         }
-        // R2000-R2007 (§19.1): object data size in bits, between the
+        // R2000-R2007 (§20.1): object data size in bits, between the
         // object type and the object handle.
         if version.has_object_size_field() {
             w.write_rl(obj_size_bits);
@@ -259,7 +259,7 @@ fn build_record(
     let mut w = emit(obj_size_bits);
     if version.is_r2010_plus() {
         if tail.strings.is_empty() {
-            // §19.1 "strings present" flag, clear.
+            // §20.1 "strings present" flag, clear.
             w.write_b(false);
         } else {
             let mut strings = BitWriter::new();

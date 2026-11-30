@@ -97,7 +97,7 @@ pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<Tolerance> {
 }
 
 /// Decode an R2007+ TOLERANCE whose `text_string` lives in the
-/// object's string stream (§19.1 split layout, §19.4.44).
+/// object's string stream (§20.1 split layout, §20.4.49).
 ///
 /// `text_string` is TOLERANCE's last data field — `dimstyle_handle`
 /// follows it, and on R2007+ handles live in the handle stream — so

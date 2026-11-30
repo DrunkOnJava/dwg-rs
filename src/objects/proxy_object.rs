@@ -1,4 +1,4 @@
-//! Proxy object pass-through (spec §19.4.91, non-entity variant).
+//! Proxy object pass-through (spec §20.4.90, non-entity variant).
 //!
 //! Structurally identical to [`super::proxy_entity::ProxyEntity`] but
 //! attached via a DICTIONARY rather than a block record. AutoCAD uses

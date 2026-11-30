@@ -1,4 +1,4 @@
-//! XData — application-registered extended entity data (spec §3.5).
+//! XData — application-registered extended entity data (spec §28).
 //!
 //! XData is the per-entity escape hatch that lets third-party
 //! applications attach typed metadata to any graphical object without
@@ -16,7 +16,7 @@
 //! // chunk, handle, double, short, long, or 3D point component).
 //! ```
 //!
-//! # Group-code type map (spec §3.5 Table 3-4)
+//! # Group-code type map (spec §28)
 //!
 //! | Codes          | Type              | Semantics |
 //! |----------------|-------------------|-----------|
@@ -142,7 +142,7 @@ fn decode_item(c: &mut BitCursor<'_>, version: Version, code: u16) -> Result<XDa
             Ok(XDataItem::Long { code, value })
         }
         _ => Err(Error::SectionMap(format!(
-            "XData group code {code} outside the 1000..=1071 range defined by spec §3.5"
+            "XData group code {code} outside the 1000..=1071 range defined by spec §28"
         ))),
     }
 }

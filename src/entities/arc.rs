@@ -1,4 +1,4 @@
-//! ARC entity (§19.4.2).
+//! ARC entity (§20.4.18).
 //!
 //! # Stream shape
 //!

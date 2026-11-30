@@ -5,7 +5,7 @@
 //! Every object record carries a boundary the decoder can check itself
 //! against ([`dwg::object::data_end_bit`]):
 //!
-//! - R2010+ — the first bit of the object's string stream (§19.1), or
+//! - R2010+ — the first bit of the object's string stream (§20.1), or
 //!   the start of its handle stream when it holds no strings;
 //! - R2000-R2007 — the `RL` object-data-size-in-bits from the object
 //!   prologue, which marks the same boundary inline.

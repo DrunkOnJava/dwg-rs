@@ -1,20 +1,20 @@
-//! Control objects (§19.5.1..§19.5.10) — table owners.
+//! Control objects (§20.4.51 to §20.4.69) — table owners.
 //!
 //! A `*_CONTROL` object owns all entries in its corresponding
 //! symbol table:
 //!
 //! | Control type    | Owned entries                     | Spec |
 //! |-----------------|-----------------------------------|------|
-//! | BLOCK_CONTROL   | BLOCK_HEADER (block definitions)  | §19.5.1 |
-//! | LAYER_CONTROL   | LAYER                             | §19.5.2 |
-//! | STYLE_CONTROL   | STYLE                             | §19.5.3 |
-//! | LTYPE_CONTROL   | LTYPE                             | §19.5.4 |
-//! | VIEW_CONTROL    | VIEW                              | §19.5.5 |
-//! | UCS_CONTROL     | UCS                               | §19.5.6 |
-//! | VPORT_CONTROL   | VPORT                             | §19.5.7 |
-//! | APPID_CONTROL   | APPID                             | §19.5.8 |
-//! | DIMSTYLE_CONTROL| DIMSTYLE                          | §19.5.9 |
-//! | VP_ENT_HDR_CONTROL | VIEWPORT_ENTITY_HEADER         | §19.5.10 |
+//! | BLOCK_CONTROL   | BLOCK_HEADER (block definitions)  | §20.4.51 |
+//! | LAYER_CONTROL   | LAYER                             | §20.4.53 |
+//! | STYLE_CONTROL   | STYLE                             | §20.4.55 |
+//! | LTYPE_CONTROL   | LTYPE                             | §20.4.57 |
+//! | VIEW_CONTROL    | VIEW                              | §20.4.59 |
+//! | UCS_CONTROL     | UCS                               | §20.4.61 |
+//! | VPORT_CONTROL   | VPORT                             | §20.4.63 |
+//! | APPID_CONTROL   | APPID                             | §20.4.65 |
+//! | DIMSTYLE_CONTROL| DIMSTYLE                          | §20.4.67 |
+//! | VP_ENT_HDR_CONTROL | VIEWPORT_ENTITY_HEADER         | §20.4.69 |
 //!
 //! Nine of the ten have the same one-field body:
 //!

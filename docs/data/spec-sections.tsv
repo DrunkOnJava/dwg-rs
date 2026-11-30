@@ -1,0 +1,315 @@
+# Every numbered section of ODA Open Design Specification for .dwg files v5.4.1, read from its headings:
+# number, title, page. tools/ci/spec_citations.py rejects a § citation that is not in this list (#106).
+1	Introduction	5
+2	BIT CODES AND DATA DEFINITIONS	6
+2.1	3B	7
+2.2	BITSHORT	7
+2.3	BITLONG	8
+2.4	BITLONGLONG	8
+2.5	BITDOUBLE	8
+2.6	MODULAR CHARS	9
+2.7	MODULAR SHORTS	11
+2.8	Bit Extrusion	12
+2.9	BitDouble With Default	12
+2.10	BitThickness	13
+2.11	CmColor	13
+2.12	Object type	13
+2.13	HANDLE REFERENCES	14
+2.14	CRCS	15
+2.14.1	8-bit CRC	15
+2.14.2	32-bit CRC	16
+3	R13-R15 DWG FILE FORMAT ORGANIZATION	19
+3.1	FILE STRUCTURE	19
+3.2	FILE HEADER	19
+3.2.1	VERSION ID	19
+3.2.2	IMAGE SEEKER	20
+3.2.3	OBJECT FREE SPACE	20
+3.2.4	TEMPLATE	20
+3.2.5	DWGCODEPAGE	20
+3.2.6	SECTION-LOCATOR RECORDS	20
+4	R2004 DWG FILE FORMAT ORGANIZATION	22
+4.1	R2004 File Header	22
+4.2	Section page checksum	25
+4.3	System section page	25
+4.4	2004 Section page map	26
+4.5	2004 Data section map	27
+4.6	Masked Data Section Page Headers	30
+4.7	Compression	32
+5	R2007 DWG FILE FORMAT ORGANIZATION	35
+5.1	Sections and pages overview	35
+5.2	R2007 Meta Data	36
+5.2.1	File header creation	44
+5.2.1.1	Calculating the file header CRC’s and check data	44
+5.2.1.1.1	RandomSeed	44
+5.2.1.1.2	CrcSeed	44
+5.2.1.1.3	SectionsMapCrcSeed	44
+5.2.1.1.4	PagesMapCrcSeed	45
+5.2.1.1.5	Check data	45
+5.2.1.1.6	CrcSeedEncoded	46
+5.2.1.2	Calculate file header data 64-bit CRC (decompressed)	47
+5.2.1.3	Compress and calculate 64-bit CRC (compressed)	47
+5.2.1.4	Create checking sequence and 64-bit CRC	47
+5.2.1.5	Create a buffer in preparation of Reed-Solomon encoding	47
+5.2.1.6	Encode the data using Reed-Solomon	48
+5.2.1.7	Add check data at the end of the page	48
+5.2.1.8	Write the file header to the file stream	48
+5.3	System section page	48
+5.3.1	System section page size calculation	49
+5.4	Data section page	49
+5.4.1	Data section page checksum	50
+5.5	AcDb:Security Section	52
+5.6	AcDb:AuxHeader Section	52
+5.7	AcDb:Handles Section	52
+5.8	AcDb:Classes Section	52
+5.9	AcDb:Header Section	53
+5.10	Decompression	53
+5.10.1	Copying a compressed chunk	54
+5.10.2	Copying decompressed chunks	56
+5.11	CRC random encoding	58
+5.12	64-bit CRC calculation	61
+5.12.1	Normal CRC	62
+5.12.2	Mirrored CRC	64
+5.13	Reed-Solomon encoding	65
+5.13.1	Non-interleaved	66
+5.13.2	Interleaved	66
+6	R2010 DWG FILE FORMAT ORGANIZATION	67
+7	R2013 DWG FILE FORMAT ORGANIZATION	68
+8	R2018 DWG FILE FORMAT ORGANIZATION	69
+9	Data section AcDb:Header (HEADER VARIABLES)	70
+10	Data section AcDb:Classes	84
+10.1	R13-R15	84
+10.2	R18+	84
+11	PADDING (R13C3 AND LATER)	86
+12	Data section: “”	87
+13	Data section AcDb:SummaryInfo Section	88
+14	Data section AcDb:Preview	90
+14.1	PRE-R13C3	90
+14.2	R13C3 AND LATER	90
+15	Data section AcDb:VBAProject Section	92
+16	Data section AcDb:AppInfo	93
+16.1	R18	93
+16.2	R21-27	93
+17	Data section AcDb:FileDepList	95
+18	Data section AcDb:RevHistory	97
+18.1	R18	97
+18.2	R21	97
+19	Data section AcDb:Security	98
+20	Data section AcDb:AcDbObjects	100
+20.1	Common non-entity object format	100
+20.2	Common entity format	101
+20.3	Object types	104
+20.4	OBJECT PRESCRIPTIONS	106
+20.4.1	Common Entity Data	106
+20.4.2	Common Entity Handle Data	107
+20.4.3	TEXT (1)	108
+20.4.3.1	R14 Example	109
+20.4.4	ATTRIB (2)	109
+20.4.4.1	R14 Example	110
+20.4.5	ATTDEF (3)	110
+20.4.5.1	R14 Example	111
+20.4.6	BLOCK (4)	111
+20.4.6.1	Example	111
+20.4.7	ENDBLK (5)	111
+20.4.7.1	Example	111
+20.4.8	SEQEND (6)	112
+20.4.8.1	Example	112
+20.4.9	INSERT (7)	112
+20.4.9.1	R14 Example	113
+20.4.10	MINSERT (8)	113
+20.4.10.1	R14 Example	114
+20.4.11	VERTEX (2D) (10)	114
+20.4.11.1	Example	115
+20.4.12	VERTEX (3D) (11)	115
+20.4.12.1	Example	115
+20.4.13	VERTEX (MESH) (12)	115
+20.4.13.1	Example	115
+20.4.14	VERTEX (PFACE) (13)	116
+20.4.14.1	Example	116
+20.4.15	VERTEX (PFACE FACE) (14)	116
+20.4.15.1	Example	116
+20.4.16	2D POLYLINE (15)	116
+20.4.16.1	R14 Example	117
+20.4.17	3D POLYLINE (16)	117
+20.4.17.1	Example	118
+20.4.18	ARC (17)	118
+20.4.18.1	R14 Example	118
+20.4.19	ARC_DIMENSION	119
+20.4.20	CIRCLE (18)	119
+20.4.20.1	R14 Example	120
+20.4.21	LINE (19)	120
+20.4.21.1	R14 Example	120
+20.4.22	COMMON DIMENSION DATA	121
+20.4.23	DIMENSION (ORDINATE) (20)	122
+20.4.23.1	R14 Example	122
+20.4.24	DIMENSION (LINEAR) (21)	123
+20.4.24.1	R14 Example	123
+20.4.25	DIMENSION (ALIGNED) (22)	123
+20.4.25.1	R14 Example	124
+20.4.26	DIMENSION (ANGULAR, 3-PT) (23)	124
+20.4.26.1	R14 Example	125
+20.4.27	DIMENSION (ANGULAR, 2-LINE) (24)	125
+20.4.28	DIMENSION (RADIUS) (25)	126
+20.4.28.1	R14 Example	126
+20.4.29	DIMENSION (DIAMETER) (26)	126
+20.4.29.1	R14 Example	127
+20.4.30	LARGE_RADIAL_DIMENSION	127
+20.4.31	POINT (27)	128
+20.4.31.1	R14 Example	128
+20.4.32	3DFACE (28)	128
+20.4.32.1	R14 Example	129
+20.4.33	POLYLINE (PFACE) (29)	129
+20.4.33.1	Example	130
+20.4.34	POLYLINE (MESH) (30)	130
+20.4.34.1	Example	130
+20.4.35	SOLID (31)	131
+20.4.35.1	R14 Example	131
+20.4.36	TRACE (32)	131
+20.4.36.1	R14 Example	132
+20.4.37	SHAPE (33)	132
+20.4.37.1	Example	133
+20.4.38	VIEWPORT ENTITY (34)	133
+20.4.38.1	R14 Example	134
+20.4.39	ELLIPSE (35)	136
+20.4.39.1	Example	136
+20.4.40	SPLINE (36)	136
+20.4.40.1	Example	138
+20.4.41	REGION (37) 3DSOLID (38) BODY (39)	139
+20.4.41.1	Example	141
+20.4.42	RAY (40)	146
+20.4.42.1	Example	146
+20.4.43	XLINE (41)	147
+20.4.43.1	Example	147
+20.4.44	DICTIONARY (42)	147
+20.4.44.1	Example	148
+20.4.45	DICTIONARYWDFLT	148
+20.4.46	MTEXT (44)	148
+20.4.46.1	Example	150
+20.4.47	LEADER (45)	150
+20.4.47.1	Example	152
+20.4.48	MLEADER	152
+20.4.49	TOLERANCE (46)	155
+20.4.49.1	Example	155
+20.4.50	MLINE (47)	156
+20.4.50.1	Example	156
+20.4.51	BLOCK CONTROL (48)	157
+20.4.51.1	Example	158
+20.4.52	BLOCK HEADER (49)	158
+20.4.52.1	Example	160
+20.4.53	LAYER CONTROL (50) (UNDOCUMENTED)	160
+20.4.53.1	Example	160
+20.4.54	LAYER (51)	161
+20.4.54.1	Example	162
+20.4.55	SHAPEFILE CONTROL (52) (UNDOCUMENTED)	162
+20.4.55.1	Example	163
+20.4.56	SHAPEFILE (53)	163
+20.4.56.1	Example	164
+20.4.57	LINETYPE CONTROL (56) (UNDOCUMENTED)	164
+20.4.57.1	Example	165
+20.4.58	LTYPE (57)	165
+20.4.59	VIEW CONTROL (60) (UNDOCUMENTED)	167
+20.4.59.1	Example	167
+20.4.60	VIEW (61)	167
+20.4.60.1	Example	169
+20.4.61	UCS CONTROL (62) (UNDOCUMENTED)	169
+20.4.61.1	Example	170
+20.4.62	UCS (63)	170
+20.4.62.1	Example	171
+20.4.63	TABLE (VPORT) (64) (UNDOCUMENTED)	172
+20.4.63.1	Example	172
+20.4.64	VPORT (65)	172
+20.4.64.1	Example	175
+20.4.65	TABLE (APPID) (66) (UNDOCUMENTED)	175
+20.4.65.1	Example	176
+20.4.66	APPID (67)	176
+20.4.66.1	Example	177
+20.4.67	DIMSTYLE CONTROL (68) (UNDOCUMENTED)	177
+20.4.67.1	Example	177
+20.4.68	DIMSTYLE (69)	178
+20.4.68.1	Example	182
+20.4.69	VIEWPORT ENTITY CONTROL (70) (UNDOCUMENTED)	182
+20.4.69.1	Example	183
+20.4.70	VIEWPORT ENTITY HEADER (71)	183
+20.4.70.1	Example	184
+20.4.71	AcDbAnnotScaleObjectContextData	184
+20.4.72	GROUP (72): Group of ACAD entities	184
+20.4.72.1	Example	185
+20.4.73	MLINESTYLE (73)	185
+20.4.73.1	Example	186
+20.4.74	DICTIONARYVAR (varies)	187
+20.4.74.1	Example	187
+20.4.75	HATCH (varies)	188
+20.4.75.1	Example	191
+20.4.76	FIELD	192
+20.4.77	FIELDLIST	193
+20.4.78	GEODATA	194
+20.4.79	IDBUFFER (varies)	196
+20.4.79.1	Example	197
+20.4.80	IMAGE (varies)	197
+20.4.80.1	Example	198
+20.4.81	IMAGEDEF (varies)	199
+20.4.81.1	Example	200
+20.4.82	IMAGEDEFREACTOR (varies)	200
+20.4.82.1	Example	201
+20.4.83	LAYER_INDEX	201
+20.4.83.1	Example	202
+20.4.84	LAYOUT (varies)	202
+20.4.85	LWPLINE (varies)	204
+20.4.85.1	Example	205
+20.4.86	MLeaderAnnotContext	206
+20.4.87	MLEADERSTYLE (AcDbMLeaderStyle)	209
+20.4.88	OLE2FRAME (varies)	211
+20.4.89	AcDbObjectContextData	211
+20.4.90	PROXY (varies)	211
+20.4.91	RASTERVARIABLES (varies)	212
+20.4.91.1	Example	213
+20.4.92	SCALE (AcDbScale)	213
+20.4.93	SORTENTSTABLE (varies)	213
+20.4.93.1	Example	214
+20.4.94	SPATIAL_FILTER (varies)	214
+20.4.94.1	Example	215
+20.4.95	SPATIAL_INDEX (varies)	216
+20.4.95.1	Example	217
+20.4.96	TABLE (varies)	221
+20.4.96.1	Until R21	221
+20.4.96.2	R24 and later	228
+20.4.97	TABLECONTENT	229
+20.4.98	Cell content geometry	232
+20.4.99	Value	232
+20.4.100	Custom data collection	233
+20.4.101	TABLESTYLE	233
+20.4.101.1	TABLESTYLE format until R21	233
+20.4.101.2	R24 TABLESTYLE format	234
+20.4.101.3	Content format	234
+20.4.101.4	Cell style	236
+20.4.102	CELLSTYLEMAP	237
+20.4.103	TABLEGEOMETRY	238
+20.4.104	XRECORD (varies)	238
+20.4.104.1	Example	239
+21	Data section AcDb:ObjFreeSpace	241
+21.1	Until R18	241
+22	Data section: AcDb:Template	242
+23	Data section AcDb:Handles (OBJECT MAP)	243
+23.1	R13-15	243
+23.2	R18	243
+24	Section AcDb:AcDsPrototype_1b (DataStorage)	244
+24.1	File header	244
+24.2	File segment	244
+24.2.1	Header	245
+24.2.2	Sub types	245
+24.2.2.1	Segment index file segment	245
+24.2.2.2	Data index file segment	246
+24.2.2.3	Data file segment	246
+24.2.2.3.1	Data blob reference record	247
+24.2.2.4	Blob01 file segment	248
+24.2.2.5	Schema index file segment	248
+24.2.2.6	Schema data file segment	248
+24.2.2.6.1	Schema	249
+24.2.2.7	Search file segment	250
+24.2.2.7.1	Schema search data	250
+24.3	Default contents	251
+25	UNKNOWN SECTION	255
+26	SECOND FILE HEADER (R13-R15)	256
+26.1	Beginning sentinel	256
+27	Data section: AcDb:AuxHeader (Auxiliary file header)	259
+28	Extended Entity Data (Extended Object Data)	261
+29	PROXY ENTITY GRAPHICS	262

@@ -1,4 +1,4 @@
-//! SEQEND entity (§19.4.6) — closes the sub-entity list an INSERT or a
+//! SEQEND entity (§20.4.8) — closes the sub-entity list an INSERT or a
 //! POLYLINE opens, exactly as [`super::endblk::EndBlk`] closes a
 //! BLOCK's.
 //!

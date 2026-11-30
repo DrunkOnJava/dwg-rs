@@ -109,7 +109,7 @@
 //! | `sample_AC1032.dwg` | 50 | 4093 | 49897 | 49930 = `size_in_bits` (49962) − 32 |
 //!
 //! (bit offsets relative to the start of the bit stream.) The
-//! right-hand column is the §19.4.1 string-stream trailer: its
+//! right-hand column is the §20.1 string-stream trailer: its
 //! terminating bit is set in all three files, and its length word
 //! reads 7788 / 7038 / 45804 bits — exactly the span between the end
 //! of the last record and the end of the last string in each file.
@@ -626,7 +626,7 @@ pub fn write_class_map(
             write_tv(&mut inner, &def.cpp_class_name, version);
             write_tv(&mut inner, &def.dxf_class_name, version);
         }
-        // The §19.4.1 string-stream trailer: the size of the string block
+        // The §20.1 string-stream trailer: the size of the string block
         // in bits, then a set `B`. A size of 0x8000 or more sets bit 15 of
         // the low word and puts the rest in a high word before it.
         let string_bits = inner.position_bits() - strings_at;
