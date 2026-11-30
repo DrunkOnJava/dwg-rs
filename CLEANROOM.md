@@ -1142,10 +1142,12 @@ their own (#478) and are not part of this entry.
 
 ## 2026-11-29 — The derivation entries' record counts, rechecked against the pinned corpus
 
-The record counts of the eighteen derivation entries from 2026-10-26 on were
-compared with a census of every custom-class record in the 205 pinned drawings,
-class by class and release by release (Measure run 46315366864 at `ade0e66c`). Twelve
-match or state no count. Six name the drawings they were derived on, and the
+The record counts of the eighteen entries from 2026-10-26 on that derive or check
+a field list were compared with a census of every custom-class record in the 205 pinned drawings,
+class by class and release by release (Measure run 46315366864 at `ade0e66c`). The
+other seven entries of that span record sources, scorers, code pages or the corpus
+and give no record count of a class. Of the eighteen, twelve match or state no
+count. Six name the drawings they were derived on, and the
 corpus holds more records of their classes in drawings they do not name:
 kurema/BookViewerApp3, the OSHW Jetson boards and planar-algorithm, pinned on
 2026-10-27, and the Sovol drawings, pinned on 2026-11-29.
