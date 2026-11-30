@@ -230,12 +230,6 @@ fn check_count(n: usize, min_bits: usize, c: &BitCursor<'_>, what: &str) -> Resu
     Ok(())
 }
 
-/// Decodes the GEODATA payload that follows the common object data,
-/// reading every `TV` inline.
-pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<GeoData> {
-    read_body(c, &mut None, version)
-}
-
 /// Decode a GEODATA straight from its raw object payload, taking the
 /// `TV`s from the R2007+ string stream when the file has one and
 /// checking the data fields end exactly on the data-stream boundary.
