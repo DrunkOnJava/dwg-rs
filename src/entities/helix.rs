@@ -1,6 +1,11 @@
 //! HELIX entity — ODA Open Design Specification v5.4.1 has no prescription for it
 //! (L4-41 in the entity inventory).
 //!
+//! **Not dispatched (#475).** No permitted source for this field list is
+//! recorded (CLEANROOM.md, 2026-11-29), so the dispatcher leaves the class's
+//! records `Unhandled`; this decoder is kept until the class is derived from
+//! AutoCAD's own output or removed.
+//!
 //! Unlike the SURFACE family, HELIX is purely parametric — there is
 //! no cached ACIS body. The curve is fully defined by its axis,
 //! radius, turns, height, handedness, and a constraint flag that

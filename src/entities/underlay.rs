@@ -1,8 +1,12 @@
 //! UNDERLAY entity family (no v5.4.1 prescription) — PDF / DWF / DGN underlays.
 //!
+//! **DWF and DGN are not dispatched (#475).** Only PDFUNDERLAY's field list is
+//! checked against AutoCAD's own output (CLEANROOM.md, 2026-10-26); no record
+//! of a DWF or DGN underlay is in the public corpus.
+//!
 //! UNDERLAY places an external document (PDF page, DWF sheet, or DGN
 //! design) beneath a drawing so it can be traced or referenced. The
-//! three variants share one payload shape and one decoder; they differ
+//! three variants were written to share one payload shape and one decoder; they differ
 //! only in the DXF class name used to look them up from
 //! `AcDb:Classes`:
 //!

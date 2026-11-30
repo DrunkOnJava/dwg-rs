@@ -1119,9 +1119,10 @@ The decoders in `src/entities/helix.rs`, `extruded_surface.rs`,
 and in `src/objects/acad_property_set_data.rs`, came in with commits
 `b20882b8`, `8cbbf096` and `5dd43535` on 2026-04-20. Their comments credited
 ODA spec sections that v5.4.1 does not have (`§19.4.76`, `§19.4.78` to
-`§19.4.81`, `§19.4.92`, `§19.6.11`; #106). The specification's text never mentions HELIX, the
-SURFACE classes or a property set, and names CAMERA only as header variables
-and fields of VIEW. No entry here records another source for these field
+`§19.4.81`, `§19.4.92`, `§19.6.11`; #106). The specification prints no field
+list for any of these classes and names none of them, except CAMERA as header
+variables and fields of VIEW (its only "surface" is a polyline's smooth-surface
+type). No entry here records another source for these field
 lists, and none of them was derived by the 2026-10-26 method. The dispatcher
 also sent DWFUNDERLAY and DGNUNDERLAY records to the PDFUNDERLAY field list,
 which the 2026-10-26 PDFUNDERLAY entry checked on PDF records only.
@@ -1136,5 +1137,5 @@ holds one and the class is derived by that method, or they are removed.
 ACAD_PROPERTYSET_DATA's decoder had no dispatch site.
 
 MESH (14 records in 7 drawings) and WIPEOUT (7 records in 7 drawings), which
-the corpus does hold, are scored by the 2026-10-26 method in changes of their
-own and are not part of this entry.
+the corpus does hold, are to be scored by the 2026-10-26 method in changes of
+their own (#478) and are not part of this entry.
