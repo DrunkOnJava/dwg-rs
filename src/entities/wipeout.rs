@@ -19,15 +19,19 @@
 //! `(271.921…, 3.988…, 0)`, u/v vectors of length `31.7077…`, image
 //! size `(1, 1)`, display flags `7`, clipping `true`, brightness `50`,
 //! contrast `50`, fade `0`, clip mode `0`, clip boundary type `2` and
-//! four clip vertices — and lands on bit 2185 of a record whose data
-//! stream ends at 2186, one bit of byte padding later.
+//! four clip vertices — and lands on bit 2185, where the record's data
+//! fields end: from R2010 the data stream closes with a one-bit
+//! strings-present flag, so the fields end one bit before the handle
+//! stream, which starts at 2186 (the boundary table in `objects::modern`).
 //!
 //! The previous field list here (`BL clip_state`, `BS count`, `BD2`
 //! vertices, `B show_clipped`, three `RC`s) matched no part of those
 //! bytes; it decoded the graphics-preview payload as geometry.
 //!
-//! Only R2018 has been measured. The pre-R2010 branch is whatever
-//! [`super::image::decode`] does for those versions.
+//! Measured on every release since (CLEANROOM.md 2026-11-30, #478): the
+//! corpus's seven WIPEOUT records, one on each release R14 to R2018, all close
+//! on their data-stream boundary with this field list, and on R2000 to R2018
+//! their values equal AutoCAD's DXF export (`examples/probe_wipeout.rs`).
 
 use crate::bitcursor::BitCursor;
 use crate::error::Result;
