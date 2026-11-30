@@ -314,7 +314,6 @@ fn main() -> ExitCode {
                 }
                 dwg::entities::decode_from_raw_with_class_map(object, version, cm, code)
             }
-            (_, ObjectType::GeoData) => dwg::entities::decode_from_raw(object, version),
             _ => continue,
         };
         records += 1;

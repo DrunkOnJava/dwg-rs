@@ -2389,7 +2389,9 @@ class number, so it never reached that decoder.
 
 `entities::geodata` now reads §20.4.78's field list after the common
 object data. The dispatcher routes the class name `GEODATA` to it, and
-the fixed code to the object path. Read that way, the record closes on
+the fixed code to the object path. (#476, 2026-11-30, removed that fixed
+code, with CAMERA's, SUN's and LIGHT's: all four are reached by their class
+number alone.) Read that way, the record closes on
 its string stream with every string consumed, and all 77 values
 `examples/probe_geodata.rs` compares equal AutoCAD's DXF export of the
 drawing: object version 3, design coordinate type 1, the design and
