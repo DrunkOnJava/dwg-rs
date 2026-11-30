@@ -2,7 +2,7 @@
 //!
 //! ODA spec v5.4.1 prints no layout for it. The field list is derived from
 //! AutoCAD's own output under the method in `CLEANROOM.md` (2026-10-26): the data
-//! bits of the one SUN record of the corpus (`geoloc.dwg`, R2018) against the
+//! bits of the corpus's one SUN record of R2007 or later (`geoloc.dwg`, R2018) against the
 //! `AcDbSun` object of the same handle in its DXF export. ARCHITECTURE.md §7bl holds
 //! the evidence. SUN is a non-entity object that AutoCAD hangs on a dictionary, so
 //! it carries the common object data and reaches the dispatcher as a custom class.
@@ -25,7 +25,8 @@
 //! The owner handle (group 330) lives in the handle stream and is not decoded. A
 //! release before R2007, a colour flag above 3 and an integer wider than the short
 //! forms the corpus holds are refused with [`crate::error::Error::Unsupported`]
-//! rather than read on a guess.
+//! rather than read on a guess. The corpus's 21 R13 SUN records, one in each Sovol
+//! drawing, come back unhandled (CLEANROOM.md, 2026-11-29).
 
 use crate::error::{Error, Result};
 use crate::objects::sh_history::{ShColor, read_color};
