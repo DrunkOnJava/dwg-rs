@@ -1,21 +1,12 @@
-//! UNDERLAY entity family (no v5.4.1 prescription) — PDF / DWF / DGN underlays.
+//! UNDERLAY entity family (no v5.4.1 prescription): PDF underlays.
 //!
-//! **DWF and DGN are not dispatched (#475).** Only PDFUNDERLAY's field list is
-//! checked against AutoCAD's own output (CLEANROOM.md, 2026-10-26); no record
-//! of a DWF or DGN underlay is in the public corpus.
-//!
-//! UNDERLAY places an external document (PDF page, DWF sheet, or DGN
-//! design) beneath a drawing so it can be traced or referenced. The
-//! three variants were written to share one payload shape and one decoder; they differ
-//! only in the DXF class name used to look them up from
-//! `AcDb:Classes`:
-//!
-//! - `PDFUNDERLAY` (also `ACDBPDFUNDERLAY`)
-//! - `DWFUNDERLAY` (also `ACDBDWFUNDERLAY`)
-//! - `DGNUNDERLAY` (also `ACDBDGNUNDERLAY`)
-//!
-//! The [`UnderlayKind`] discriminator records which one the dispatcher
-//! matched.
+//! UNDERLAY places an external document beneath a drawing so it can be traced
+//! or referenced. Only `PDFUNDERLAY` (also `ACDBPDFUNDERLAY`) is decoded: its
+//! field list is checked against AutoCAD's own output (CLEANROOM.md,
+//! 2026-10-26). `DWFUNDERLAY` and `DGNUNDERLAY` are not decoded: no record of
+//! either is in the public corpus, so no field list for them has a recorded
+//! source (#475). The [`UnderlayKind`] discriminator records which class the
+//! dispatcher matched.
 //!
 //! # Stream shape
 //!
@@ -79,13 +70,10 @@ use crate::error::{Error, Result};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum UnderlayKind {
     Pdf,
-    Dwf,
-    Dgn,
 }
 
-/// Decoded UNDERLAY payload. One shape covers all three variants; the
-/// [`kind`](Self::kind) field preserves which DXF class the dispatcher
-/// matched.
+/// Decoded UNDERLAY payload. The [`kind`](Self::kind) field records which DXF
+/// class the dispatcher matched.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Underlay {
     pub kind: UnderlayKind,

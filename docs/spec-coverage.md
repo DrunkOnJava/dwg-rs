@@ -195,7 +195,7 @@ Classes the corpus holds that v5.4.1 has no prescription for. Their field lists 
 | SUN | `closes` | src/entities/sun.rs | 1 of 1 corpus record (R2018, `geoloc.dwg`); 11 values equal the DXF twin by handle; the corpus holds no SUN on any other release; group 63 is not a field of the data bits (ARCHITECTURE §7bl, #152). |
 | WIPEOUT / WIPEOUTVARIABLES | `decoder` | src/entities/wipeout.rs | WIPEOUTVARIABLES decodes in src/objects/small_classes.rs. |
 | PDFUNDERLAY | `closes` | src/entities/underlay.rs | PDFUNDERLAY: 7 of 7 corpus records on every release R14 to R2018; 36 values equal the DXF twin by handle; the scale, rotation, normal and clip-vertex encoding are unverified by value; DWF and DGN share the decoder and have no corpus record (ARCHITECTURE §7bk, #152). The definitions: PDFDEFINITION in src/objects/small_classes.rs. |
-| DWFUNDERLAY / DGNUNDERLAY | `missing` | src/entities/underlay.rs | Not dispatched: no v5.4.1 prescription, no derivation from AutoCAD's output, and no record in the public corpus (CLEANROOM.md 2026-11-29). |
+| DWFUNDERLAY / DGNUNDERLAY | `missing` |  | Removed: no v5.4.1 prescription, no derivation from AutoCAD's output, and no record in the public corpus; `underlay::UnderlayKind` holds PDF alone (CLEANROOM.md 2026-11-29; #475). |
 | DBCOLOR | `missing` |  | Referenced by ENC colours (§2.11). |
 | ACAD_EVALUATION_GRAPH | `closes` | src/objects/eval_graph.rs | 21 of 21 corpus records on every release R14 to R2018; 1,342 values equal the DXF twin; the link values' meaning and the node handles are not decoded (ARCHITECTURE §7bo, #152). |
 | ACDBASSOC* other than ACDBASSOCPERSSUBENTMANAGER (constraints and associativity) | `missing` |  | ACDBASSOCPERSSUBENTMANAGER is decoded, above. |
