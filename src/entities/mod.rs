@@ -26,7 +26,6 @@
 //! | SHAPE          | [`shape`]         | §20.4.37     |
 //! | IMAGE          | [`image`]         | §20.4.80     |
 //! | IMAGEDEF       | [`imagedef`]      | §20.4.81     |
-//! | PROXY ENTITY   | [`proxy_entity_passthrough`] | §20.4.90 |
 //! | TEXT           | [`text`]          | §20.4.3      |
 //! | INSERT         | [`insert`]        | §20.4.9      |
 //! | RAY            | [`ray`]           | §20.4.42     |
@@ -62,11 +61,7 @@ pub mod circle;
 pub mod dimension;
 pub mod dimension_aligned;
 pub mod dimension_angular_2l;
-pub mod dimension_angular_3p;
-pub mod dimension_diameter;
 pub mod dimension_linear;
-pub mod dimension_ordinate;
-pub mod dimension_radial;
 pub mod dispatch;
 pub mod ellipse;
 pub mod endblk;
@@ -92,7 +87,6 @@ pub mod point;
 pub mod polyface_mesh;
 pub mod polygon_mesh;
 pub mod polyline;
-pub mod proxy_entity_passthrough;
 pub mod ray;
 pub mod region;
 pub mod revolved_surface;

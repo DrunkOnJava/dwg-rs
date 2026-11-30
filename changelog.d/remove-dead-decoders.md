@@ -1,0 +1,3 @@
+### Removed — nine decoder modules nothing called (2026-11-29, #480)
+
+`entities::dimension_radial`, `dimension_diameter`, `dimension_angular_3p`, `dimension_ordinate` and `proxy_entity_passthrough`, and `objects::proxy_entity`, `proxy_object`, `custom_dict_entry` and `class_map_extension`, are removed. Nothing in the crate called them: every DIMENSION record is decoded by `entities::dimension`, proxy records stay `Unhandled`, and AcDb:Classes is read by `classes::ClassMap`. Two of them read other field lists than the decoder in use (three points for an angular 3-point dimension where it reads four, two for an ordinate where it reads three). The coverage page now names `entities/dimension.rs` for the DIMENSION subtypes, and the PROXY rows say no decoder is dispatched.

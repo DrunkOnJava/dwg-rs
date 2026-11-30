@@ -13,11 +13,11 @@
 //! |----------------|-------------------------------------------------|-------------|
 //! | Linear         | [`dwg::entities::dimension_linear`]             | `render_linear`      |
 //! | Aligned        | [`dwg::entities::dimension_aligned`]            | `render_aligned`     |
-//! | Radial         | [`dwg::entities::dimension_radial`]             | `render_radial`      |
-//! | Diameter       | [`dwg::entities::dimension_diameter`]           | `render_diameter`    |
+//! | Radial         | [`dwg::entities::dimension`]             | `render_radial`      |
+//! | Diameter       | [`dwg::entities::dimension`]           | `render_diameter`    |
 //! | Angular (2L)   | [`dwg::entities::dimension_angular_2l`]         | `render_angular_2l`  |
-//! | Angular (3P)   | [`dwg::entities::dimension_angular_3p`]         | `render_angular_3p`  |
-//! | Ordinate       | [`dwg::entities::dimension_ordinate`]           | `render_ordinate`    |
+//! | Angular (3P)   | [`dwg::entities::dimension`]         | `render_angular_3p`  |
+//! | Ordinate       | [`dwg::entities::dimension`]           | `render_ordinate`    |
 //!
 //! Only **linear** currently has a first-class SVG emitter in the
 //! parent crate ([`dwg::svg::SvgDoc::push_dimension_linear`]); the
