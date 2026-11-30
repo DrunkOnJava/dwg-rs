@@ -26,7 +26,7 @@
 //! release before R2007, a colour flag above 3 and an integer wider than the short
 //! forms the corpus holds are refused with [`crate::error::Error::Unsupported`]
 //! rather than read on a guess. The corpus's 21 R13 SUN records, one in each Sovol
-//! drawing, are refused so (CLEANROOM.md, 2026-11-29).
+//! drawing, come back unhandled (CLEANROOM.md, 2026-11-29).
 
 use crate::error::{Error, Result};
 use crate::objects::sh_history::{ShColor, read_color};

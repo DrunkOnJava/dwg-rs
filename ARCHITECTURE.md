@@ -4189,8 +4189,8 @@ LAYOUT is; the probe measures each drawing against the export of its own release
 ODA spec v5.4.1 lists MATERIAL in §20.3 and prints no layout for it (§20.4
 has no entry), and the 65 records measured in §7d fixed only the budgets a
 field list had to fill. The layout in `src/objects/acad_material.rs` is
-derived by the method of CLEANROOM.md (2026-10-26): the data bits of every
-MATERIAL record the pinned public corpus held on 2026-10-26, read against the
+derived by the method of CLEANROOM.md (2026-10-26): the data bits of the
+MATERIAL records of the drawings that entry names, read against the
 `AcDbMaterial` AutoCAD exported to DXF for the same handle. All 212 records close,
 on all seven releases. The 32 records of the drawings pinned on 2026-10-27 decode
 without an error too (CLEANROOM.md, 2026-11-29).

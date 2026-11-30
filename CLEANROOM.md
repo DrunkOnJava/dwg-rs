@@ -1145,9 +1145,10 @@ their own (#478) and are not part of this entry.
 The record counts of the eighteen derivation entries from 2026-10-26 on were
 compared with a census of every custom-class record in the 205 pinned drawings,
 class by class and release by release (Measure run 46315366864 at `ade0e66c`). Twelve
-match or state no count. Six were derived before drawings were pinned that hold
-more records of their classes: kurema/BookViewerApp3, the OSHW Jetson boards and
-planar-algorithm on 2026-10-27, and the Sovol drawings on 2026-11-29.
+match or state no count. Six name the drawings they were derived on, and the
+corpus holds more records of their classes in drawings they do not name:
+kurema/BookViewerApp3, the OSHW Jetson boards and planar-algorithm, pinned on
+2026-10-27, and the Sovol drawings, pinned on 2026-11-29.
 
 | Classes (entry) | Derived from | In the corpus now | The other records |
 |---|---:|---:|---|
@@ -1163,6 +1164,6 @@ decoded without an error: no drawing of those sets has an error, and none of the
 classes is among their unhandled records. This recheck compared none of their
 values with a DXF export and did not check where each record ends. The 21 SUN
 records are the Sovol set's 21 unhandled records: SUN's field list was derived on
-R2018 alone and a release before R2007 is refused, so the 2026-10-26 entry's "no
-other drawing of the corpus holds a SUN" no longer holds. They stay unread until a
+R2018 alone, and the decoder refuses a release before R2007. So the 2026-10-26
+entry's "no other drawing of the corpus holds a SUN" no longer holds. They stay unread until a
 field list for them is derived by the 2026-10-26 method.
