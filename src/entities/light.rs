@@ -40,14 +40,13 @@
 //! # The name comes from the string stream from R2007
 //!
 //! From R2007 every `TV` moves out of the data stream (§20.1), so the name is read from the
-//! object's string stream there ([`decode_modern_split_stream`]) and inline before it.
+//! object's string stream there and inline before it (`read_body` takes either).
 
 use crate::bitcursor::BitCursor;
 use crate::entities::{Point3D, read_bd3};
 use crate::error::Result;
 use crate::objects::sh_history::{ShColor, read_color};
-use crate::string_stream::{self, StringReader};
-use crate::tables::modern;
+use crate::string_stream::StringReader;
 use crate::version::Version;
 
 /// Discriminator for the kind of light.
@@ -111,34 +110,6 @@ pub struct Light {
     pub shadow_map_size: i16,
     /// `RC`: 1 in the corpus record.
     pub shadow_map_softness: u8,
-}
-
-/// Decode a LIGHT payload from an inline stream.
-///
-/// The cursor must already be positioned past the common entity preamble.
-pub fn decode(c: &mut BitCursor<'_>, version: Version) -> Result<Light> {
-    read_body(c, &mut None, version)
-}
-
-/// Decode a LIGHT from its raw payload, taking the light name from the
-/// object's R2007+ string stream (§20.1) and checking the data fields
-/// end exactly where that stream begins.
-pub fn decode_modern_split_stream(
-    payload: &[u8],
-    object_body_start: usize,
-    version: Version,
-) -> Result<Light> {
-    let (strings, string_start) = modern::open_entity(payload, version)?;
-    let mut strings = Some(strings);
-    let mut c = BitCursor::new(payload);
-    string_stream::seek(&mut c, object_body_start)?;
-    crate::common_entity::read_common_entity_data(&mut c, version)?;
-    let light = read_body(&mut c, &mut strings, version)?;
-    let at = c.position_bits();
-    if at != string_start {
-        return Err(modern::misaligned("LIGHT", at, string_start));
-    }
-    Ok(light)
 }
 
 /// Read the LIGHT field list of the module docs from whichever streams hold it: `strings`

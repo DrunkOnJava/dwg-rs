@@ -267,8 +267,9 @@ impl DecodedEntity {
             // MLEADER is a custom class; see Image above.
             Self::MLeader(_) => 0,
             Self::Viewport(_) => OBJECT_TYPE_VIEWPORT,
-            Self::Light(_) => OBJECT_TYPE_LIGHT,
-            Self::GeoData(_) => OBJECT_TYPE_GEODATA,
+            // LIGHT and GEODATA are custom classes too (#476); see Image above.
+            Self::Light(_) => 0,
+            Self::GeoData(_) => 0,
             Self::Tolerance(_) => OBJECT_TYPE_TOLERANCE,
             Self::Ole2Frame(_) => OBJECT_TYPE_OLE2FRAME,
             // UNDERLAY family + WIPEOUT are custom classes — codes
@@ -427,9 +428,6 @@ const OBJECT_TYPE_XRECORD: u16 = 0x4F; // 79
 const OBJECT_TYPE_ACDB_PLACEHOLDER: u16 = 0x50; // 80
 const OBJECT_TYPE_LAYOUT: u16 = 0x52; // 82
 const OBJECT_TYPE_MLINESTYLE: u16 = 0x49; // 73
-
-const OBJECT_TYPE_LIGHT: u16 = 0x4FA; // 1274
-const OBJECT_TYPE_GEODATA: u16 = 0x4FB; // 1275
 
 /// The used-for-the-back-fix chosen sentinel that `DecodedEntity::type_code()`
 /// returns for the `Dimension(...)` variant. Any code in `0x14..=0x1A` would
@@ -709,7 +707,6 @@ fn dispatch_object(
             | ObjectType::VpEntHdr
             | ObjectType::Layout
             | ObjectType::MLineStyle
-            | ObjectType::GeoData
     ) || kind.is_control();
     if !has_decoder {
         return DecodedEntity::Unhandled { type_code, kind };
@@ -769,9 +766,6 @@ fn dispatch_object(
                 .map(DecodedEntity::MLineStyle)
                 .map_err(|e| e.to_string())
         }
-        ObjectType::GeoData => geodata::decode_object(payload, body_start, inline_end, version)
-            .map(DecodedEntity::GeoData)
-            .map_err(|e| e.to_string()),
         k if k.is_control() => control::decode_object(payload, body_start, inline_end, version, k)
             .map(|control| DecodedEntity::Control { kind: k, control })
             .map_err(|e| e.to_string()),
@@ -1217,10 +1211,6 @@ fn dispatch_split_stream_entity(
             spline::decode_modern_split_stream(&raw.raw, object_body_start, version)
                 .map(DecodedEntity::Spline)
         }
-        OBJECT_TYPE_LIGHT => {
-            light::decode_modern_split_stream(&raw.raw, object_body_start, version)
-                .map(DecodedEntity::Light)
-        }
         OBJECT_TYPE_DIMENSION_MIN..=OBJECT_TYPE_DIMENSION_MAX => {
             let kind = dimension::DimensionKind::from_object_type_code(type_code)?;
             dimension::decode_modern_split_stream(&raw.raw, object_body_start, version, kind)
@@ -1470,8 +1460,6 @@ fn fixed_entity_label(type_code: u16) -> Option<&'static str> {
         OBJECT_TYPE_OLE2FRAME => "OLE2FRAME",
         OBJECT_TYPE_HATCH => "HATCH",
         OBJECT_TYPE_VIEWPORT => "VIEWPORT",
-        OBJECT_TYPE_LIGHT => "LIGHT",
-        OBJECT_TYPE_GEODATA => "GEODATA",
         // DIMENSION family per ODA §5 Table 4:
         //   0x14 ORDINATE, 0x15 LINEAR, 0x16 ALIGNED, 0x17 ANG_3PT,
         //   0x18 ANG_2LN, 0x19 RADIUS, 0x1A DIAMETER.
@@ -1559,7 +1547,6 @@ fn decode_fixed_entity_body(
         OBJECT_TYPE_OLE2FRAME => DecodedEntity::Ole2Frame(ole2_frame::decode(c)?),
         OBJECT_TYPE_HATCH => DecodedEntity::Hatch(hatch::decode(c, version)?),
         OBJECT_TYPE_VIEWPORT => DecodedEntity::Viewport(viewport::decode(c, version, strings)?),
-        OBJECT_TYPE_LIGHT => DecodedEntity::Light(light::decode(c, version)?),
         OBJECT_TYPE_DIMENSION_MIN..=OBJECT_TYPE_DIMENSION_MAX => {
             let kind =
                 dimension::DimensionKind::from_object_type_code(type_code).ok_or_else(|| {

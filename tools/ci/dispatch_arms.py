@@ -24,12 +24,7 @@ from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[2] / "src" / "entities" / "dispatch.rs"
 
-LABEL_ONLY = {
-    "OBJECT_TYPE_GEODATA": (
-        "GEODATA (0x4FB) is a non-entity object: decode_in_page sends it to "
-        "dispatch_object before dispatch_fixed_code, so its label arm is never read"
-    ),
-}
+LABEL_ONLY = {}
 
 
 def sanitize(src):
