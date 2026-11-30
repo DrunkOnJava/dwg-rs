@@ -3,12 +3,12 @@
 //!
 //! # There is no spec prescription for this object
 //!
-//! The ODA *Open Design Specification for .dwg files* v5.4.1 lists
-//! `MLEADERSTYLE` among the classes a drawing registers in
-//! `AcDb:Classes`, but its object-prescription chapter §20.4 runs from
-//! `20.4.1 Common Entity Data` to `20.4.104 XRECORD` and carries **no
-//! entry** for it. Everything below was derived by measuring real
-//! records against the boundary the format itself provides.
+//! The ODA *Open Design Specification for .dwg files* v5.4.1 prescribes
+//! `MLEADERSTYLE` at §20.4.87 (AcDbMLeaderStyle), with a DXF group for every
+//! field (CLEANROOM.md, the 2026-10-26 correction to the MLEADERSTYLE entry).
+//! The field list below follows it and is measured against the boundary the
+//! format itself provides; where it departs from §20.4.87, on measured
+//! evidence, the comment below says so.
 //!
 //! # The wire shape — measured
 //!

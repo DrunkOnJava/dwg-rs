@@ -990,8 +990,8 @@ fn control_order(
         return Some(head.to_vec());
     }
     // The handles after the entries are the table's two built-in records
-    // (§20.4.53 LTYPE: ByBlock and ByLayer; §20.4.52 BLOCK: model space and
-    // paper space), which AutoCAD's export writes ahead of the others.
+    // (§20.4.57 LTYPE CONTROL: ByBlock and ByLayer; §20.4.51 BLOCK CONTROL:
+    // model space and paper space), which AutoCAD's export writes ahead of the others.
     let tail = &refs.rest[n..];
     Some(
         tail.iter()
