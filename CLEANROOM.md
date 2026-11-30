@@ -1170,3 +1170,25 @@ records are the Sovol set's 21 unhandled records: SUN's field list was derived o
 R2018 alone, and the decoder refuses a release before R2007. So the 2026-10-26
 entry's "no other drawing of the corpus holds a SUN" no longer holds. They stay unread until a
 field list for them is derived by the 2026-10-26 method.
+
+## 2026-11-30 — MESH: the field list checked against AutoCAD's own output (#478)
+
+By the method of the 2026-10-26 entry on classes the specification never prints.
+The field list in `src/entities/mesh.rs` came in with `530192d7` (2026-04-20), which
+credited a section ODA spec v5.4.1 does not have; this entry records its check
+against the method's acceptance rule. The pinned corpus holds 14 MESH records, two
+on each of R14, R2000, R2004, R2007, R2010, R2013 and R2018, all in ACadSharp's
+`sample_base` saves (AutoCAD 2025; handles 0x343 and 0x380), with AutoCAD's DXF
+export of the same handles from R2000 to R2018. `examples/probe_mesh.rs`, run over
+the whole corpus (Measure run 46368531579), reads each record and walks the
+`AcDbSubDMesh` group of its twin in the DXF's own order: version (71), blend crease
+(72), subdivision level (91), vertex count (92) and each vertex (10, 20, 30), the
+face list's size (93) and its entries (90), the edge count (94) and each endpoint
+(90), the crease count (95) and each crease (140), and the trailing count (90).
+
+Accepted: all 14 records close on their data-stream boundary, and on R2000 to R2018
+the 10,992 values, each group's code and value, equal the twin with 0 differences.
+The R14 records have no DXF twin and are held to their boundary alone. Unverified:
+a trailing count other than 0, which the decoder refuses, and anything the DXF does
+not write. No vocabulary beyond the DXF group codes and subclass marker in the
+twins was used, and no third-party DWG or DXF implementation was consulted.
