@@ -26,8 +26,10 @@
 //! vertices, `B show_clipped`, three `RC`s) matched no part of those
 //! bytes; it decoded the graphics-preview payload as geometry.
 //!
-//! Only R2018 has been measured. The pre-R2010 branch is whatever
-//! [`super::image::decode`] does for those versions.
+//! Measured on every release since (CLEANROOM.md 2026-11-30, #478): the
+//! corpus's seven WIPEOUT records, one on each release R14 to R2018, all close
+//! on their data-stream boundary with this field list, and on R2000 to R2018
+//! their values equal AutoCAD's DXF export (`examples/probe_wipeout.rs`).
 
 use crate::bitcursor::BitCursor;
 use crate::error::Result;

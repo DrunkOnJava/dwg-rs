@@ -1192,3 +1192,26 @@ The R14 records have no DXF twin and are held to their boundary alone. Unverifie
 a trailing count other than 0, which the decoder refuses, and anything the DXF does
 not write. No vocabulary beyond the DXF group codes and subclass marker in the
 twins was used, and no third-party DWG or DXF implementation was consulted.
+
+## 2026-11-30 — WIPEOUT: IMAGE's field list checked against AutoCAD's own output (#478)
+
+By the method of the 2026-10-26 entry on classes the specification never prints.
+`src/entities/wipeout.rs` reads WIPEOUT with IMAGE's field list (§20.4.80), which it
+was measured to share on one R2018 record; v5.4.1 names WIPEOUT only in its
+object-type table (§20.3). This entry records the check of that reading against the
+method's acceptance rule on every corpus record: seven, one on each of R14, R2000,
+R2004, R2007, R2010, R2013 and R2018, in ACadSharp's `sample_base` saves (AutoCAD
+2025, handle 0x44D), with AutoCAD's DXF export of the same handle from R2000 to
+R2018. `examples/probe_wipeout.rs`, run over the whole corpus (Measure run
+46369552536), compares the insertion point, the U and V vectors, the image size,
+the display flags, clipping, brightness, contrast, fade, the clip mode (written by
+the DXF from R2010), the clip boundary's type and vertex count, and each vertex.
+
+Accepted: all seven records close on their data-stream boundary, and on R2000 to
+R2018 the 171 values compared equal the twin with 0 differences. The DXF writes a
+clip polygon's first vertex again after its last, so its count is one more than the
+record's; that last vertex equals the first on every record. The R14 record has no
+DXF twin and is held to its boundary alone. Unverified by value: the
+graphics-preview block before the fields, and anything the DXF does not write. No
+vocabulary beyond the DXF group codes and subclass markers in the twins was used,
+and no third-party DWG or DXF implementation was consulted.
