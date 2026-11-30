@@ -37,17 +37,13 @@
 //! | RAPIDRTRENDERENVIRONMENT | [`render_environment`]  | none — derived from AutoCAD output |
 //! | ACDBSECTIONVIEWSTYLE     | [`acad_section_view_style`]| none — measured |
 //! | ACAD_VISUALSTYLE         | [`acad_visual_style`]     | none — measured, every release |
-//! | class-map extension      | [`class_map_extension`]   | §5.7 (L7-03)     |
 //! | *_CONTROL                | [`control`]               | §20.4.51..69     |
-//! | custom-dict entries      | [`custom_dict_entry`]     | §20.4.44 (L7-06) |
 //! | ACDB_PLACEHOLDER         | [`placeholder`]           | —                |
 //! | RASTERVARIABLES          | [`image_raster_variables`]      | §20.4.91         |
 //! | DICTIONARY               | [`dictionary`]            | §20.4.44         |
 //! | DICTIONARYVAR            | [`dictionary_var`]        | §20.4.74         |
 //! | IMAGEDEF_REACTOR         | [`image_def_reactor`]     | §20.4.82         |
-//! | proxy entity             | [`proxy_entity`]          | §20.4.90 (L7-04) |
 //! | VP_ENT_HDR               | [`control_vp_ent_hdr`]            | §20.4.70         |
-//! | proxy object             | [`proxy_object`]          | §20.4.90 (L7-05) |
 //! | XData                    | [`xdata`]                 | §28 (L7-01)      |
 //! | SPATIAL_FILTER           | [`clip_spatial_filter`]        | §20.4.94         |
 //! | XRECORD                  | [`xrecord`]               | §20.4.104 (L7-02)|
@@ -102,12 +98,10 @@ pub mod acad_section_view_style;
 pub mod acad_table_style;
 pub mod acad_visual_style;
 pub mod block_sortents_table;
-pub mod class_map_extension;
 pub mod clip_spatial_filter;
 pub mod color;
 pub mod control;
 pub mod control_vp_ent_hdr;
-pub mod custom_dict_entry;
 pub mod data_table;
 pub mod dictionary;
 pub mod dictionary_var;
@@ -119,8 +113,6 @@ pub mod image_raster_variables;
 pub(crate) mod modern;
 pub mod pers_subent;
 pub mod placeholder;
-pub mod proxy_entity;
-pub mod proxy_object;
 pub mod render_environment;
 pub mod sh_history;
 pub mod small_classes;

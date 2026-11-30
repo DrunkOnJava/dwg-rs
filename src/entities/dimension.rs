@@ -5,13 +5,13 @@
 //!
 //! | Subtype         | Code | Module symbol            |
 //! |-----------------|------|--------------------------|
-//! | Ordinate        | 21   | [`OrdinateDimension`]    |
-//! | Linear          | 22   | [`LinearDimension`]      |
-//! | Aligned         | 23   | [`AlignedDimension`]     |
-//! | Angular-3-point | 24   | [`Angular3PtDimension`]  |
-//! | Angular-2-line  | 25   | [`Angular2LineDimension`]|
-//! | Radius          | 26   | [`RadiusDimension`]      |
-//! | Diameter        | 27   | [`DiameterDimension`]    |
+//! | Ordinate        | 20   | [`OrdinateDimension`]    |
+//! | Linear          | 21   | [`LinearDimension`]      |
+//! | Aligned         | 22   | [`AlignedDimension`]     |
+//! | Angular-3-point | 23   | [`Angular3PtDimension`]  |
+//! | Angular-2-line  | 24   | [`Angular2LineDimension`]|
+//! | Radius          | 25   | [`RadiusDimension`]      |
+//! | Diameter        | 26   | [`DiameterDimension`]    |
 //!
 //! All dimension subtypes share a large common preamble:
 //!
