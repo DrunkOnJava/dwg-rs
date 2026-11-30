@@ -54,7 +54,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: measure-${{ github.event_name }}-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.base }}
+  group: measure-${{ github.event_name }}-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.base }}-${{ inputs.probe }}-${{ inputs.probe_features }}
   cancel-in-progress: true
 
 env:
@@ -245,7 +245,8 @@ jobs:
         run: |
           # Inputs reach the shell only through env and are held to example
           # and feature name characters before any is used.
-          set -uo pipefail
+          # The names are split on spaces and never expanded as file patterns.
+          set -f -uo pipefail
           for p in $PROBES; do
             [[ "$p" =~ ^[a-z0-9_]+$ ]] || { echo "::error::'$p' is not an example name"; exit 1; }
           done
