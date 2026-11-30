@@ -40,7 +40,7 @@
 //! # The name comes from the string stream from R2007
 //!
 //! From R2007 every `TV` moves out of the data stream (§20.1), so the name is read from the
-//! object's string stream there and inline before it ([`read_body`] takes either).
+//! object's string stream there and inline before it (`read_body` takes either).
 
 use crate::bitcursor::BitCursor;
 use crate::entities::{Point3D, read_bd3};
