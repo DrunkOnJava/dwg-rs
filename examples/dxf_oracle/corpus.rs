@@ -199,10 +199,6 @@ pub fn dxf_key(kind: ObjectType) -> Option<&'static str> {
         Layout => "LAYOUT",
         AcadProxyEntity => "ACAD_PROXY_ENTITY",
         AcadProxyObject => "ACAD_PROXY_OBJECT",
-        Camera => "CAMERA",
-        Sun => "SUN",
-        Light => "LIGHT",
-        GeoData => "GEODATA",
         _ => return None,
     })
 }
