@@ -1,5 +1,10 @@
 //! CAMERA entity (no v5.4.1 prescription) — R2007+.
 //!
+//! **Not dispatched (#475).** No permitted source for this field list is
+//! recorded (CLEANROOM.md, 2026-11-29), so the dispatcher leaves the class's
+//! records `Unhandled`; this decoder is kept until the class is derived from
+//! AutoCAD's own output or removed.
+//!
 //! CAMERA is largely an anchor for an associated named view: most of
 //! what a user thinks of as "the camera" (target, up vector, lens
 //! length, clipping) lives on a NAMEDVIEW object referenced by

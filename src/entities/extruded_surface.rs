@@ -1,5 +1,9 @@
-//! EXTRUDEDSURFACE entity — ODA Open Design Specification v5.4.1
-//! (no v5.4.1 prescription; L4-37 in the entity inventory).
+//! EXTRUDEDSURFACE entity (no v5.4.1 prescription; L4-37 in the entity inventory).
+//!
+//! **Not dispatched (#475).** No permitted source for this field list is
+//! recorded (CLEANROOM.md, 2026-11-29), so the dispatcher leaves the class's
+//! records `Unhandled`; this decoder is kept until the class is derived from
+//! AutoCAD's own output or removed.
 //!
 //! An extruded surface is a 2D or 3D profile swept along a direction
 //! vector by a fixed sweep extent. Autodesk caches the resulting

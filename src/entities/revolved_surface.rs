@@ -1,5 +1,9 @@
-//! REVOLVEDSURFACE entity — ODA Open Design Specification v5.4.1
-//! (no v5.4.1 prescription; L4-38 in the entity inventory).
+//! REVOLVEDSURFACE entity (no v5.4.1 prescription; L4-38 in the entity inventory).
+//!
+//! **Not dispatched (#475).** No permitted source for this field list is
+//! recorded (CLEANROOM.md, 2026-11-29), so the dispatcher leaves the class's
+//! records `Unhandled`; this decoder is kept until the class is derived from
+//! AutoCAD's own output or removed.
 //!
 //! A revolved surface is a 2D profile rotated around an axis by a
 //! signed sweep angle. Like the other SURFACE variants it caches the

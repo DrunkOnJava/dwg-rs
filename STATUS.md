@@ -120,9 +120,8 @@ the current capability matrix.
   BODY — with the full record (ACIS envelope, wireframe/isoline block,
   the R2007+ trailing `BL` and the R2013+ data-store revision GUID),
   closing on all three corpus records (ARCHITECTURE.md §7h).
-- SURFACE: extruded / revolved / swept / lofted.
-- CAMERA, LIGHT, SUN, HELIX.
-- IMAGE / IMAGEDEF, UNDERLAY (PDF/DWF/DGN), GEODATA.
+- LIGHT, SUN.
+- IMAGE / IMAGEDEF, PDFUNDERLAY, GEODATA.
 - OLE2FRAME, WIPEOUT, MLINE.
 - PROXY entity / PROXY object (opaque pass-through).
 - RAY, XLINE, VIEWPORT, TRACE, SOLID-2D.
@@ -317,9 +316,11 @@ of this page is current, and README.md lists the types still skipped.
 
   Types whose check is wired but which no corpus record exercises:
   POLYLINE_2D, POLYLINE_MESH, VERTEX_2D, VERTEX_MESH, TRACE, OLE2FRAME,
-  CAMERA, SUN, LIGHT, GEODATA, BODY, WIPEOUT, HELIX and the four
-  SURFACE variants. Their field lists are unverified; the check is what
-  will arbitrate them when a record appears.
+  SUN, LIGHT, GEODATA, BODY and WIPEOUT. Their field lists are unverified;
+  the check is what will arbitrate them when a record appears. CAMERA,
+  HELIX, the four SURFACE variants and the DWF and DGN underlays are no
+  longer dispatched: their field lists had no permitted source recorded
+  (CLEANROOM.md 2026-11-29).
 
 - **#33 remaining non-entity objects.** DICTIONARY, DICTIONARYVAR,
   XRECORD, ACDB_PLACEHOLDER, the ten `*_CONTROL` owners, ACAD_GROUP and

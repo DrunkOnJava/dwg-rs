@@ -1,6 +1,11 @@
 //! ACAD_PROPERTYSET_DATA — BIM-style tagged metadata attached to
 //! entities by AutoCAD Architecture / MEP (no v5.4.1 prescription).
 //!
+//! **Not dispatched (#475).** No permitted source for this field list is
+//! recorded (CLEANROOM.md, 2026-11-29), so the dispatcher leaves the class's
+//! records `Unhandled`; this decoder is kept until the class is derived from
+//! AutoCAD's own output or removed.
+//!
 //! Property sets are the vertical applications' answer to IFC
 //! psets: each entity can carry one or more named property-set
 //! instances whose shape is defined by an

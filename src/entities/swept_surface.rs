@@ -1,5 +1,9 @@
-//! SWEPTSURFACE entity — ODA Open Design Specification v5.4.1
-//! (no v5.4.1 prescription; L4-39 in the entity inventory).
+//! SWEPTSURFACE entity (no v5.4.1 prescription; L4-39 in the entity inventory).
+//!
+//! **Not dispatched (#475).** No permitted source for this field list is
+//! recorded (CLEANROOM.md, 2026-11-29), so the dispatcher leaves the class's
+//! records `Unhandled`; this decoder is kept until the class is derived from
+//! AutoCAD's own output or removed.
 //!
 //! A swept surface is a profile translated along an arbitrary path
 //! (another entity — line, arc, spline, polyline, …). Unlike
