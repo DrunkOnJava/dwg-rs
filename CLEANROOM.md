@@ -1221,3 +1221,30 @@ DXF twin and is held to its boundary alone. Unverified by value: the
 graphics-preview block before the fields, and anything the DXF does not write. No
 vocabulary beyond the DXF group codes and subclass markers in the twins was used,
 and no third-party DWG or DXF implementation was consulted.
+
+## 2026-11-30 — SUN on R13: the Sovol drawings came from SolidWorks, so their records stay unhandled (#485, recalled)
+
+The census of the pinned corpus (Measure run 46315366864) holds 22 SUN records: one
+in ACadSharp's `geoloc.dwg` (R2018), from which SUN's fields were derived
+(2026-10-26), and one in each of the 21 `Sovol3d/SOVOL-ZERO` drawings, all R13
+(`AC1012`). AutoCAD R13 had no SUN class, and an R13 drawing carries no
+`AcDb:AppInfo`, so `tools/corpus/pins.tsv` records their authoring application as
+"not recorded".
+
+Each of the 21, fetched by its pinned hash, names its blocks the way SolidWorks'
+DWG export names the blocks it writes for drawing annotations, as recalled (no
+public page was consulted): `SW_NOTE_*` in all
+21; `SW_WELDSYMBOL_*`, `SW_SFSYMBOL_*` and `SW_SYMBOL_*` in 20; `SW_CENTERMARKSYMBOL_*`
+in 14; and `SW_CHAMFER*`, `SW_BROKEN*`, `SW_PROJECTIONARROW*` or `SW_REVISION*` in a
+few. The block names show where the content came from, a SolidWorks drawing, not
+which program wrote the file; together with a SUN record no AutoCAD R13 could
+write, they point to an export by SolidWorks or a library it uses rather than by
+AutoCAD. This is read from the block-name strings of the public files only;
+nothing of SolidWorks' was consulted.
+
+The 2026-10-26 method derives a class's layout from AutoCAD's own output of the
+same layout. No AutoCAD-written R13 drawing holding a SUN record is known (recalled:
+AutoCAD R13 had no SUN class), so there is no permitted source for this layout, and the 21 records stay `Unhandled`. If an
+AutoCAD-written R13 drawing holding a SUN record is ever pinned, this entry is
+revisited. The `app` column of `pins.tsv` stays "not recorded": it names an
+application only from a source's own record or a drawing's AppInfo.
