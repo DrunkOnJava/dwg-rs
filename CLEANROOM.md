@@ -1132,8 +1132,9 @@ in Measure run 46315366864 on `ade0e66c`) finds no record of any of these
 classes. By the 2026-10-26 rule a layout the specification does not print is
 learned from AutoCAD's own output or the class stays undecoded, so from this
 date they are not dispatched: their records are `Unhandled`, as every underived
-class's are. The modules stay in the tree, unreached, until a pinned drawing
-holds one and the class is derived by that method, or they are removed.
+class's are. Later the same day the modules were removed, and with them the
+underlay decoder's DWF and DGN kinds (#475): a class is decoded again only once
+a pinned drawing holds it and it is derived by that method.
 ACAD_PROPERTYSET_DATA's decoder had no dispatch site.
 
 MESH (14 records in 7 drawings) and WIPEOUT (7 records in 7 drawings), which

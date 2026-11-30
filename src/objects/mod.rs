@@ -7,8 +7,7 @@
 //! etc.) that own the symbol-table entries, the ACAD_* named-
 //! dictionary object decoders (GROUP, MLINESTYLE, PLOTSETTINGS,
 //! SCALE, MATERIAL, VISUALSTYLE), plus the Phase 7 extended-data
-//! decoders for XData, custom classes, proxy bodies, generic
-//! dictionary walkers, and BIM-style property sets.
+//! decoder for XData.
 //!
 //! | Object                   | Module                    | Spec             |
 //! |--------------------------|---------------------------|------------------|
@@ -21,7 +20,6 @@
 //! | MLEADERSTYLE             | [`acad_mleader_style`]    | §20.4.87         |
 //! | MLINESTYLE               | [`acad_mlinestyle`]       | §20.4.73         |
 //! | PLOTSETTINGS             | [`acad_plot_settings`]    | §20.4.84 (block) |
-//! | ACAD_PROPERTYSET_DATA    | [`acad_property_set_data`]| — (L7-07)        |
 //! | ACAD_SCALE               | [`acad_scale`]            | §20.4.92 (L6-15) |
 //! | TABLESTYLE               | [`acad_table_style`]      | §20.4.101        |
 //! | cell styles              | [`table_cell_style`]      | §20.4.101.3-4    |
@@ -61,12 +59,6 @@
 //! from the object's string stream on R2007+ and each one checks that
 //! its data fields end exactly on the data-stream boundary.
 //!
-//! The remaining module ([`acad_property_set_data`]) decodes a
-//! documented *prefix* of its record's fields, so it cannot satisfy that
-//! boundary check and is deliberately not dispatched — a partial decoder that cannot
-//! self-validate would inflate the coverage ratio without proving
-//! anything. It remains callable directly.
-//!
 //! Four of the table's "Spec" cells read *none — measured*: the ODA
 //! v5.4.1 object-prescription chapter §20.4 carries no entry for
 //! ACDBDETAILVIEWSTYLE, the persistent-subentity managers,
@@ -92,7 +84,6 @@ pub mod acad_material;
 pub mod acad_mleader_style;
 pub mod acad_mlinestyle;
 pub mod acad_plot_settings;
-pub mod acad_property_set_data;
 pub mod acad_scale;
 pub mod acad_section_view_style;
 pub mod acad_table_style;

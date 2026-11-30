@@ -318,9 +318,9 @@ of this page is current, and README.md lists the types still skipped.
   POLYLINE_2D, POLYLINE_MESH, VERTEX_2D, VERTEX_MESH, TRACE, OLE2FRAME,
   SUN, LIGHT, GEODATA, BODY and WIPEOUT. Their field lists are unverified;
   the check is what will arbitrate them when a record appears. CAMERA,
-  HELIX, the four SURFACE variants and the DWF and DGN underlays are no
-  longer dispatched: their field lists had no permitted source recorded
-  (CLEANROOM.md 2026-11-29).
+  HELIX, the four SURFACE variants and the DWF and DGN underlays are not
+  decoded: their field lists had no permitted source recorded, and the
+  decoders were removed (CLEANROOM.md 2026-11-29; #475).
 
 - **#33 remaining non-entity objects.** DICTIONARY, DICTIONARYVAR,
   XRECORD, ACDB_PLACEHOLDER, the ten `*_CONTROL` owners, ACAD_GROUP and

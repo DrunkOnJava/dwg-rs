@@ -57,7 +57,7 @@ use crate::entity_geometry::{
     arc_to_curve, circle_to_curve, ellipse_to_curve, line_to_curve, lwpolyline_to_path,
     point_to_curve, three_d_face_to_mesh,
 };
-use crate::geometry::{BBox3, Mesh, Transform3};
+use crate::geometry::{Mesh, Transform3};
 
 /// Index of a registered material — alias of `usize` so callers see a
 /// self-documenting type at API boundaries without wrapping.
@@ -420,18 +420,6 @@ impl GltfDoc {
                 let mesh = three_d_face_to_mesh(face).ok()?;
                 Some(self.add_mesh(name, &mesh, material_index))
             }
-            DecodedEntity::ExtrudedSurface(_)
-            | DecodedEntity::RevolvedSurface(_)
-            | DecodedEntity::SweptSurface(_)
-            | DecodedEntity::LoftedSurface(_) => {
-                // L10-04: full tessellation requires the ACIS kernel
-                // we don't ship. Emit a unit-cube bbox placeholder so
-                // downstream viewers see *something* in the right
-                // place rather than a missing entity.
-                let bbox = entity_bbox_or_unit_cube(entity);
-                let mesh = bbox_to_box_mesh(&bbox);
-                Some(self.add_mesh(&format!("{name}:placeholder-bbox"), &mesh, material_index))
-            }
             // SPLINE, TEXT, MTEXT, INSERT, DIMENSION, HATCH, MLEADER,
             // VIEWPORT, IMAGE, RAY, XLINE, SOLID, TRACE, table
             // entries — not yet wired. Caller should report or skip.
@@ -779,52 +767,6 @@ fn path_to_line_primitive(path: &crate::curve::Path) -> (Vec<Point3D>, Vec<[u32;
         }
     }
     (verts, segs)
-}
-
-// ---------------------------------------------------------------------------
-// Surface placeholder helpers (L10-04).
-// ---------------------------------------------------------------------------
-
-/// Best-effort bbox extraction for surface entities. Without an ACIS
-/// kernel we can't introspect the SAT blob; falls back to a unit cube
-/// centered at the origin so the placeholder mesh still has measurable
-/// size.
-fn entity_bbox_or_unit_cube(entity: &DecodedEntity) -> BBox3 {
-    // Future work: grep textual SAT for "point" records to derive a
-    // tighter bbox without a full kernel.
-    let _ = entity;
-    BBox3 {
-        min: Point3D::new(-0.5, -0.5, -0.5),
-        max: Point3D::new(0.5, 0.5, 0.5),
-    }
-}
-
-/// Convert a 3D bbox into a 12-triangle box [`Mesh`]. Triangles wind
-/// CCW from outside per the glTF default front-face convention.
-fn bbox_to_box_mesh(b: &BBox3) -> Mesh {
-    let (lo, hi) = (b.min, b.max);
-    let p000 = Point3D::new(lo.x, lo.y, lo.z);
-    let p100 = Point3D::new(hi.x, lo.y, lo.z);
-    let p110 = Point3D::new(hi.x, hi.y, lo.z);
-    let p010 = Point3D::new(lo.x, hi.y, lo.z);
-    let p001 = Point3D::new(lo.x, lo.y, hi.z);
-    let p101 = Point3D::new(hi.x, lo.y, hi.z);
-    let p111 = Point3D::new(hi.x, hi.y, hi.z);
-    let p011 = Point3D::new(lo.x, hi.y, hi.z);
-    let mut m = Mesh::empty();
-    // -Z (bottom)
-    m.push_quad(p000, p010, p110, p100);
-    // +Z (top)
-    m.push_quad(p001, p101, p111, p011);
-    // -Y (front)
-    m.push_quad(p000, p100, p101, p001);
-    // +Y (back)
-    m.push_quad(p010, p011, p111, p110);
-    // -X (left)
-    m.push_quad(p000, p001, p011, p010);
-    // +X (right)
-    m.push_quad(p100, p110, p111, p101);
-    m
 }
 
 // ---------------------------------------------------------------------------
