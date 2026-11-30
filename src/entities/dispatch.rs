@@ -31,11 +31,10 @@
 use crate::bitcursor::BitCursor;
 use crate::common_entity::CommonEntityData;
 use crate::entities::{
-    arc, attdef, attrib, block, body, camera, circle, dimension, ellipse, endblk, extruded_surface,
-    geodata, hatch, helix, image, insert, leader, light, line, lofted_surface, lwpolyline, mesh,
-    mleader, mline, mtext, ole2_frame, point, polyface_mesh, polygon_mesh, polyline, ray, region,
-    revolved_surface, seqend, solid, spline, sun, swept_surface, text, three_d_face, three_d_solid,
-    tolerance, trace, underlay, vertex, viewport, wipeout, xline,
+    arc, attdef, attrib, block, body, circle, dimension, ellipse, endblk, geodata, hatch, image,
+    insert, leader, light, line, lwpolyline, mesh, mleader, mline, mtext, ole2_frame, point,
+    polyface_mesh, polygon_mesh, polyline, ray, region, seqend, solid, spline, sun, text,
+    three_d_face, three_d_solid, tolerance, trace, underlay, vertex, viewport, wipeout, xline,
 };
 use crate::error::Result;
 use crate::object::RawObject;
@@ -103,15 +102,9 @@ pub enum DecodedEntity {
     /// `MLeaderAnnotContext` inline and is by far the largest variant.
     MLeader(Box<mleader::MLeader>),
     Viewport(viewport::Viewport),
-    Camera(camera::Camera),
     Sun(sun::Sun),
     Light(light::Light),
     GeoData(geodata::GeoData),
-    ExtrudedSurface(extruded_surface::ExtrudedSurface),
-    RevolvedSurface(revolved_surface::RevolvedSurface),
-    SweptSurface(swept_surface::SweptSurface),
-    LoftedSurface(lofted_surface::LoftedSurface),
-    Helix(helix::Helix),
     Tolerance(tolerance::Tolerance),
     Ole2Frame(ole2_frame::Ole2Frame),
     Underlay(underlay::Underlay),
@@ -274,17 +267,8 @@ impl DecodedEntity {
             // MLEADER is a custom class; see Image above.
             Self::MLeader(_) => 0,
             Self::Viewport(_) => OBJECT_TYPE_VIEWPORT,
-            Self::Camera(_) => OBJECT_TYPE_CAMERA,
             Self::Light(_) => OBJECT_TYPE_LIGHT,
             Self::GeoData(_) => OBJECT_TYPE_GEODATA,
-            // SURFACE family + HELIX are custom classes — their type
-            // codes vary per-file via AcDb:Classes. Return 0 so callers
-            // know to consult the class map.
-            Self::ExtrudedSurface(_) => 0,
-            Self::RevolvedSurface(_) => 0,
-            Self::SweptSurface(_) => 0,
-            Self::LoftedSurface(_) => 0,
-            Self::Helix(_) => 0,
             Self::Tolerance(_) => OBJECT_TYPE_TOLERANCE,
             Self::Ole2Frame(_) => OBJECT_TYPE_OLE2FRAME,
             // UNDERLAY family + WIPEOUT are custom classes — codes
@@ -444,7 +428,6 @@ const OBJECT_TYPE_ACDB_PLACEHOLDER: u16 = 0x50; // 80
 const OBJECT_TYPE_LAYOUT: u16 = 0x52; // 82
 const OBJECT_TYPE_MLINESTYLE: u16 = 0x49; // 73
 
-const OBJECT_TYPE_CAMERA: u16 = 0x4F8; // 1272
 const OBJECT_TYPE_LIGHT: u16 = 0x4FA; // 1274
 const OBJECT_TYPE_GEODATA: u16 = 0x4FB; // 1275
 
