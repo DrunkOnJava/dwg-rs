@@ -58,7 +58,6 @@ fn compare(decoded: &DecodedEntity, rec: Option<&Record>, t: &mut Tally) -> bool
         ClipBoundary::Polygon(points) => (2, points.clone()),
     };
     t.int("clip boundary type (71)", kind, int(71));
-    t.int("clip vertex count (91)", points.len() as i64, int(91));
     let xs: Vec<Option<f64>> = rec
         .groups
         .iter()
@@ -71,6 +70,32 @@ fn compare(decoded: &DecodedEntity, rec: Option<&Record>, t: &mut Tally) -> bool
         .filter(|g| g.code == 24)
         .map(Group::real)
         .collect();
+    // A polygon the DXF closes by writing its first vertex again after the
+    // last: its count is one more than the record's, and that last vertex is
+    // compared with the record's first.
+    let closed_in_dxf = kind == 2
+        && !points.is_empty()
+        && xs.len() == points.len() + 1
+        && ys.len() == points.len() + 1;
+    if closed_in_dxf {
+        t.int(
+            "clip vertex count (91), with the DXF's closing vertex",
+            points.len() as i64 + 1,
+            int(91),
+        );
+        t.real(
+            "closing vertex x (14), the first again",
+            points[0].x,
+            xs[points.len()],
+        );
+        t.real(
+            "closing vertex y (24), the first again",
+            points[0].y,
+            ys[points.len()],
+        );
+    } else {
+        t.int("clip vertex count (91)", points.len() as i64, int(91));
+    }
     for (k, point) in points.iter().enumerate() {
         t.real(
             &format!("clip vertex {k} x (14)"),
